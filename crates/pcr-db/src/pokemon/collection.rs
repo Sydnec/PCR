@@ -1,5 +1,5 @@
-//! La collection des dresseurs (`pokemon_owned`) : ce qu'une fiche ou un Pokédex en lit, et la
-//! naissance d'un individu dans une boîte.
+//! La collection des dresseurs (`pokemon_owned`) : ce qu'une fiche, un Pokédex ou son classement en
+//! lit, et la naissance d'un individu dans une boîte.
 
 use sqlx::SqliteConnection;
 
@@ -123,4 +123,88 @@ pub async fn species(conn: &mut SqliteConnection, user: i64) -> Result<Vec<i64>,
     )
     .fetch_all(conn)
     .await?)
+}
+
+/// Un dresseur au classement du Pokédex.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ranked {
+    pub user: i64,
+    /// Espèces distinctes, shiny ou non.
+    pub species: i64,
+    /// Espèces dont il a au moins un shiny.
+    pub shinies: i64,
+    /// Pokémon, tous exemplaires comptés.
+    pub total: i64,
+}
+
+/// Les `limit` dresseurs qui ont le plus d'espèces distinctes parmi `species` (le Pokédex ouvert :
+/// une espèce d'une génération refermée ne classe personne), puis le plus de shiny, puis le plus de
+/// Pokémon. L'identifiant départage le reste : un classement ne change pas d'un affichage à l'autre.
+pub async fn leaderboard(
+    conn: &mut SqliteConnection,
+    species: &[i64],
+    limit: i64,
+) -> Result<Vec<Ranked>, DbError> {
+    let ids = serde_json::to_string(species).unwrap_or_else(|_| "[]".to_owned());
+    let rows = sqlx::query!(
+        r#"SELECT user_id,
+                  COUNT(DISTINCT species_id) AS "species!: i64",
+                  COUNT(DISTINCT CASE WHEN is_shiny = 1 THEN species_id END) AS "shinies!: i64",
+                  COUNT(*) AS "total!: i64"
+             FROM pokemon_owned
+            WHERE species_id IN (SELECT value FROM json_each(?))
+            GROUP BY user_id
+            ORDER BY 2 DESC, 3 DESC, 4 DESC, user_id
+            LIMIT ?"#,
+        ids,
+        limit
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| Ranked {
+            user: row.user_id,
+            species: row.species,
+            shinies: row.shinies,
+            total: row.total,
+        })
+        .collect())
+}
+
+/// Les exemplaires d'une forme (une lettre de Zarbi).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormCount {
+    pub form: String,
+    pub total: i64,
+    pub shiny: i64,
+}
+
+/// Les formes que `user` a d'une espèce, avec leur nombre et leurs shiny.
+pub async fn form_counts(
+    conn: &mut SqliteConnection,
+    user: i64,
+    species: i64,
+) -> Result<Vec<FormCount>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT form AS "form!: String",
+                  COUNT(*) AS "total!: i64",
+                  SUM(is_shiny = 1) AS "shiny!: i64"
+             FROM pokemon_owned
+            WHERE user_id = ? AND species_id = ? AND form IS NOT NULL
+            GROUP BY form
+            ORDER BY form"#,
+        user,
+        species
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| FormCount {
+            form: row.form,
+            total: row.total,
+            shiny: row.shiny,
+        })
+        .collect())
 }
