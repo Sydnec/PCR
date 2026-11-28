@@ -1,7 +1,9 @@
 //! Le jeu Pokémon côté Discord : le message public des apparitions (`spawn`, boutons `poke_*` de la
-//! v1), celui des objets au sol (`drop`), les panneaux de lancer (`throw`) et la fiche d'une espèce
-//! (`sheet`). Les panneaux du jeu (`pk:`) arrivent avec P4e et P4f.
+//! v1), celui des objets au sol (`drop`), les panneaux de lancer (`throw`), la fiche d'une espèce
+//! (`sheet`) et les panneaux du jeu (`pk:`) : le Pokédex (`dex`). Le Centre Pokémon et Mon aventure
+//! arrivent avec P4f.
 
+pub(crate) mod dex;
 pub(crate) mod drop;
 pub(crate) mod sheet;
 pub(crate) mod spawn;
@@ -12,7 +14,9 @@ use pcr_core::pokemon::{
     spawn::Button,
     throw::{Button as Panel, Promise},
 };
-use twilight_model::application::interaction::Interaction;
+use twilight_model::application::interaction::{
+    Interaction, message_component::MessageComponentInteractionData,
+};
 
 use crate::{
     Ctx,
@@ -24,6 +28,9 @@ use throw::From;
 
 /// Le préfixe des boutons du jeu posés par la v1 (messages publics et panneaux de lancer).
 pub const PREFIX: &str = "poke_";
+/// Le préfixe des panneaux du jeu : ceux de `/pk`, éphémères, ne se relisent pas et répondent
+/// « panneau expiré ».
+pub use pcr_core::pokemon::dex::PREFIX as PANEL_PREFIX;
 /// L'erreur générique de la v1, commune aux boutons du jeu.
 const READ_FAILED: &str = "❌ Erreur base de données.";
 
@@ -91,6 +98,14 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
     }
 }
 
+/// Un bouton ou un menu d'un panneau du jeu (`pk:`).
+pub fn panel(ctx: &Ctx, component: &MessageComponentInteractionData) -> Reply {
+    match pcr_core::pokemon::dex::Button::parse(&component.custom_id) {
+        Some(button) => dex::component(ctx, button, &component.values),
+        None => ui::ephemeral_text(EXPIRED).into(),
+    }
+}
+
 /// « Infos du Pokémon » : la fiche de l'espèce, pour celui qui clique, suivie de son solde et de
 /// ses balls en poche (l'autre question qu'on se pose devant une apparition).
 fn info(ctx: &Ctx, user: i64, spawn: i64) -> Reply {
@@ -107,7 +122,7 @@ fn info(ctx: &Ctx, user: i64, spawn: i64) -> Reply {
             }
         };
         let config = app.game_config();
-        let mut panels = vec![sheet::panel(&config, &info.sheet)];
+        let mut panels = vec![sheet::panel(&config, &info.sheet, sheet::Owner::Reader)];
         // Un solde illisible n'est pas affiché : mieux vaut aucun solde qu'un solde faux.
         if let Some(balance) = info.balance {
             panels.push(solde::panel(&solde::Wallet {

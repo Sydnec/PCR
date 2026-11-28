@@ -20,7 +20,7 @@ use crate::{
     Ctx, bets,
     commands::{
         admin, bet, betstats, birthday, classement, color, cotd, ecaflip, edit, estimate, help,
-        join, mesrappels, poll, randomizabaise, rappel, safe_place, solde, version, week,
+        join, mesrappels, pokedex, poll, randomizabaise, rappel, safe_place, solde, version, week,
     },
     links, pokemon, reminders, ui,
 };
@@ -291,11 +291,24 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             Some(InteractionData::ApplicationCommand(command)) if command.name == "admin" => {
                 admin::autocomplete(ctx, interaction, command)
             }
+            Some(InteractionData::ApplicationCommand(command)) if command.name == "pokedex" => {
+                pokedex::autocomplete(ctx, command)
+            }
             _ => Vec::new(),
         };
         return Ok(ui::autocomplete(choices).into());
     }
     Ok(match &interaction.data {
+        // Le clic droit sur un membre : une commande sans options, qui vise un membre.
+        Some(InteractionData::ApplicationCommand(command)) if command.kind == CommandType::User => {
+            match command.name.as_str() {
+                pokedex::USER_COMMAND => pokedex::user(ctx, command),
+                name => {
+                    tracing::warn!(name, "unknown user command");
+                    ui::ephemeral_text(EXPIRED).into()
+                }
+            }
+        }
         Some(InteractionData::ApplicationCommand(command)) => match command.name.as_str() {
             "admin" => admin::run(ctx, interaction, command).await,
             "bet" => bet::run(ctx, interaction, command).await,
@@ -310,6 +323,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "help" => help::run(),
             "join" => join::run(ctx, interaction),
             "mesrappels" => mesrappels::run(ctx, interaction, command),
+            "pokedex" => pokedex::run(ctx, interaction, command),
             "poll" => poll::run(ctx, interaction, command),
             "randomizabaise" => randomizabaise::run(ctx, interaction),
             "rappel" => rappel::run(ctx, interaction, command),
@@ -330,6 +344,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             id if id.starts_with(reminders::PREFIX) => reminders::button(ctx, interaction, id),
             id if id.starts_with(TRANSLATE) => links::translate(ctx, id),
             id if id.starts_with(pokemon::PREFIX) => pokemon::component(ctx, interaction, id).await,
+            id if id.starts_with(pokemon::PANEL_PREFIX) => pokemon::panel(ctx, component),
             // Un id inconnu vient d'un panneau d'une version précédente : le dire plutôt qu'échouer.
             _ => ui::ephemeral_text(EXPIRED).into(),
         },

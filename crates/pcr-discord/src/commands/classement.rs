@@ -62,7 +62,7 @@ pub fn run(ctx: &Ctx) -> Reply {
 
 /// Le pseudo en gras ; un compte que Discord ne retrouve plus (parti, supprimé) reste désigné par sa
 /// mention, que Discord affiche comme il peut, plutôt que par un numéro.
-async fn name(ctx: &Ctx, user: i64) -> String {
+pub(crate) async fn name(ctx: &Ctx, user: i64) -> String {
     let Some(id) = u64::try_from(user).ok().and_then(Id::new_checked) else {
         return format!("<@{user}>");
     };

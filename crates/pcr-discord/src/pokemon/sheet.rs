@@ -1,6 +1,7 @@
 //! La fiche d'une espèce en panneau : type, rareté, difficulté, sexes, lignée avec ce que le dresseur
 //! en possède, lettres de Zarbi. Textes de la v1, dont l'embed devient un conteneur. Une partie dont
-//! la lecture a échoué est omise, jamais remplie de zéros.
+//! la lecture a échoué est omise, jamais remplie de zéros. Lue dans la collection d'un autre dresseur
+//! (`/pokedex membre:`), elle le nomme et parle de lui à la troisième personne.
 
 use std::fmt::Write as _;
 
@@ -23,15 +24,27 @@ use twilight_util::builder::message::{
 /// Les stades tels que les données les numérotent : 1 est la forme de base.
 const STAGE_LABELS: [&str; 3] = ["Forme de base", "Stade 1", "Stade 2"];
 
+/// La collection dont parle la fiche.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Owner<'a> {
+    /// Celle de qui la lit.
+    Reader,
+    /// Celle d'un autre dresseur, nommé (échappé).
+    Other(&'a str),
+}
+
 /// La fiche, prête à envoyer.
-pub(crate) fn panel(config: &GameConfig, sheet: &Sheet) -> Component {
+pub(crate) fn panel(config: &GameConfig, sheet: &Sheet, owner: Owner<'_>) -> Component {
     let species = sheet.species;
-    let title = format!(
+    let mut title = format!(
         "### {}{} {}",
         if sheet.shiny { "✨ " } else { "" },
         dex_number(species),
         species.name
     );
+    if let Owner::Other(name) = owner {
+        let _ = write!(title, "\n-# Dans la collection de {name}");
+    }
     let mut lines = vec![
         title,
         format!("**Type** {}", species.types.join(" / ")),
@@ -41,9 +54,9 @@ pub(crate) fn panel(config: &GameConfig, sheet: &Sheet) -> Component {
             sheet.rarity.label()
         ),
         format!("**Difficulté** {}", difficulty(config, sheet.catch_rate)),
-        format!("**Sexe**\n{}", gender(sheet)),
+        format!("**Sexe**\n{}", gender(sheet, owner)),
     ];
-    lines.extend(lineage(sheet));
+    lines.extend(lineage(sheet, owner));
     if let Some(forms) = forms(sheet) {
         lines.push(format!("**Formes**\n{forms}"));
     }
@@ -92,7 +105,7 @@ fn difficulty(config: &GameConfig, catch_rate: u32) -> String {
 
 /// La répartition des sexes, celle que tire l'apparition (des huitièmes : 87,5 % au plus fin), puis
 /// ceux que le dresseur en a, pour savoir lequel chercher encore.
-fn gender(sheet: &Sheet) -> String {
+fn gender(sheet: &Sheet, whose: Owner<'_>) -> String {
     let species = sheet.species;
     let Some(share) = species.female_share() else {
         return "Asexué".to_owned();
@@ -116,12 +129,16 @@ fn gender(sheet: &Sheet) -> String {
             format!("{} {mark}", sex.symbol())
         })
         .collect();
-    format!("{line}\nTu as : {}", mine.join(" · "))
+    let label = match whose {
+        Owner::Reader => "Tu as",
+        Owner::Other(_) => "Dans sa boîte",
+    };
+    format!("{line}\n{label} : {}", mine.join(" · "))
 }
 
 /// Un bloc par stade, qui se lit comme la lignée : un embranchement (Évoli) empile ses cibles sous
 /// son stade. Sans lignée, le bloc ne parle plus que de la collection.
-fn lineage(sheet: &Sheet) -> Vec<String> {
+fn lineage(sheet: &Sheet, owner: Owner<'_>) -> Vec<String> {
     let mut stages: Vec<(u8, Vec<String>)> = Vec::new();
     for link in &sheet.chain {
         let line = chain_line(sheet, link);
@@ -139,7 +156,11 @@ fn lineage(sheet: &Sheet) -> Vec<String> {
         .into_iter()
         .map(|(stage, lines)| {
             let name = if solo {
-                "Ton Pokédex".to_owned()
+                match owner {
+                    Owner::Reader => "Ton Pokédex",
+                    Owner::Other(_) => "Son Pokédex",
+                }
+                .to_owned()
             } else {
                 STAGE_LABELS
                     .get(usize::from(stage.saturating_sub(1)))
