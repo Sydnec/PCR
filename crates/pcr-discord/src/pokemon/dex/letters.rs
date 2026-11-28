@@ -18,7 +18,7 @@ use twilight_util::builder::message::{
     ThumbnailBuilder,
 };
 
-use super::{notice, trainer_name};
+use super::trainer_name;
 use crate::{Ctx, interactions::Edit};
 
 /// La couleur des lettres en v1.
@@ -32,10 +32,10 @@ pub(crate) async fn show(ctx: &Ctx, user: i64, back: Option<&str>) -> Edit {
             let name = trainer_name(ctx, user).await;
             Edit::Panel(vec![panel(&letters, &name, back)])
         }
-        Err(UseCaseError::Refused(refusal)) => notice(refusal.text()),
+        Err(UseCaseError::Refused(refusal)) => Edit::Text(refusal.text().to_owned()),
         Err(UseCaseError::Db(error)) => {
             tracing::error!(?error, "reading unown letters failed");
-            notice(READ_FAILED)
+            Edit::Text(READ_FAILED.to_owned())
         }
     }
 }

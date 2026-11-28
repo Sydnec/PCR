@@ -1,0 +1,103 @@
+//! Le panneau du Pokédex tient dans les limites de Discord, à la plus grande page que la config
+//! accepte.
+
+use pcr_app::pokemon::dex::Entry;
+use pcr_core::{
+    config::{GameConfig, edit},
+    pokemon::{
+        dex::{Catalog, Owned, Page},
+        species,
+        weights::Draw,
+    },
+};
+
+use super::*;
+
+/// Ce que Discord compte d'un message : ses composants, son texte et ses `custom_id`.
+fn walk(component: &Component, count: &mut usize, text: &mut usize, ids: &mut Vec<String>) {
+    *count += 1;
+    match component {
+        Component::Container(container) => {
+            for child in &container.components {
+                walk(child, count, text, ids);
+            }
+        }
+        Component::ActionRow(row) => {
+            for child in &row.components {
+                walk(child, count, text, ids);
+            }
+        }
+        Component::Section(section) => {
+            for child in &section.components {
+                walk(child, count, text, ids);
+            }
+            walk(&section.accessory, count, text, ids);
+        }
+        Component::TextDisplay(display) => *text += display.content.chars().count(),
+        Component::Button(button) => ids.extend(button.custom_id.clone()),
+        Component::SelectMenu(menu) => ids.push(menu.custom_id.clone()),
+        _ => {}
+    }
+}
+
+#[test]
+fn the_fullest_page_fits_in_discord_s_limits() {
+    let config = GameConfig::default();
+    let draw = Draw::new(&config.pokemon, 2);
+    let catalog = Catalog::new(&draw);
+    let filters = Filters::decode("r:PEU_COMMUN,g:2,t:Électrik,o:evolution", &catalog);
+    // La plus grande page que `/admin config` accepte.
+    let size = (1..=1000_u32)
+        .take_while(|size| edit::parse("pokemon.pokedex.pageSize", &size.to_string()).is_ok())
+        .last()
+        .expect("a page size");
+    assert!(size < 1000, "la taille d'une page doit être bornée");
+    let page = Page::of(251, 3, size);
+    // Les noms les plus longs, tous possédés en nombre : la page la plus bavarde possible.
+    let mut longest: Vec<_> = species::all(2).collect();
+    longest.sort_by_key(|species| std::cmp::Reverse(species.name.chars().count()));
+    let entries = longest
+        .into_iter()
+        .take(page.end - page.start)
+        .map(|species| Entry {
+            species,
+            owned: Owned {
+                normal: 12_345,
+                shiny: 1_234,
+            },
+            obtention: Obtention::Evolution,
+        })
+        .collect();
+    let dex = Dex {
+        user: 99_999_999_999_999_999,
+        catalog,
+        filters,
+        total: 251,
+        species: 251,
+        shinies: 251,
+        captures: 9_999_999,
+        matching: 251,
+        owned_here: 251,
+        page,
+        entries,
+        unown: true,
+    };
+    let (mut count, mut text, mut ids) = (0, 0, Vec::new());
+    walk(
+        &panel(&dex, &"W".repeat(32)),
+        &mut count,
+        &mut text,
+        &mut ids,
+    );
+    assert!(count <= 40, "{count} composants");
+    assert!(text <= 4000, "{text} caractères");
+    assert!(ids.iter().all(|id| id.chars().count() <= 100), "{ids:?}");
+    let mut unique = ids.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(
+        unique.len(),
+        ids.len(),
+        "deux composants partagent un custom_id"
+    );
+}

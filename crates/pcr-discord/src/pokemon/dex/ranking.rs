@@ -8,7 +8,7 @@ use twilight_util::builder::message::{
     ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
 };
 
-use super::{RED, notice};
+use super::RED;
 use crate::{Ctx, commands::classement, interactions::Edit};
 
 const MEDALS: [&str; 3] = ["🥇", "🥈", "🥉"];
@@ -20,7 +20,7 @@ pub(crate) async fn show(ctx: &Ctx, back: &str) -> Edit {
         Ok(ranking) => ranking,
         Err(error) => {
             tracing::error!(?error, "reading the pokedex leaderboard failed");
-            return notice(READ_FAILED);
+            return Edit::Text(READ_FAILED.to_owned());
         }
     };
     let total = format::number(i64::try_from(ranking.total).unwrap_or(i64::MAX));

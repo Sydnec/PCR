@@ -16,8 +16,10 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     ("week.maxDays", Some(1.0), Some(31.0)),
     // À 0, le tirage diviserait par zéro.
     ("randomizabaise.shinyOdds", Some(1.0), None),
-    // Diviseurs : à 0, un Pokédex ou une boîte auraient un nombre de pages infini.
-    ("pokemon.pokedex.pageSize", Some(1.0), None),
+    // Diviseurs : à 0, un Pokédex ou une boîte auraient un nombre de pages infini. Le Pokédex tient
+    // en un message, que Discord plafonne à 4 000 caractères : au-delà de 60 espèces, la page la plus
+    // bavarde serait refusée (propre à la v2).
+    ("pokemon.pokedex.pageSize", Some(1.0), Some(60.0)),
     ("pokemon.box.pageSize", Some(1.0), Some(25.0)),
     // Au-delà de dix, la vitrine ne tient plus d'un coup d'œil.
     ("pokemon.showcase.slots", Some(1.0), Some(10.0)),

@@ -321,7 +321,7 @@ deux messages récompensés que la v1 codait en dur.
 - [x] `pokemon.starters` (2) : `choices.2`, `rewards`
 - [x] `pokemon.fishing` (3) : `generation`, `fleeSeconds`, `wildRarityFactor`
 - [x] `pokemon.eggs` (5) : `enabled`, `hatchHours`, `hatchMessages`, `perDay`, `shinyParentMultiplier`
-- [x] `pokemon.pokedex` (1) : `pageSize` (lu par `/pokedex`, P4e)
+- [x] `pokemon.pokedex` (1) : `pageSize` (lu par `/pokedex`, P4e ; plafonné à 60, propre à la v2 : le Pokédex tient en un message, que Discord limite à 4 000 caractères)
 - [x] `pokemon.box` (1) : `pageSize`
 - [x] `pokemon.showcase` (4) : `slots`, `shareCooldownMinutes`, `imageCell`, `imageTimeoutSeconds`
 - [x] `pokemon.unownText` (4) : `maxLetters`, `lettersPerLine`, `imageCell`, `imageTimeoutSeconds`

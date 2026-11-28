@@ -15,6 +15,7 @@ use twilight_model::{
     channel::message::{AllowedMentions, Component, MessageFlags},
     http::interaction::{InteractionResponse, InteractionResponseData, InteractionResponseType},
 };
+use twilight_util::builder::message::TextDisplayBuilder;
 
 use crate::{
     Ctx, bets,
@@ -195,6 +196,14 @@ async fn complete(
         tracing::error!(?error, kind = ?interaction.kind, "deferred interaction failed");
         Edit::Text(GENERIC_ERROR.to_owned())
     });
+    // Un message en composants v2 ne reprend jamais de texte simple : Discord refuserait la
+    // modification, et le panneau resterait figé sans rien dire. Le texte s'y écrit en panneau.
+    let edit = match edit {
+        Edit::Text(text) if update && is_components_v2(interaction) => {
+            Edit::Panel(vec![TextDisplayBuilder::new(text).build().into()])
+        }
+        edit => edit,
+    };
     // Personne n'est notifié par une réponse : un classement ou un récapitulatif cite des
     // membres sans les appeler.
     let silent = AllowedMentions::default();
@@ -252,6 +261,15 @@ async fn complete(
             return;
         }
     }
+}
+
+/// Le message du composant cliqué est-il en composants v2 (un panneau) ?
+fn is_components_v2(interaction: &Interaction) -> bool {
+    interaction
+        .message
+        .as_ref()
+        .and_then(|message| message.flags)
+        .is_some_and(|flags| flags.contains(MessageFlags::IS_COMPONENTS_V2))
 }
 
 /// Chaque commande tapée compte dans les stats de l'année ; une sous-commande à part (« admin
