@@ -6,6 +6,7 @@
 pub mod bag;
 pub mod capture;
 pub mod charms;
+pub mod dex;
 pub mod display;
 pub mod drop;
 pub mod fishing;

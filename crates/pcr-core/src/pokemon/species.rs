@@ -93,6 +93,18 @@ pub fn search(query: &str, generation: u8) -> impl Iterator<Item = &'static Spec
     all(generation).filter(move |species| search_key(species.name).contains(&needle))
 }
 
+/// Une espèce jouable désignée par une saisie : son numéro (ce que donne l'autocomplétion), ou son
+/// nom tapé à la main, sans accents ni casse. Une valeur d'autocomplétion se revalide toujours : elle
+/// peut être périmée ou viser une génération fermée.
+pub fn find(query: &str, generation: u8) -> Option<&'static Species> {
+    let query = query.trim();
+    if let Ok(id) = query.parse::<u16>() {
+        return available(id, generation);
+    }
+    let needle = search_key(query);
+    all(generation).find(|species| !needle.is_empty() && search_key(species.name) == needle)
+}
+
 /// Un nom réduit à ses lettres et chiffres ASCII, accents ôtés (ce que faisait la normalisation NFD).
 fn search_key(text: &str) -> String {
     text.chars()
@@ -361,6 +373,21 @@ mod tests {
             let letters = species.name.chars().filter(|c| c.is_alphanumeric()).count();
             assert_eq!(search_key(species.name).len(), letters, "{}", species.name);
         }
+    }
+
+    #[test]
+    fn a_typed_species_is_its_number_or_its_whole_name() {
+        let found = |query: &str, generation| find(query, generation).map(|s| s.name);
+        assert_eq!(found("25", 1), Some("Pikachu"));
+        assert_eq!(found(" pikachu ", 1), Some("Pikachu"));
+        assert_eq!(found("Mélodelfe", 1), Some("Mélodelfe"));
+        assert_eq!(found("pika", 1), None, "un nom entier, pas un morceau");
+        assert_eq!(found("251", 1), None, "génération fermée");
+        assert_eq!(found("Celebi", 1), None);
+        assert_eq!(found("251", 2), Some("Celebi"));
+        assert_eq!(found("0", 2), None);
+        assert_eq!(found("", 2), None);
+        assert_eq!(found("!!", 2), None);
     }
 
     #[test]
