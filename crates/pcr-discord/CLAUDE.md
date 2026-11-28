@@ -17,7 +17,11 @@
   boutons), `Edit::Content` (le texte seul, boutons intacts). `Ctx::outbox` : ce que le bot envoie de
   lui-même (annonce d'un Charme Chroma). Objets au sol : `pokemon/drop.rs` (rendu du message `drop`,
   `poke_drop` réécrit le message, vente d'office en privé à la suite). `/admin item` (autocomplétion
-  du catalogue).
+  du catalogue). Pokédex : `commands/pokedex.rs` (`/pokedex`, autocomplétion des espèces, clic
+  droit › Pokédex : commande de membre routée par `CommandType::User`), `pokemon/dex.rs` (panneau,
+  `pk:dex…` routés par `pokemon::panel`), `dex/ranking.rs`, `dex/letters.rs` ; `dex::notice` : un
+  panneau v2 ne reprend pas de texte simple, une erreur s'y écrit en `TextDisplay`. La fiche
+  (`sheet::Owner`) parle d'un autre dresseur à la troisième personne.
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

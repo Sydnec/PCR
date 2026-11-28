@@ -81,7 +81,7 @@
   possède déjà ; devant un Zarbi, si sa lettre est déjà dans sa boîte (« 🆕 Le Zarbi B te
   manque ! »), shiny ou non — suivie de
   **son solde de points et des balls qu'il a en poche**, l'autre question qu'on se pose devant une
-  apparition. `/solde` affiche le même embed.
+  apparition. `/solde` affiche le même embed. La fiche seule s'ouvre aussi avec `/pokedex <espèce>`.
 - **Une seule apparition à la fois, sans verrou** : la revendication, la fuite du Pokémon en place et
   la naissance du suivant tiennent dans une seule transaction, que la base fait passer l'une après
   l'autre. Dix messages simultanés ne font apparaître qu'un Pokémon, et un redémarrage au mauvais

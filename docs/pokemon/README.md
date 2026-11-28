@@ -3,7 +3,7 @@
 # 🔴 Pokémon
 
 Système de capture qui sert de **puits à points** : chaque lancer de ball débite des points,
-que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sauf `/zarbi`.
+que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/pokedex` et `/zarbi`.
 
 - [Capture & Pokédex](capture.md) — apparitions, balls, shiny, fiche d'espèce.
 - [Individus](individus.md) — sexe, ball de capture, fertilité, `#numéro`, toujours un exemplaire.
@@ -16,17 +16,27 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
 
 ## Commandes
 
-- `/pk pokedex [membre]` : collection, doublons, shinies et progression. Réponse privée. Une entrée
-  est une **espèce**, shiny ou non. Un 🔒 marque les espèces qu'aucune apparition ne donnera
-  jamais — elles ne s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles
-  qui ne sortent que d'un œuf. **Les filtres du site** s'y choisissent dans la réponse : menus de
-  rareté, de génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux
-  bascules à côté des pages, possédées / manquantes et shiny. Le filtre se rappelle en tête, avec
-  ce qu'il retient ; un changement ramène à la première page. Pas d'options de commande : `/pk`
-  frôle la limite de 8 000 caractères que Discord impose à une commande.
-- `/pk zarbis [membre]` : les lettres de Zarbi réunies (avec leur nombre et ✨ leurs shiny) et
-  celles qui manquent, sur les formes de la génération ouverte. Réponse privée. Zarbi n'a qu'une
-  entrée de Pokédex : c'est ici qu'on suit l'alphabet.
+- `/pokedex [espece] [membre]` : le **Pokédex** d'un dresseur (soi par défaut), ou la **fiche d'une
+  espèce**. Réponse privée. Le clic droit sur un membre › Applications › **Pokédex** ouvre le sien.
+  - Sans `espece` : collection, doublons, shinies et progression, page par page
+    (`pokemon.pokedex.pageSize`). Une entrée est une **espèce**, shiny ou non, et ne compte que les
+    générations ouvertes. Un 🔒 marque les espèces qu'aucune apparition ne donnera jamais — elles ne
+    s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles qui ne sortent que
+    d'un œuf. **Les filtres du site** s'y choisissent dans le panneau : menus de rareté, de
+    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules à côté
+    des pages, possédées / manquantes et shiny. Le filtre se rappelle en tête, avec ce qu'il
+    retient ; un changement ramène à la première page. Le filtre et la page voyagent dans les
+    boutons : ils répondent encore après un redémarrage du bot.
+  - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
+    de Pokémon. **🔤 Lettres de Zarbi** (dès la 2ᵉ génération) : les lettres réunies par le
+    dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les formes de
+    la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit l'alphabet.
+    Un bouton ramène au Pokédex, à la même page et aux mêmes filtres.
+  - Avec `espece` (son numéro, que propose l'autocomplétion, ou son nom entier) : la même fiche que
+    le bouton des apparitions — type, rareté, difficulté, répartition mâle/femelle avec les sexes
+    qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec
+    `membre`, la fiche se lit dans sa collection à lui (« Son Pokédex », « Dans sa boîte »). Pour
+    Zarbi, ses lettres suivent la fiche.
 - `/zarbi <texte>` : publie le message dans le salon, écrit en Zarbi dans une image (une
   illustration par lettre, `pokemon.unownText.lettersPerLine` par ligne). Il faut posséder le Zarbi
   de chaque lettre du message, et seules les lettres se vérifient : une lettre accentuée compte
@@ -68,10 +78,6 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
   reçus en échange. Réponse privée.
 - `/pk oeuf pondre <parent1> <parent2>` / `/pk oeuf voir` : faire pondre un couple d'une famille à bébé,
   suivre l'œuf (voir [Œufs](oeufs.md)).
-- `/pk classement` : classement des dresseurs par espèces distinctes.
-- `/pk info <pokemon>` : la même fiche que le bouton des apparitions — type, rareté,
-  difficulté, répartition mâle/femelle avec les sexes qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le
-  dresseur en a déjà.
 - `/pk evolution <espece> [individu]` : fait évoluer un Pokémon de l'espèce. L'individu est
   facultatif : sans lui, le bot prend les sacrifices parmi les moins précieux — hors vitrine, les
   normaux avant les shiny, puis les stériles, puis les plus récents —, fait évoluer le suivant, et ne touche
