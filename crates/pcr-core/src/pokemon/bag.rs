@@ -80,6 +80,9 @@ pub fn overflow_notice(
     )
 }
 
+/// Le sac demandé quand le jeu est coupé (`pokemon.enabled`), comme `/pk inventaire`.
+pub const DISABLED: &str = "❌ Le système Pokémon est désactivé.";
+
 /// `/admin item` sur une clé hors catalogue.
 pub fn unknown_item(key: &str) -> String {
     format!("❌ `{key}` n'est pas un objet du catalogue.")

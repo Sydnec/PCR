@@ -56,12 +56,13 @@ CREATE TABLE job_runs (
 --
 -- `message_id` : NULL tant que le message n'est pas posté. `gone_at` : Discord a répondu que ce message
 -- ne se réécrira plus (supprimé, salon perdu, droits retirés) ; il sort du rattrapage. `pcr import-prod`
--- le pose aussi sur tout ce qui vient de la prod.
+-- le pose aussi sur tout ce qui vient de la prod. Le Centre Pokémon (`center`, une seule ligne) est un
+-- message permanent : réveillé à chaque démarrage, il est reposté s'il a disparu ou changé de salon.
 CREATE TABLE public_messages (
     id             INTEGER PRIMARY KEY,
     kind           TEXT    NOT NULL CHECK (kind IN (
                        'spawn', 'trade', 'drop', 'safari_park', 'safari_live', 'season_recap',
-                       'bet', 'bet_result')),
+                       'bet', 'bet_result', 'center')),
     entity_id      INTEGER NOT NULL,
     channel_id     INTEGER NOT NULL,
     message_id     INTEGER,

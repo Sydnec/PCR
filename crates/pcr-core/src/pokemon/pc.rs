@@ -135,7 +135,8 @@ pub fn rename_text(
     let before = before.map_or_else(String::new, |old| format!(" (avant : **{old}**)"));
     match nickname {
         Some(nickname) => {
-            let cut = cut_at.map_or_else(String::new, |max| format!(" ✂️ Rogné à {max} caractères."));
+            let cut =
+                cut_at.map_or_else(String::new, |max| format!(" ✂️ Rogné à {max} caractères."));
             format!("✅ **{label}** s'appelle désormais **{nickname}**.{before}{cut}")
         }
         None => format!("✅ **{label}** n'a plus de surnom.{before}"),
