@@ -95,6 +95,10 @@ pub enum Edit {
     /// d'attente après une capture) ne doit pas ressusciter des boutons déjà retirés.
     Content(String),
     Panel(Vec<Component>),
+    /// Un avis qui laisse le message du composant tel quel et part à sa suite, avec la visibilité de
+    /// la réponse : une lecture ratée au clic d'un panneau ne doit pas effacer le panneau qu'on
+    /// feuilletait (la v1 répondait à part). Sur une réponse nouvelle, c'est un texte.
+    Notice(String),
     /// Plusieurs panneaux, quand un message n'y suffit pas (`/admin poids`) : le premier remplace
     /// la réponse, les suivants partent à sa suite, avec la même visibilité.
     Panels(Vec<Vec<Component>>),
@@ -202,15 +206,31 @@ async fn complete(
         Edit::Text(text) if update && is_components_v2(interaction) => {
             Edit::Panel(vec![TextDisplayBuilder::new(text).build().into()])
         }
+        Edit::Notice(text) if !update => Edit::Text(text),
         edit => edit,
     };
     // Personne n'est notifié par une réponse : un classement ou un récapitulatif cite des
     // membres sans les appeler.
     let silent = AllowedMentions::default();
+    // Les suites (avis, panneaux suivants) ont la visibilité de la réponse.
+    let visibility = if ephemeral {
+        MessageFlags::EPHEMERAL
+    } else {
+        MessageFlags::empty()
+    };
     let request = client
         .update_response(&interaction.token)
         .allowed_mentions(Some(&silent));
     let sent = match &edit {
+        // Le message du composant reste tel quel : l'avis part à sa suite.
+        Edit::Notice(text) => {
+            client
+                .create_followup(&interaction.token)
+                .allowed_mentions(Some(&silent))
+                .content(text)
+                .flags(visibility)
+                .await
+        }
         // Le menu qui a servi disparaît avec le texte qui le remplace.
         Edit::Text(text) if update => request.content(Some(text)).components(Some(&[])).await,
         Edit::Text(text) | Edit::Content(text) => request.content(Some(text)).await,
@@ -243,11 +263,7 @@ async fn complete(
     let Edit::Panels(panels) = &edit else {
         return;
     };
-    let flags = if ephemeral {
-        MessageFlags::EPHEMERAL | MessageFlags::IS_COMPONENTS_V2
-    } else {
-        MessageFlags::IS_COMPONENTS_V2
-    };
+    let flags = visibility | MessageFlags::IS_COMPONENTS_V2;
     for components in panels.iter().skip(1) {
         let sent = client
             .create_followup(&interaction.token)

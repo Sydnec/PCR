@@ -26,7 +26,8 @@
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse
   (texte ou panneau v2, sans notifier personne ; un texte qui remplace un panneau v2 s'y écrit en
   `TextDisplay`, Discord refusant un texte simple sur un tel message ; `Edit::Panels` quand un message
-  ne suffit pas : les suivants partent en suites, même visibilité). Une modale ne se diffère pas : le clic qui l'ouvre lit
+  ne suffit pas : les suivants partent en suites, même visibilité ; `Edit::Notice` laisse le message du
+  composant intact et part à sa suite : une lecture ratée n'efface pas le panneau qu'on feuilletait). Une modale ne se diffère pas : le clic qui l'ouvre lit
   vite et répond `Now`. `Reply::Posted` : réponse publique immédiate qui devient un message public (un
   rôle n'est appelé que dans une réponse immédiate). Images dans `spawn_blocking`.
 - Paris : `bets/` (routage `bet_*` des composants et modales, `forms`, `render` des messages publics),

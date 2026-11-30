@@ -45,7 +45,15 @@ fn the_fullest_page_fits_in_discord_s_limits() {
     let config = GameConfig::default();
     let draw = Draw::new(&config.pokemon, 2);
     let catalog = Catalog::new(&draw);
-    let filters = Filters::decode("r:PEU_COMMUN,g:2,t:Électrik,o:evolution", &catalog);
+    // Tous les filtres posés, chacun à sa valeur la plus longue.
+    let filters = Filters::decode(
+        "r:PEU_COMMUN,g:2,t:Électrik,o:evolution,v:missing,s:0",
+        &catalog,
+    );
+    assert_eq!(
+        filters.encode(),
+        "r:PEU_COMMUN,g:2,t:Électrik,o:evolution,v:missing,s:0"
+    );
     // La plus grande page que `/admin config` accepte.
     let size = (1..=1000_u32)
         .take_while(|size| edit::parse("pokemon.pokedex.pageSize", &size.to_string()).is_ok())
@@ -69,7 +77,7 @@ fn the_fullest_page_fits_in_discord_s_limits() {
         })
         .collect();
     let dex = Dex {
-        user: 99_999_999_999_999_999,
+        user: i64::MAX,
         catalog,
         filters,
         total: 251,

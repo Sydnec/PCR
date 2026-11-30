@@ -25,17 +25,18 @@ use crate::{Ctx, interactions::Edit};
 const GREY: u32 = 0x4f_54_5c;
 const READ_FAILED: &str = "❌ Impossible de lire la collection.";
 
-/// Les lettres de `user`, seules dans le panneau, suivies du bouton `back` qui ramène au Pokédex.
-pub(crate) async fn show(ctx: &Ctx, user: i64, back: Option<&str>) -> Edit {
+/// Les lettres de `user` à la place du Pokédex, suivies du bouton `back` qui y ramène. Un refus (un
+/// bouton d'avant la fermeture de la 2ᵉ génération) ou une lecture ratée laisse le Pokédex en place.
+pub(crate) async fn show(ctx: &Ctx, user: i64, back: &str) -> Edit {
     match dex::letters(&ctx.app, user).await {
         Ok(letters) => {
             let name = trainer_name(ctx, user).await;
-            Edit::Panel(vec![panel(&letters, &name, back)])
+            Edit::Panel(vec![panel(&letters, &name, Some(back))])
         }
-        Err(UseCaseError::Refused(refusal)) => Edit::Text(refusal.text().to_owned()),
+        Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
         Err(UseCaseError::Db(error)) => {
             tracing::error!(?error, "reading unown letters failed");
-            Edit::Text(READ_FAILED.to_owned())
+            Edit::Notice(READ_FAILED.to_owned())
         }
     }
 }

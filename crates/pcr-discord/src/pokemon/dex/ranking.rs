@@ -20,7 +20,7 @@ pub(crate) async fn show(ctx: &Ctx, back: &str) -> Edit {
         Ok(ranking) => ranking,
         Err(error) => {
             tracing::error!(?error, "reading the pokedex leaderboard failed");
-            return Edit::Text(READ_FAILED.to_owned());
+            return Edit::Notice(READ_FAILED.to_owned());
         }
     };
     let total = format::number(i64::try_from(ranking.total).unwrap_or(i64::MAX));

@@ -87,7 +87,7 @@ fn species_sheet(ctx: &Ctx, reader: i64, target: i64, query: String) -> Reply {
             }
         };
         // Zarbi n'a qu'une entrée de Pokédex : ses lettres suivent sa fiche.
-        let unown = sheet.species.forms_in(sheet.generation).next().is_some();
+        let unown = species::unown().is_some_and(|unown| unown.id == sheet.species.id);
         let name = if target != reader || unown {
             Some(dex::trainer_name(&ctx, target).await)
         } else {

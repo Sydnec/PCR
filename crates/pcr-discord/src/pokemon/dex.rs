@@ -102,7 +102,7 @@ pub(crate) fn component(ctx: &Ctx, button: Button<'_>, values: &[String]) -> Rep
             page,
         } => {
             let back = back(user, filters, page);
-            Reply::later_update(async move { Ok(letters::show(&ctx, user, Some(&back)).await) })
+            Reply::later_update(async move { Ok(letters::show(&ctx, user, &back).await) })
         }
     }
 }
@@ -143,9 +143,10 @@ async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step
             let name = trainer_name(ctx, user).await;
             Edit::Panel(vec![panel(&dex, &name)])
         }
+        // Au clic, le panneau reste : l'erreur part à sa suite (sur `/pokedex`, elle le remplace).
         Err(error) => {
             tracing::error!(?error, "reading a pokedex failed");
-            Edit::Text(READ_FAILED.to_owned())
+            Edit::Notice(READ_FAILED.to_owned())
         }
     }
 }
