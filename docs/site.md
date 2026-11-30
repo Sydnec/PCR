@@ -5,9 +5,8 @@
 Première ébauche de l'interface web du jeu Pokémon, sur **pokepcr.simonbourlier.fr**. Il suffit de
 se connecter avec son compte Discord ; seuls les membres du serveur qui portent le **rôle par
 défaut** (`DEFAULT_ROLE_ID`, celui que reçoit tout nouveau membre) entrent. Un membre qui perd ce
-rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa session. `/pk web`
-en donne le lien, en réponse privée (ou dit que le site n'est pas en ligne, ou qu'il est réservé
-à ce rôle).
+rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa session. Le bouton
+**🖥️ Site** du Centre Pokémon et de `/pokemon` en ouvre le lien.
 
 | Page | Contenu |
 |---|---|
@@ -111,7 +110,7 @@ parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note so
   nom de son espèce.
 - Surnom comme nom de boîte s'enregistrent **en sortant du champ**, ou sur Entrée, sans bouton ;
   Échap abandonne.
-- **Verrouiller un Pokémon** depuis sa fiche, comme `/pk verrou` : il ne part plus (ni revente, ni
+- **Verrouiller un Pokémon** depuis sa fiche, comme sur Discord (`/pokemon` › Boîte) : il ne part plus (ni revente, ni
   échange, ni sacrifice) et porte un bouclier dans sa case. Il peut encore évoluer : la bande
   d'évolution le rappelle, et la valider vaut confirmation.
 

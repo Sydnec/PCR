@@ -20,7 +20,9 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     // en un message, que Discord plafonne à 4 000 caractères : au-delà de 60 espèces, la page la plus
     // bavarde serait refusée (propre à la v2).
     ("pokemon.pokedex.pageSize", Some(1.0), Some(60.0)),
-    ("pokemon.box.pageSize", Some(1.0), Some(25.0)),
+    // La boîte aussi : à 25 Pokémon (le plafond v1), la page la plus bavarde (surnoms au plus long,
+    // balls à emoji de serveur animé) dépasserait les 4 000 caractères (propre à la v2).
+    ("pokemon.box.pageSize", Some(1.0), Some(18.0)),
     // Au-delà de dix, la vitrine ne tient plus d'un coup d'œil.
     ("pokemon.showcase.slots", Some(1.0), Some(10.0)),
     ("pokemon.showcase.imageCell", Some(48.0), Some(256.0)),

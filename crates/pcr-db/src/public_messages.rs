@@ -89,6 +89,35 @@ pub async fn touch(
     Ok(())
 }
 
+/// Déclare ou réveille un message permanent (le Centre Pokémon) : sa version monte, pour que le
+/// contenu suive la version du bot, et il est reposté (`message_id` effacé) s'il avait disparu ou si
+/// son salon a changé.
+pub async fn refresh(
+    conn: &mut SqliteConnection,
+    kind: &str,
+    entity_id: i64,
+    channel_id: i64,
+    now_ms: i64,
+) -> Result<(), DbError> {
+    sqlx::query!(
+        "INSERT INTO public_messages (kind, entity_id, channel_id, changed_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT (kind, entity_id) DO UPDATE SET
+             message_id = CASE WHEN gone_at IS NULL AND channel_id = excluded.channel_id
+                               THEN message_id END,
+             channel_id = excluded.channel_id,
+             version = version + 1,
+             changed_at = excluded.changed_at,
+             gone_at = NULL",
+        kind,
+        entity_id,
+        channel_id,
+        now_ms
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// Les messages en retard dont le dernier changement tombe dans `[changed_from, changed_to]`, les plus
 /// anciens d'abord, après le curseur `after` (`changed_at`, `id`) s'il est donné.
 pub async fn behind(

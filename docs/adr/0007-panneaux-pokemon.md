@@ -1,8 +1,9 @@
 # 0007 — Panneaux Pokémon à la place de `/pk`
 
-**Décision.** Le jeu se joue depuis un **Centre Pokémon** (message permanent du salon Pokémon), `/pokemon`
-(« Mon aventure »), `/pokedex` et des commandes de clic droit sur un membre (Pokédex, Vitrine, Comparer,
-Échanger). On agit depuis la fiche de ce qu'on voit. Les règles du jeu ne changent pas.
+**Décision.** Le jeu se joue depuis un **Centre Pokémon** (message permanent du salon du Centre, dont le
+salon des apparitions est un fil), `/pokemon` (« Mon aventure »), `/pokedex` et des commandes de clic
+droit sur un membre (Pokédex, Aventure, Vitrine, Comparer, Échanger). On agit depuis la fiche de ce
+qu'on voit. Les règles du jeu ne changent pas.
 
 **Pourquoi.**
 - `/pk` comptait 21 sous-commandes et 3 groupes : il fallait connaître la commande pour l'utiliser.

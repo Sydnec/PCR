@@ -1,0 +1,126 @@
+//! Mon aventure (`/pokemon`, clic droit › Aventure, Centre › Mon aventure) : le résumé d'un dresseur
+//! et ce qui s'ouvre de là, sa boîte, son sac et son Pokédex. Celle d'un autre dresseur se lit sans
+//! les boutons qui changeraient quelque chose ; le lien du site n'est montré qu'à soi.
+
+use pcr_app::pokemon::adventure as cases;
+use pcr_core::{
+    format,
+    pokemon::{adventure::Button, dex::Nav, pc},
+};
+use twilight_model::channel::message::{Component, component::ButtonStyle};
+use twilight_util::builder::message::{
+    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
+};
+
+use super::dex::trainer_name;
+use crate::{
+    Ctx,
+    interactions::{Edit, Reply},
+};
+
+/// La couleur de Mon aventure.
+const TEAL: u32 = 0x1a_bc_9c;
+
+/// Ouvre l'aventure de `owner` pour `viewer`, dans un nouveau panneau privé.
+pub(crate) fn open(ctx: &Ctx, viewer: i64, owner: i64) -> Reply {
+    let ctx = ctx.clone();
+    Reply::later(true, async move { Ok(show(&ctx, viewer, owner).await) })
+}
+
+/// L'aventure à la place du panneau (retour depuis la boîte ou le sac).
+pub(crate) fn home(ctx: &Ctx, viewer: i64, owner: i64) -> Reply {
+    let ctx = ctx.clone();
+    Reply::later_update(async move { Ok(show(&ctx, viewer, owner).await) })
+}
+
+async fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
+    let summary = cases::summary(&ctx.app, owner).await;
+    let name = (viewer != owner).then_some(trainer_name(ctx, owner).await);
+    let site = (viewer == owner)
+        .then(|| pcr_app::pokemon::center::view(&ctx.app).site)
+        .flatten();
+    Edit::Panel(vec![panel(
+        &summary,
+        owner,
+        name.as_deref(),
+        site.as_deref(),
+    )])
+}
+
+/// Le panneau : `name` est celui d'un autre dresseur (échappé), `None` pour sa propre aventure.
+fn panel(
+    summary: &cases::Summary,
+    owner: i64,
+    name: Option<&str>,
+    site: Option<&str>,
+) -> Component {
+    let title = name.map_or_else(
+        || "### 🧭 Mon aventure".to_owned(),
+        |name| format!("### 🧭 Aventure de {name}"),
+    );
+    let mut parts = Vec::new();
+    if let Some(pokemon) = summary.pokemon {
+        parts.push(format!("📦 **{}** Pokémon", format::number(pokemon)));
+    }
+    if let Some((owned, total)) = summary.dex {
+        let count = |n: usize| format::number(i64::try_from(n).unwrap_or(i64::MAX));
+        parts.push(format!("📕 **{}**/{} espèces", count(owned), count(total)));
+    }
+    if let Some(items) = summary.items {
+        let plural = if items > 1 { "s" } else { "" };
+        parts.push(format!("🎒 **{}** objet{plural}", format::number(items)));
+    }
+    let text = if parts.is_empty() {
+        title
+    } else {
+        format!("{title}\n{}", parts.join(" · "))
+    };
+    let button = |id: String, label: &str| {
+        ButtonBuilder::new(ButtonStyle::Secondary)
+            .custom_id(id)
+            .label(label)
+            .build()
+    };
+    let mut row = ActionRowBuilder::new()
+        .component(button(
+            pc::Button::Page {
+                user: owner,
+                species: 0,
+                page: 0,
+                nav: Nav::Open,
+            }
+            .encode(),
+            "📦 Boîte",
+        ))
+        .component(button(Button::Bag { user: owner }.encode(), "🎒 Sac"))
+        .component(button(
+            Button::Pokedex { user: owner }.encode(),
+            "📕 Pokédex",
+        ));
+    if let Some(site) = site {
+        row = row.component(site_button(site));
+    }
+    ContainerBuilder::new()
+        .accent_color(Some(TEAL))
+        .component(TextDisplayBuilder::new(text).build())
+        .component(row.build())
+        .build()
+        .into()
+}
+
+/// Le lien du site (`/pk web` en v1) : un bouton qui l'ouvre, sans aperçu dans le salon. Le site
+/// vérifie lui-même, à la connexion, qu'on a le droit d'y entrer.
+pub(crate) fn site_button(url: &str) -> twilight_model::channel::message::component::Button {
+    ButtonBuilder::new(ButtonStyle::Link)
+        .url(url)
+        .label("🖥️ Site")
+        .build()
+}
+
+/// Le bouton qui ramène à l'aventure de `owner`.
+pub(crate) fn back(owner: i64) -> twilight_model::channel::message::component::Button {
+    ButtonBuilder::new(ButtonStyle::Secondary)
+        .custom_id(Button::Home { user: owner }.encode())
+        .label("◀ Aventure")
+        .build()
+}

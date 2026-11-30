@@ -3,8 +3,10 @@
 //! `GameConfig` (`pokemon`), la génération jouable se calcule une fois par action
 //! (`generation::active`) et se passe aux règles.
 
+pub mod adventure;
 pub mod bag;
 pub mod capture;
+pub mod center;
 pub mod charms;
 pub mod dex;
 pub mod display;
@@ -13,6 +15,7 @@ pub mod fishing;
 pub mod generation;
 pub mod items;
 pub mod lineage;
+pub mod pc;
 pub mod rarity;
 pub mod spawn;
 pub mod species;

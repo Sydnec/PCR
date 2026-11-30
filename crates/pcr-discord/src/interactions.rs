@@ -337,6 +337,9 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
         Some(InteractionData::ApplicationCommand(command)) if command.kind == CommandType::User => {
             match command.name.as_str() {
                 pokedex::USER_COMMAND => pokedex::user(ctx, command),
+                crate::commands::pokemon::USER_COMMAND => {
+                    crate::commands::pokemon::user(ctx, interaction, command)
+                }
                 name => {
                     tracing::warn!(name, "unknown user command");
                     ui::ephemeral_text(EXPIRED).into()
@@ -358,6 +361,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "join" => join::run(ctx, interaction),
             "mesrappels" => mesrappels::run(ctx, interaction, command),
             "pokedex" => pokedex::run(ctx, interaction, command),
+            "pokemon" => crate::commands::pokemon::run(ctx, interaction, command),
             "poll" => poll::run(ctx, interaction, command),
             "randomizabaise" => randomizabaise::run(ctx, interaction),
             "rappel" => rappel::run(ctx, interaction, command),
@@ -378,12 +382,19 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             id if id.starts_with(reminders::PREFIX) => reminders::button(ctx, interaction, id),
             id if id.starts_with(TRANSLATE) => links::translate(ctx, id),
             id if id.starts_with(pokemon::PREFIX) => pokemon::component(ctx, interaction, id).await,
-            id if id.starts_with(pokemon::PANEL_PREFIX) => pokemon::panel(ctx, component),
+            id if id.starts_with(pokemon::PANEL_PREFIX) => {
+                pokemon::panel(ctx, interaction, component).await
+            }
             // Un id inconnu vient d'un panneau d'une version précédente : le dire plutôt qu'échouer.
             _ => ui::ephemeral_text(EXPIRED).into(),
         },
         Some(InteractionData::ModalSubmit(modal)) if modal.custom_id.starts_with(bets::PREFIX) => {
             bets::modal(ctx, interaction, modal)
+        }
+        Some(InteractionData::ModalSubmit(modal))
+            if modal.custom_id.starts_with(pokemon::PANEL_PREFIX) =>
+        {
+            pokemon::modal(ctx, interaction, modal)
         }
         _ => ui::ephemeral_text(EXPIRED).into(),
     })

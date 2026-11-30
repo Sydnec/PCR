@@ -67,9 +67,12 @@ pub struct Discord {
     /// arrive par elle reçoit ce rôle au lieu du rôle par défaut.
     pub temporary_member_invite_code: Option<String>,
     pub temporary_member_role_id: Option<u64>,
-    /// Le salon des apparitions (`POKEMON_CHANNEL_ID`). Absent : aucun Pokémon n'apparaît, et les
-    /// messages ne comptent pas pour la suivante.
+    /// Le salon des apparitions (`POKEMON_CHANNEL_ID`) : un fil du salon du Centre. Absent : aucun
+    /// Pokémon n'apparaît, et les messages ne comptent pas pour la suivante.
     pub pokemon_channel_id: Option<u64>,
+    /// Le salon du Centre Pokémon (propre à la v2), dont le salon des apparitions est un fil : le bot
+    /// y poste le Centre, puis le réécrit à chaque version. Absent : pas de Centre.
+    pub pokemon_center_channel_id: Option<u64>,
     /// Le rôle des dresseurs (`POKEMON_ROLE_ID`), appelé par les apparitions rares et shiny.
     pub pokemon_role_id: Option<u64>,
     /// Le rôle des porteurs du Charme Chroma de chaque génération (`SHINY_CHARM_ROLE_ID_<n>`), appelé

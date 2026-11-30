@@ -1,21 +1,29 @@
 //! Le jeu Pokémon côté Discord : le message public des apparitions (`spawn`, boutons `poke_*` de la
 //! v1), celui des objets au sol (`drop`), les panneaux de lancer (`throw`), la fiche d'une espèce
-//! (`sheet`) et les panneaux du jeu (`pk:`) : le Pokédex (`dex`). Le Centre Pokémon et Mon aventure
-//! arrivent avec P4f.
+//! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
+//! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
+//! (`bag`).
 
+pub(crate) mod adventure;
+pub(crate) mod bag;
+pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod pc;
 pub(crate) mod sheet;
 pub(crate) mod spawn;
 pub(crate) mod throw;
 
 use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
+    adventure::Button as Adventure,
+    center::Button as Center,
+    pc::Button as Pc,
     spawn::Button,
     throw::{Button as Panel, Promise},
 };
 use twilight_model::application::interaction::{
-    Interaction, message_component::MessageComponentInteractionData,
+    Interaction, message_component::MessageComponentInteractionData, modal::ModalInteractionData,
 };
 
 use crate::{
@@ -98,11 +106,90 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
     }
 }
 
-/// Un bouton ou un menu d'un panneau du jeu (`pk:`).
-pub fn panel(ctx: &Ctx, component: &MessageComponentInteractionData) -> Reply {
-    match pcr_core::pokemon::dex::Button::parse(&component.custom_id) {
-        Some(button) => dex::component(ctx, button, &component.values),
-        None => ui::ephemeral_text(EXPIRED).into(),
+/// Un bouton ou un menu d'un panneau du jeu (`pk:`) ou du Centre. Ce qui change une boîte (verrou,
+/// surnom) vise toujours celle de celui qui clique ; le reste se regarde chez n'importe qui.
+pub async fn panel(
+    ctx: &Ctx,
+    interaction: &Interaction,
+    component: &MessageComponentInteractionData,
+) -> Reply {
+    let id = component.custom_id.as_str();
+    if let Some(button) = pcr_core::pokemon::dex::Button::parse(id) {
+        return dex::component(ctx, button, &component.values);
+    }
+    let Some(viewer) = interaction.author_id() else {
+        return ui::ephemeral_text(EXPIRED).into();
+    };
+    let viewer = crate::id(viewer.get());
+    if let Some(button) = Center::parse(id) {
+        return center::component(ctx, viewer, button);
+    }
+    if let Some(button) = Adventure::parse(id) {
+        return match button {
+            Adventure::Home { user } => adventure::home(ctx, viewer, user),
+            Adventure::Bag { user } => bag::show(ctx, viewer, user),
+            Adventure::Pokedex { user } => dex::open(ctx, user),
+        };
+    }
+    let from = |species, page| pc::individual::From { species, page };
+    match Pc::parse(id) {
+        Some(Pc::Page {
+            user,
+            species,
+            page,
+            ..
+        }) => pc::show(ctx, user, species, page),
+        Some(Pc::Pick {
+            user,
+            species,
+            page,
+        }) => match component
+            .values
+            .first()
+            .and_then(|value| value.parse().ok())
+        {
+            Some(pokemon) => pc::individual::open(ctx, viewer, user, pokemon, from(species, page)),
+            None => ui::ephemeral_text(EXPIRED).into(),
+        },
+        Some(Pc::Filter { user }) => pc::filter_form(user),
+        Some(Pc::Lock {
+            pokemon,
+            species,
+            page,
+        }) => pc::individual::lock(ctx, viewer, pokemon, from(species, page)),
+        Some(Pc::Rename {
+            pokemon,
+            species,
+            page,
+        }) => pc::individual::rename_form(ctx, viewer, pokemon, from(species, page)).await,
+        // Les modales n'arrivent jamais d'un bouton ; un autre id vient d'un panneau périmé.
+        Some(Pc::FilterForm { .. } | Pc::RenameForm { .. }) | None => {
+            ui::ephemeral_text(EXPIRED).into()
+        }
+    }
+}
+
+/// Une modale d'un panneau du jeu envoyée : l'espèce qui filtre une boîte, ou un surnom.
+pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) -> Reply {
+    let Some(viewer) = interaction.author_id() else {
+        return ui::ephemeral_text(EXPIRED).into();
+    };
+    let viewer = crate::id(viewer.get());
+    match Pc::parse(&data.custom_id) {
+        Some(Pc::FilterForm { user }) => {
+            let typed = ui::modal_field(&data.components, pc::SPECIES_FIELD);
+            pc::filtered(ctx, user, typed)
+        }
+        Some(Pc::RenameForm {
+            pokemon,
+            species,
+            page,
+        }) => {
+            let typed = ui::modal_field(&data.components, pc::individual::NICKNAME_FIELD);
+            let from = pc::individual::From { species, page };
+            pc::individual::renamed(ctx, viewer, pokemon, from, typed)
+        }
+        _ => ui::ephemeral_text(EXPIRED).into(),
     }
 }
 

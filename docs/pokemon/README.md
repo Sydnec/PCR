@@ -3,7 +3,8 @@
 # 🔴 Pokémon
 
 Système de capture qui sert de **puits à points** : chaque lancer de ball débite des points,
-que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/pokedex` et `/zarbi`.
+que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex` et
+`/zarbi` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
 
 - [Capture & Pokédex](capture.md) — apparitions, balls, shiny, fiche d'espèce.
 - [Individus](individus.md) — sexe, ball de capture, fertilité, `#numéro`, toujours un exemplaire.
@@ -16,6 +17,32 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
 
 ## Commandes
 
+- **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
+  salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
+  **📕 Pokédex** et **🧭 Mon aventure**, et le **🖥️ Site** dans le navigateur. Le bot le poste au
+  démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
+- `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
+  il a de Pokémon, d'espèces au Pokédex et d'objets en poche, et ce qui s'ouvre de là. Le clic droit
+  sur un membre › Applications › **Aventure** ouvre la sienne. Celle d'un autre dresseur se lit sans
+  rien pouvoir y changer ; le lien du site n'est montré qu'à soi.
+  - **📦 Boîte** : les Pokémon un par un, les plus récents d'abord, page par page
+    (`pokemon.box.pageSize`) — `#numéro`, surnom, sexe, ball (ou origine), date, 🛡️ les
+    verrouillés, 🏆 les exposés, les stériles (voir [Individus](individus.md)). **🔎 Espèce** ne
+    montre qu'une espèce (son nom ou son numéro, dans une fenêtre de saisie ; vide : toutes). Le menu
+    sous la page ouvre la **fiche** d'un Pokémon : son image, son surnom, sa provenance, sa date
+    d'arrivée et ce qui le distingue, avec un bouton qui ramène à la même page.
+  - Sur sa fiche, son propriétaire le **🛡️ verrouille** ou le **🔓 déverrouille**. **Verrouillé, il
+    ne part jamais** — ni revente, ni échange, ni sacrifice — mais peut encore évoluer, après
+    confirmation, et pondre. Les shiny et les légendaires arrivent verrouillés
+    (`pokemon.lockByDefault`), y compris reçus en échange.
+  - Sur sa fiche aussi, **✏️ Renommer** lui donne un surnom, ou le retire (champ vide). Le même que
+    sur le [site](../site.md), par la même fonction : limite `pokemon.pc.nicknameLength`, ancien
+    surnom rappelé pour pouvoir le remettre. Il apparaît devant l'espèce dans la boîte et dans la
+    vitrine, et suit le Pokémon quand il évolue ou change de dresseur.
+  - **🎒 Sac** : les objets en poche, dans l'ordre du catalogue, avec ce qu'ils font et ce qu'ils
+    rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)).
+  - **📕 Pokédex** ouvre le sien dans un nouveau panneau ; **🖥️ Site** ouvre le
+    [site](../site.md), où l'on se connecte avec son compte Discord.
 - `/pokedex [espece] [membre]` : le **Pokédex** d'un dresseur (soi par défaut), ou la **fiche d'une
   espèce**. Réponse privée. Le clic droit sur un membre › Applications › **Pokédex** ouvre le sien.
   - Sans `espece` : collection, doublons, shinies et progression, page par page
@@ -43,13 +70,6 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
   comme sa lettre de base (« é » demande E), et les chiffres, la ponctuation, les emojis et les
   mentions ne demandent rien et ne se dessinent pas. Refus privé qui nomme les lettres manquantes.
   Au plus `pokemon.unownText.maxLetters` lettres.
-- `/pk boite [pokemon] [membre]` : les Pokémon un par un, page par page — `#numéro`, sexe, ball,
-  date, fertilité, et 🛡️ les verrouillés (voir [Individus](individus.md)).
-- `/pk renommer <espece> <individu> [surnom]` : donne un surnom à un de tes Pokémon, ou le retire
-  (`surnom` vide). Le même que sur le [site](../site.md), par la même fonction : limite
-  `pokemon.pc.nicknameLength`, rognage signalé dans la réponse, ancien surnom rappelé pour pouvoir le
-  remettre. Il apparaît devant l'espèce dans `/pk boite` et dans la vitrine, et suit le Pokémon
-  quand il évolue ou change de dresseur. Réponse privée.
 - `/pk doublons [membre] [pokemon] [evolutions]` : les espèces qu'un dresseur a en plusieurs
   exemplaires, dans l'ordre du Pokédex, et combien peuvent s'échanger — tout sauf un par espèce,
   hors verrouillés 🛡️. Avec une espèce, l'inverse : les dresseurs qui l'ont en double, ceux qui
@@ -72,10 +92,6 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
   s'il évolue, il y reste. Sa propre vitrine porte un bouton **« 📤 Montrer à tout le monde »** qui
   la publie dans le salon, une fois par heure au plus (`pokemon.showcase.shareCooldownMinutes`).
   Réponses privées.
-- `/pk verrou <espece> <individu>` : verrouille ou déverrouille un Pokémon. **Verrouillé, il ne part
-  jamais** — ni revente, ni échange, ni sacrifice — mais peut encore évoluer, après confirmation,
-  et pondre. Les shiny et les légendaires arrivent verrouillés (`pokemon.lockByDefault`), y compris
-  reçus en échange. Réponse privée.
 - `/pk oeuf pondre <parent1> <parent2>` / `/pk oeuf voir` : faire pondre un couple d'une famille à bébé,
   suivre l'œuf (voir [Œufs](oeufs.md)).
 - `/pk evolution <espece> [individu]` : fait évoluer un Pokémon de l'espèce. L'individu est
@@ -183,7 +199,6 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
     pour les évolutions qui manquent au Pokédex (voir `/pk doublons`). Ces Pokémon restent
     échangeables avec `/pk echange`.
 - `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
-- `/pk inventaire [membre]` : les objets qu'un dresseur a en poche (voir [Objets](objets.md)).
 - `/pk loterie` : un tirage par jour et par dresseur (voir [Loterie](loterie.md)). Réponse privée.
 - `/pk pecher [canne]` : lance ta ligne avec une [canne](peche.md) (100 points le lancer) : un Pokémon
   mord, réservé à toi, et s'enfuit au bout de 2 minutes. Sans option, tes cannes et ta touche en
@@ -192,7 +207,6 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
   génération. Sans option, le catalogue et ton solde ; avec une ball, l'achat. Réponse privée.
 - `/pk starter [pokemon]` : choisis ton [starter de génération](starter.md) — définitif, avec confirmation —
   ou, sans option, vois ta progression et tes paliers. Réponse privée.
-- `/pk web` : le lien du [site](../site.md), en réponse privée.
 - `/pk revendre pokemon <espece> [individu] [quantite]` / `/pk revendre objet <objet> [quantite]` :
   convertit en points ce qu'on a en trop. Sans individu précis, `quantite` normaux de l'espèce
   partent, les moins précieux d'abord ; un shiny se choisit. Un exemplaire de chaque espèce est
@@ -200,7 +214,7 @@ que la capture réussisse ou non. Ses commandes vivent sous **`/pk`**, sauf `/po
 
 `/pk evolution`, `/pk echange` et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi
 les siens — facultatif pour l'évolution, l'échange et la revente. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
-`/pk boite` — pour désigner un Pokémon précis.
+la boîte — pour désigner un Pokémon précis.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte
   d'annonce et mention de rôle.

@@ -1,11 +1,17 @@
 //! Le jeu Pokémon côté cas d'usage : les apparitions (`spawn`), les lancers (`throw`), les objets au
 //! sol (`drops`), le Charme Chroma (`charms`), la fiche d'une espèce (`sheet`), le Pokédex et son
-//! classement (`dex`), le sac (`items`), et ce que Discord et le site lisent du jeu en cours.
+//! classement (`dex`), les objets gagnés (`items`), le Centre Pokémon (`center`), Mon aventure
+//! (`adventure`) avec la boîte (`pc`) et le sac (`bag`), et ce que Discord et le site lisent du jeu
+//! en cours.
 
+pub mod adventure;
+pub mod bag;
+pub mod center;
 pub mod charms;
 pub mod dex;
 pub mod drops;
 pub mod items;
+pub mod pc;
 pub mod sheet;
 pub mod spawn;
 pub mod throw;

@@ -25,12 +25,12 @@ le distingue des autres.
   dernier exemplaire reste celle de l'espèce : il reste toujours un Zarbi, quelle que soit sa
   lettre.
 
-`/pk boite [pokemon] [membre]` les montre un par un, page par page : les plus récents, ou ceux
-d'une espèce.
+La **boîte** (`/pokemon` › Boîte) les montre un par un, page par page : les plus récents, ou ceux
+d'une espèce ; son menu ouvre la fiche de chacun.
 
 ## Le numéro
 
-Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans `/pk boite`. Il ne
+Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans la boîte et sur sa fiche. Il ne
 change jamais, même quand le Pokémon évolue ou change de dresseur. `/pk evolution`, `/pk echange`
 et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi les siens, désigné par son
 numéro — facultatif pour l'évolution et la revente, où le bot choisit sinon. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
@@ -49,12 +49,12 @@ qu'il n'est pas le dernier. Avec un Salamèche et un Salamèche shiny, l'un ou l
 
 ## Le verrou
 
-Pour qu'un Pokémon précis ne parte jamais, on le **verrouille** : `/pk verrou <espece> <individu>`,
-ou le bouton « Verrouiller » de sa fiche sur le [site](../site.md#boîte-pc). Verrouillé, il ne se
+Pour qu'un Pokémon précis ne parte jamais, on le **verrouille** : le bouton « 🛡️ Verrouiller » de
+sa fiche (`/pokemon` › Boîte), ou celui de sa fiche sur le [site](../site.md#boîte-pc). Verrouillé, il ne se
 revend pas, ne s'échange pas et n'est jamais sacrifié ; il peut encore évoluer, après une
 confirmation, et pondre. Les **shiny et les légendaires arrivent verrouillés** — capture, parc,
 œuf, échange —, et ceux qu'on avait déjà l'ont été une fois, à la mise à jour
-(`pokemon.lockByDefault` : `shiny`, `legendary`). Il est marqué 🛡️ dans `/pk boite` et dans les
+(`pokemon.lockByDefault` : `shiny`, `legendary`). Il est marqué 🛡️ dans la boîte et dans les
 listes des commandes.
 
 ## Qui part quand on cède
