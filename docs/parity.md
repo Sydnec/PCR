@@ -346,7 +346,7 @@ deux messages récompensés que la v1 codait en dur.
 - [x] `pokemon.fishing` (3) : `generation`, `fleeSeconds`, `wildRarityFactor`
 - [x] `pokemon.eggs` (5) : `enabled`, `hatchHours`, `hatchMessages`, `perDay`, `shinyParentMultiplier`
 - [x] `pokemon.pokedex` (1) : `pageSize` (lu par `/pokedex`, P4e ; plafonné à 60, propre à la v2 : le Pokédex tient en un message, que Discord limite à 4 000 caractères)
-- [x] `pokemon.box` (1) : `pageSize` (lu par la boîte, P4f ; plafonné à 20 au lieu de 25, propre à la v2 : la page la plus bavarde tient en un message)
+- [x] `pokemon.box` (1) : `pageSize` (lu par la boîte, P4f ; plafonné à 18 au lieu de 25, propre à la v2 : la page la plus bavarde tient en un message)
 - [x] `pokemon.showcase` (4) : `slots`, `shareCooldownMinutes`, `imageCell`, `imageTimeoutSeconds`
 - [x] `pokemon.unownText` (4) : `maxLetters`, `lettersPerLine`, `imageCell`, `imageTimeoutSeconds`
 - [x] `pokemon.pc` (6) : `slotsPerBox`, `columns`, `minBoxes`, `maxBoxes`, `boxNameLength`, `nicknameLength` (lu par le surnom, P4f)

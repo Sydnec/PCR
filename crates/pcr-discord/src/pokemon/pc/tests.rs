@@ -75,7 +75,9 @@ fn chatty(id: i64, nickname: usize) -> Individual {
 
 #[test]
 fn the_fullest_box_page_fits_in_discord_s_limits() {
-    let config = GameConfig::default();
+    let mut config = GameConfig::default();
+    // L'emoji de serveur le plus long que Discord connaisse : animé, nom de 32 caractères.
+    config.pokemon.safari.ball.emoji = format!("<a:{}:{}>", "w".repeat(32), u64::MAX);
     let size = largest("pokemon.box.pageSize");
     let nickname = usize::try_from(largest("pokemon.pc.nicknameLength")).expect("length");
     let page = Page::of(10_000, 300, size);

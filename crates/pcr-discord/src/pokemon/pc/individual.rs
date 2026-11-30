@@ -98,11 +98,19 @@ pub(crate) async fn rename_form(ctx: &Ctx, user: i64, pokemon: i64, from: From) 
             NICKNAME_FIELD,
             "Surnom",
             Some("Vide : il perd son surnom".to_owned()),
-            found.nickname,
+            // Un surnom plus long que la limite (baissée depuis, ou donné sur le site) ferait refuser
+            // la modale par Discord : il s'y présente rogné.
+            found
+                .nickname
+                .map(|nickname| nickname.chars().take(max_chars(max)).collect()),
             false,
             u16::try_from(max).ok(),
         )],
     )
+}
+
+fn max_chars(max: u32) -> usize {
+    usize::try_from(max).unwrap_or(usize::MAX)
 }
 
 /// Le surnom envoyé : la fiche redessinée, puis la réponse de la v1, avec l'ancien surnom.
