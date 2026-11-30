@@ -185,7 +185,8 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   publiait dans le salon) ; un dresseur que Discord ne retrouve plus y est désigné par sa mention,
   comme dans `/classement` (la v1 : « Inconnu ») ; à égalité parfaite, l'identifiant départage ;
 - le Pokédex et le classement ne comptent que les espèces des générations ouvertes : une génération
-  refermée sort de la progression (la v1 les comptait encore, jusqu'à « 152/151 espèces ») ;
+  refermée sort de la progression, du compte des shiny et du total des captures, dans les deux (la v1
+  les comptait encore, jusqu'à « 152/151 espèces ») ;
 - les lettres de Zarbi suivent la fiche de `/pokedex espece:Zarbi`, ou s'ouvrent du bouton
   « 🔤 Lettres de Zarbi » du Pokédex (dès que Zarbi est jouable) ;
 - avec `membre`, la fiche d'une espèce se lit dans la collection de ce dresseur, qu'elle nomme, à la
