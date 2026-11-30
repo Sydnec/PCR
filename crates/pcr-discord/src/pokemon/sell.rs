@@ -17,7 +17,6 @@ use pcr_core::{
     pokemon::{
         pc::{self as pc_rules, Button as Pc},
         sell::{self as rules, Button},
-        species,
     },
 };
 use twilight_model::channel::message::{
@@ -71,22 +70,21 @@ pub(super) fn sheet_button(
 pub(crate) fn ask(ctx: &Ctx, user: i64, pokemon: i64, from: pc::individual::From) -> Reply {
     let ctx = ctx.clone();
     Reply::later_update(async move {
+        // Les refus de la vente se disent avant la confirmation : rien ne sert d'y passer pour
+        // apprendre qu'il est le dernier de son espèce.
+        let price = match cases::quote(&ctx.app, user, pokemon).await {
+            Ok(price) => price,
+            Err(error) => return Ok(notice(error)),
+        };
         let found = match boxes::individual(&ctx.app, user, pokemon).await {
             Ok(found) => found,
             Err(error) => return Ok(notice(error)),
         };
-        let config = ctx.app.game_config();
-        let price = u16::try_from(found.species)
-            .ok()
-            .and_then(species::get)
-            .map_or(0, |species| {
-                rules::pokemon_price(&config.pokemon, species, found.shiny)
-            });
         let label = pc_rules::label(found.id, &pc::name_of(&found));
         let text = format!(
             "### 💰 Revendre **{label}** ?\nIl te rapporte **{}** points et quitte ta boîte pour \
              de bon.",
-            format::number(i64::from(price))
+            format::number(price)
         );
         let row = ActionRowBuilder::new()
             .component(

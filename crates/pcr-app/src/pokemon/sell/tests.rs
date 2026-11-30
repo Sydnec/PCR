@@ -195,3 +195,52 @@ async fn a_failed_credit_sells_nothing() {
     assert_eq!(t.scalar("SELECT COUNT(*) FROM pokemon_sales").await, 0);
     t.close().await;
 }
+
+#[tokio::test]
+async fn a_quote_refuses_before_the_confirmation_what_the_sale_would() {
+    let t = TestApp::new("sell-quote", NOW).await;
+    give(&t, 1, ASH, PIDGEY, "").await;
+    give(&t, 2, ASH, PIDGEY, "locked").await;
+    give(&t, 3, ASH, MEWTWO, "").await;
+    give(&t, 4, ASH, MEWTWO, "").await;
+    give(&t, 5, ASH, 19, "").await;
+    let price = i64::from(t.app.game_config().pokemon.sell.by_rarity.commun);
+    assert_eq!(quote(&t.app, ASH, 1).await.expect("quote"), price);
+    let refused = |result: Result<i64, UseCaseError>| match result {
+        Err(UseCaseError::Refused(refusal)) => refusal.text().to_owned(),
+        other => panic!("expected a refusal, got {other:?}"),
+    };
+    assert_eq!(refused(quote(&t.app, ASH, 2).await), rules::locked(2));
+    assert_eq!(
+        refused(quote(&t.app, ASH, 3).await),
+        rules::not_for_sale("Mewtwo")
+    );
+    assert_eq!(
+        refused(quote(&t.app, ASH, 5).await),
+        rules::kept(5),
+        "le dernier Rattata"
+    );
+    assert_eq!(refused(quote(&t.app, MISTY, 1).await), rules::kept(1));
+    assert_eq!(
+        t.scalar("SELECT COUNT(*) FROM pokemon_owned").await,
+        5,
+        "rien n'est écrit"
+    );
+    t.close().await;
+}
+
+#[tokio::test]
+async fn an_item_quantity_must_be_positive() {
+    let t = TestApp::new("sell-item-quantity", NOW).await;
+    t.sql("INSERT INTO pokemon_inventory (user_id, item_key, count) VALUES (1, 'pepite', 2);")
+        .await;
+    assert_eq!(
+        refusal(item(&t.app, ASH, "pepite", 0).await),
+        rules::BAD_ITEM_QUANTITY
+    );
+    assert_eq!(
+        refusal(item(&t.app, ASH, "pepite", -1).await),
+        rules::BAD_ITEM_QUANTITY
+    );
+    t.close().await;
+}

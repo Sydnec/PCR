@@ -47,6 +47,7 @@ pub fn pokemon_price(config: &Pokemon, species: &'static Species, shiny: bool) -
 pub const BAD_QUANTITY: &str = "❌ Il faut revendre au moins un exemplaire.";
 pub const BAD_ITEM_QUANTITY: &str = "❌ Il faut revendre au moins un objet.";
 pub const UNKNOWN_ITEM: &str = "❌ Objet inconnu.";
+pub const UNKNOWN_SPECIES: &str = "❌ Espèce inconnue.";
 /// Une panne : la transaction a été annulée, rien n'est parti.
 pub const FAILED: &str = "❌ Erreur base de données, rien n'a été vendu.";
 

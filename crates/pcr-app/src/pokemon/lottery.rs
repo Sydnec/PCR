@@ -88,6 +88,7 @@ pub async fn play(
                 now_ms,
             )
             .await?
+            // Le lot vient du catalogue de cette même config : il y est toujours.
             .unwrap_or_default();
             Outcome::Won(Prize {
                 emoji: prize.item.emoji.to_owned(),

@@ -27,8 +27,49 @@ pub struct Sold {
     pub points: i64,
 }
 
+/// Ce que rapporterait le Pokémon `id` de la boîte de `user`, avant la confirmation : les refus de
+/// la vente se disent tout de suite (la v1 n'offrait que les individus revendables), sans rien écrire.
+pub async fn quote(app: &App, user: i64, id: i64) -> Result<i64, UseCaseError> {
+    let config = app.game_config();
+    if !config.pokemon.enabled {
+        return Err(UseCaseError::refused(DISABLED));
+    }
+    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
+    let found = boxes::get(&mut conn, id)
+        .await?
+        .filter(|found| found.user == user)
+        .ok_or_else(|| UseCaseError::refused(rules::kept(id)))?;
+    let species = u16::try_from(found.species)
+        .ok()
+        .and_then(species::get)
+        .ok_or_else(|| UseCaseError::refused(rules::kept(id)))?;
+    let price = i64::from(rules::pokemon_price(&config.pokemon, species, found.shiny));
+    if price <= 0 {
+        return Err(UseCaseError::refused(rules::not_for_sale(species.name)));
+    }
+    if found.locked {
+        return Err(UseCaseError::refused(rules::locked(id)));
+    }
+    let whole_species = Group {
+        species: found.species,
+        shiny: None,
+        id: None,
+        sex: None,
+        fertile: None,
+        with_locked: true,
+    };
+    if boxes::count_group(&mut conn, user, whole_species)
+        .await?
+        .owned
+        < 2
+    {
+        return Err(UseCaseError::refused(rules::kept(id)));
+    }
+    Ok(price)
+}
+
 /// Revend le Pokémon `id` de la boîte de `user`, s'il n'est ni verrouillé ni le dernier de son
-/// espèce, et si son espèce a un prix.
+/// espèce, et si son espèce a un prix. Tout se revérifie ici : la confirmation a pu attendre.
 pub async fn individual(app: &App, user: i64, id: i64) -> Result<Sold, UseCaseError> {
     let config = app.game_config();
     if !config.pokemon.enabled {
@@ -87,7 +128,8 @@ pub async fn group(
     if !config.pokemon.enabled {
         return Err(UseCaseError::refused(DISABLED));
     }
-    let species = species::get(species).ok_or_else(|| UseCaseError::refused(UNKNOWN_SPECIES))?;
+    let species =
+        species::get(species).ok_or_else(|| UseCaseError::refused(rules::UNKNOWN_SPECIES))?;
     if quantity <= 0 {
         return Err(UseCaseError::refused(rules::BAD_QUANTITY));
     }
@@ -136,8 +178,6 @@ pub async fn group(
         points,
     })
 }
-
-const UNKNOWN_SPECIES: &str = "❌ Espèce inconnue.";
 
 /// Le crédit et le journal d'une vente de Pokémon, dans sa transaction.
 async fn pay(
