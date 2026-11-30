@@ -26,6 +26,10 @@ pub enum Source {
     Throw,
     /// Vente d'office d'un objet gagné au-delà de sa limite de détention.
     Overflow,
+    /// Revente d'un Pokémon ou d'un objet.
+    Sell,
+    /// Achat de balls à la boutique.
+    Shop,
 }
 
 impl Source {
@@ -37,6 +41,8 @@ impl Source {
             Self::Bet => "bet",
             Self::Throw => "throw",
             Self::Overflow => "overflow",
+            Self::Sell => "sell",
+            Self::Shop => "shop",
         }
     }
 }
