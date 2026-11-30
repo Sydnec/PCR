@@ -44,7 +44,10 @@
   transaction de la capture ou de la fuite, avec son message `drop`), `claim`, `view` ; l'objet tenu
   d'une capture : `throw/held.rs`. `pokemon::dex` : `view` (une page du Pokédex, filtres du
   `custom_id` revalidés, `Change` d'une bascule ou d'un menu), `leaderboard`, `letters` (Zarbi) ;
-  `sheet::for_species` (`/pokedex <espèce>`, dans la collection du dresseur visé).
+  `sheet::for_species` (`/pokedex <espèce>`, dans la collection du dresseur visé). `pokemon::center`
+  (`refresh` au démarrage, `view`), `pokemon::adventure::summary`, `pokemon::pc` (`view` d'une boîte,
+  `filter`, `individual`, `toggle_lock`, `rename` : le verrou et le surnom ne visent que la boîte de
+  celui qui agit), `pokemon::bag::view` (le sac).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

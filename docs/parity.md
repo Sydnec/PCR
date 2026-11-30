@@ -91,8 +91,8 @@ et [communaute.md](communaute.md)) :
 
 Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de `/pokemon`, de `/pokedex` et du clic droit (plan, section 4 bis).
 
-- [x] `/pk pokedex [membre]` — Affiche la collection de Pokémon d'un dresseur → **/pokedex ; Centre › Pokédex ; clic droit › Pokédex** (P4e ; Centre › Pokédex arrive avec le Centre, P4f)
-- [ ] `/pk boite [pokemon] [membre]` — Tes Pokémon un par un : sexe, ball, date, fertilité → **Mon aventure › Boîte**
+- [x] `/pk pokedex [membre]` — Affiche la collection de Pokémon d'un dresseur → **/pokedex ; Centre › Pokédex ; clic droit › Pokédex** (P4e ; Centre › Pokédex, P4f)
+- [x] `/pk boite [pokemon] [membre]` — Tes Pokémon un par un : sexe, ball, date, fertilité → **Mon aventure › Boîte** (P4f ; `/pokemon membre:` ou clic droit › Aventure pour un autre dresseur)
 - [ ] `/pk doublons [membre] [pokemon] [evolutions]` — Les doublons d'un dresseur, ou qui a une espèce en double → **Mon aventure › Doublons**
 - [x] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
 - [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
@@ -103,9 +103,9 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
 - [ ] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre**
 - [ ] `/pk revendre objet objet [quantite]` — Revend un objet de ton inventaire → **Sac › Revendre**
-- [ ] `/pk verrou espece individu` — Verrouille ou déverrouille un de tes Pokémon : verrouillé, il ne part jamais → **Fiche individu › Verrouiller**
-- [ ] `/pk renommer espece individu [surnom]` — Donne un surnom à un de tes Pokémon, ou retire-le → **Fiche individu › Renommer**
-- [ ] `/pk inventaire [membre]` — Affiche les objets que tu as trouvés → **Mon aventure › Sac**
+- [x] `/pk verrou espece individu` — Verrouille ou déverrouille un de tes Pokémon : verrouillé, il ne part jamais → **Fiche individu › Verrouiller**
+- [x] `/pk renommer espece individu [surnom]` — Donne un surnom à un de tes Pokémon, ou retire-le → **Fiche individu › Renommer**
+- [x] `/pk inventaire [membre]` — Affiche les objets que tu as trouvés → **Mon aventure › Sac**
 - [ ] `/pk loterie` — Tente ta chance : un tirage par jour, un lot ou rien → **Centre › Loterie ; Mon aventure › Tenter**
 - [ ] `/pk safari` — Paie l'entrée du parc safari : 25 actions gratuites et des raretés boostées → **Centre › Safari**
 - [ ] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine**
@@ -115,7 +115,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [ ] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher**
 - [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
-- [ ] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗**
+- [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
 - [ ] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée**
 
 Écarts assumés des apparitions (P4b, détail dans [pokemon/capture.md](pokemon/capture.md)) :
@@ -195,6 +195,28 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - le dresseur affiché est nommé par son pseudo sur le serveur (la v1 : son nom de compte) ; les trois
   colonnes de l'embed deviennent une liste, une espèce par ligne (composants v2).
 
+Écarts assumés de Mon aventure et du Centre (P4f, détail dans [pokemon/README.md](pokemon/README.md)) :
+
+- le **Centre Pokémon** est propre à la v2 : un message permanent du salon du Centre
+  (`pokemon_center_channel_id`, nouvelle clé d'`instance.toml`), dont le salon des apparitions devient
+  un fil. Le bot le poste au démarrage s'il manque, le réécrit à chaque version (`public_messages`,
+  type `center`) et le reposte aussitôt s'il est supprimé ;
+- `/pokemon [membre]` et le clic droit › Aventure remplacent `/pk boite`, `/pk verrou`,
+  `/pk renommer`, `/pk inventaire` et `/pk web`. L'aventure d'un autre dresseur se lit sans les
+  boutons du verrou et du surnom ; le lien du site n'est montré qu'à soi ;
+- la boîte choisit son espèce dans une fenêtre de saisie (nom ou numéro, « ❌ Pokémon inconnu. »
+  sinon) au lieu de l'autocomplétion ; un menu ouvre la fiche d'un Pokémon de la page, d'où l'on
+  verrouille ou renomme sans retaper l'espèce et le numéro. Le pied de la boîte ne renvoie plus à
+  `/pk verrou` ni aux `#numéro` des commandes ; la réponse du verrou et du surnom (textes v1) suit
+  la fiche redessinée ;
+- le surnom se saisit dans une fenêtre limitée à `pokemon.pc.nicknameLength` caractères (la v1
+  acceptait 24 caractères puis rognait : « ✂️ Rogné à… » ne sert plus qu'à une saisie du site) ; il
+  est échappé dans la réponse comme dans la boîte ;
+- `/pk web` devient un bouton qui ouvre le site : le rôle du site se vérifie à la connexion (P6), plus
+  avant (« ❌ Le site est réservé aux membres qui ont le rôle… ») ;
+- le sac garde ses textes ; ses nombres sont au format français, et un objet du catalogue sans
+  description n'affiche plus « *Objet retiré du catalogue.* ».
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -226,7 +248,8 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_rethrow` · `poke_master_cancel` (panneaux de lancer, `pcr_core::pokemon::throw::Button`, P4c ; gardés pour les panneaux ouverts à la bascule)
 - [x] `poke_drop` (`poke_drop|<objet>`, P4d ; `pcr_core::pokemon::drop::Button`)
 - [x] `poke_dex` · `poke_dexf` · `poke_dexs` · `poke_dext` (panneaux éphémères du Pokédex, remplacés par `pk:dex` · `pk:dext` · `pk:dexs`, plus `pk:dexr` pour le classement et `pk:dexz` pour les lettres de Zarbi, `pcr_core::pokemon::dex::Button`, P4e ; les panneaux v1 répondent « panneau expiré »)
-- [ ] `poke_box` · `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_starter_no` · `poke_starter_ok` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
+- [x] `poke_box` (boîte éphémère, remplacée par `pk:box` · `pk:boxi` · `pk:boxf`, la fiche d'un Pokémon par `pk:lock` · `pk:nick`, Mon aventure par `pk:adv` · `pk:bag` · `pk:advd`, le Centre par `pk:hub`, P4f ; les panneaux v1 répondent « panneau expiré »)
+- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_starter_no` · `poke_starter_ok` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 
@@ -323,10 +346,10 @@ deux messages récompensés que la v1 codait en dur.
 - [x] `pokemon.fishing` (3) : `generation`, `fleeSeconds`, `wildRarityFactor`
 - [x] `pokemon.eggs` (5) : `enabled`, `hatchHours`, `hatchMessages`, `perDay`, `shinyParentMultiplier`
 - [x] `pokemon.pokedex` (1) : `pageSize` (lu par `/pokedex`, P4e ; plafonné à 60, propre à la v2 : le Pokédex tient en un message, que Discord limite à 4 000 caractères)
-- [x] `pokemon.box` (1) : `pageSize`
+- [x] `pokemon.box` (1) : `pageSize` (lu par la boîte, P4f ; plafonné à 20 au lieu de 25, propre à la v2 : la page la plus bavarde tient en un message)
 - [x] `pokemon.showcase` (4) : `slots`, `shareCooldownMinutes`, `imageCell`, `imageTimeoutSeconds`
 - [x] `pokemon.unownText` (4) : `maxLetters`, `lettersPerLine`, `imageCell`, `imageTimeoutSeconds`
-- [x] `pokemon.pc` (6) : `slotsPerBox`, `columns`, `minBoxes`, `maxBoxes`, `boxNameLength`, `nicknameLength`
+- [x] `pokemon.pc` (6) : `slotsPerBox`, `columns`, `minBoxes`, `maxBoxes`, `boxNameLength`, `nicknameLength` (lu par le surnom, P4f)
 - [x] `pokemon.items` (129) : `ball_poke.ball`, `ball_poke.description`, `ball_poke.dropWeight`, `ball_poke.lotteryWeight`, `ball_poke.lot.min`, `ball_poke.lot.max`, `ball_super.ball`, `ball_super.description`, `ball_super.dropWeight`, `ball_super.lotteryWeight`, `ball_super.lot.min`, `ball_super.lot.max`, `super_bonbon.label`, `super_bonbon.emoji`, `super_bonbon.sprite`, `super_bonbon.description`, `super_bonbon.sellValue`, `super_bonbon.dropWeight`, `super_bonbon.evolution.copies`, `super_bonbon.evolution.quantity`, `super_bonbon.lot.min`, `super_bonbon.lot.max`, `ball_hyper.ball`, `ball_hyper.description`, `ball_hyper.dropWeight`, `ball_hyper.lot.min`, `ball_hyper.lot.max`, `evolyte.label`, `evolyte.emoji`, `evolyte.sprite`, `evolyte.description`, `evolyte.sellValue`, `evolyte.dropWeight`, `evolyte.evolution.copies`, `evolyte.evolution.quantity`, `evolyte.evolution.choose`, `evolyte.evolution.freePoints`, `pierre_soleil.label`, `pierre_soleil.emoji`, `pierre_soleil.sprite`, `pierre_soleil.description`, `pierre_soleil.sellValue`, `pierre_soleil.dropWeight`, `pierre_soleil.generation`, `pierre_soleil.evolution.copies`, `pierre_soleil.evolution.quantity`, `pierre_soleil.evolution.targets.44`, `roche_royale.label`, `roche_royale.emoji`, `roche_royale.sprite`, `roche_royale.description`, `roche_royale.sellValue`, `roche_royale.dropWeight`, `roche_royale.generation`, `roche_royale.evolution.copies`, `roche_royale.evolution.quantity`, `roche_royale.evolution.targets.61`, `roche_royale.evolution.targets.79`, `catalyseur.label`, `catalyseur.emoji`, `catalyseur.sprite`, `catalyseur.description`, `catalyseur.sellValue`, `catalyseur.dropWeight`, `catalyseur.generation`, `catalyseur.evolution.copies`, `catalyseur.evolution.quantity`, `catalyseur.evolution.targets.95`, `catalyseur.evolution.targets.117`, `catalyseur.evolution.targets.123`, `catalyseur.evolution.targets.137`, `pepite.label`, `pepite.emoji`, `pepite.sprite`, `pepite.description`, `pepite.sellValue`, `pepite.dropWeight`, `ticket_safari.label`, `ticket_safari.emoji`, `ticket_safari.sprite`, `ticket_safari.description`, `ticket_safari.dropWeight`, `ball_master.ball`, `ball_master.description`, `ball_master.lotteryWeight`, `ball_master.maxHeld`, `ball_master.overflowValue`, `canne.label`, `canne.emoji`, `canne.sprite`, `canne.description`, `canne.rod.pool`, `canne.rod.price`, `canne.rod.base`, `super_canne.label`, `super_canne.emoji`, `super_canne.sprite`, `super_canne.description`, `super_canne.dropWeight`, `super_canne.lotteryWeight`, `super_canne.lot.min`, `super_canne.lot.max`, `super_canne.maxHeld`, `super_canne.overflowValue`, `super_canne.upgradesTo`, `super_canne.rod.pool`, `super_canne.rod.price`, `mega_canne.label`, `mega_canne.emoji`, `mega_canne.sprite`, `mega_canne.description`, `mega_canne.dropWeight`, `mega_canne.lotteryWeight`, `mega_canne.lot.min`, `mega_canne.lot.max`, `mega_canne.maxHeld`, `mega_canne.overflowValue`, `mega_canne.rod.pool`, `mega_canne.rod.price`, `charme_chroma_1.label`, `charme_chroma_1.emoji`, `charme_chroma_1.sprite`, `charme_chroma_1.description`, `charme_chroma_1.charm.generation`, `charme_chroma_2.label`, `charme_chroma_2.emoji`, `charme_chroma_2.sprite`, `charme_chroma_2.description`, `charme_chroma_2.charm.generation`
 - [x] `pokemon.sell` (5) : `byRarity.COMMUN`, `byRarity.PEU_COMMUN`, `byRarity.RARE`, `byRarity.TRES_RARE`, `shinyMultiplier`
 - [x] `pokemon.lottery` (3) : `enabled`, `winChance`, `lotDecay`

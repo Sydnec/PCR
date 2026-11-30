@@ -41,7 +41,7 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | P4c | Lancers : paiement en points ou ball en poche, délai entre deux lancers, Master Ball (confirmation, prix personnel), course (sans remboursement : battu de peu, on ne paie rien), individus (sexe, ball, verrou d'office), panneau de relance, annonce de capture ou de fuite, journal et stats, Charme Chroma | ✅ |
 | P4d | Objets : objet tenu remis à la capture, objet au sol (`poke_drop`), limite de détention et surplus (Master Ball, cannes), journal des objets, `/admin item` | ✅ |
 | P4e | `/pokedex` : Pokédex et ses filtres, fiche d'espèce, classement, lettres de Zarbi, clic droit › Pokédex | ✅ |
-| P4f | Centre Pokémon (message permanent) et `/pokemon` (Mon aventure) : Boîte et fiche d'individu (verrou, surnom), Sac, lien du site | à faire |
+| P4f | Centre Pokémon (message permanent) et `/pokemon` (Mon aventure) : Boîte et fiche d'individu (verrou, surnom), Sac, lien du site | ✅ |
 | P5 | Pokémon avancé : boutique, revente, loterie (et son rappel dans `/solde`), évolution, œufs, pêche, safari, échanges (et doublons), vitrine (et `/zarbi`)… | à faire |
 | P6 | Site : API aux formes v1, OAuth, sessions, SSE, front repris, diff v1/v2 | à faire |
 | P7 | Récap annuel | à faire |

@@ -13,6 +13,8 @@
 - Un module par fonctionnalité, fonctions `async fn x(db: &Db | &mut SqliteConnection, …)`. Les cas
   d'usage multi-étapes reçoivent la transaction ouverte par `pcr-app` (`pcr_db::Conn` et
   `pcr_db::Transaction` nomment ces types sans que `pcr-app` dépende de `sqlx`).
+- `public_messages::refresh` : déclare ou réveille un message permanent (le Centre Pokémon), reposté
+  s'il a disparu ou changé de salon.
 - Invariants en SQL (index uniques partiels, `CHECK`, `STRICT`), montants `INTEGER`, horodatages en ms.
 - Communauté : `reminders`, `birthdays` (garde `claim`/`release` : une fête par an) ; `stats::record_ship`
   écrit une ligne de `randomizabaise_stats` (pas un compteur).
@@ -22,7 +24,8 @@
 - Pokémon : `pokemon::spawn` (apparitions, état du salon, dépenses et journal des lancers ; la fuite est
   un `UPDATE` gardé sur le statut), `pokemon::throws` (journal, raté et capture gardés, prix payés),
   `pokemon::collection` (exemplaires, sexes et formes ; naissance d'un individu ; classement du
-  Pokédex sur une liste d'espèces, lettres de Zarbi comptées), `pokemon::items` (sac :
+  Pokédex sur une liste d'espèces, lettres de Zarbi comptées), `pokemon::pc` (boîte page par page, un
+  individu, verrou en une instruction, surnom), `pokemon::items` (sac :
   `credit` sous plafond, `consume` et `grant_once` écrivent `pokemon_item_log`), `pokemon::units` (balls
   de la boutique, datées), `pokemon::drops` (objets au sol, ramassage gardé, jamais le capteur).
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des

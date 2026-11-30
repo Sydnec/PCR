@@ -20,7 +20,13 @@
   du catalogue). Pokédex : `commands/pokedex.rs` (`/pokedex`, autocomplétion des espèces, clic
   droit › Pokédex : commande de membre routée par `CommandType::User`), `pokemon/dex.rs` (panneau,
   `pk:dex…` routés par `pokemon::panel`), `dex/ranking.rs`, `dex/letters.rs`. La fiche
-  (`sheet::Owner`) parle d'un autre dresseur à la troisième personne.
+  (`sheet::Owner`) parle d'un autre dresseur à la troisième personne. Centre Pokémon :
+  `pokemon/center.rs` (rendu du message `center`, reposté aussitôt s'il est supprimé ; réveillé au
+  premier READY dans `lib.rs`). Mon aventure : `commands/pokemon.rs` (`/pokemon [membre]`, clic
+  droit › Aventure), `pokemon/adventure.rs`, `pokemon/pc.rs` (boîte, modale de l'espèce),
+  `pc/individual.rs` (fiche, verrou, modale du surnom), `pokemon/bag.rs`. `pokemon::panel` route les
+  `pk:` (le spectateur est celui qui clique), `pokemon::modal` leurs modales ; `ui::modal`,
+  `ui::text_field`, `ui::modal_field` servent aussi aux paris.
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

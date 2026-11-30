@@ -42,7 +42,11 @@
   `Promise`). `pokemon::charms` : espèces requises, charmes mérités, charmes portés, annonce.
 - `pokemon::dex` : filtres du Pokédex (`Catalog` des choix proposés, `Filters` encodés dans le
   `custom_id`, revalidés au décodage), `Page` (bornée, flèches en boucle), `progress`, boutons des
-  panneaux `pk:dex…` (`Button`, `PREFIX`, `NOOP`). `species::find` : une espèce saisie (numéro ou nom).
+  panneaux `pk:dex…` (`Button`, `PREFIX`, `NOOP`, `Nav`). `species::find` : une espèce saisie (numéro ou nom).
+- `pokemon::pc` : surnom nettoyé comme le site (`clean_nickname`), provenance (ball ou origine), date
+  d'arrivée de Paris, textes v1 du verrou et du surnom, boutons `pk:box…`, `pk:lock`, `pk:nick`.
+  `pokemon::adventure` (`pk:adv`, `pk:bag`, `pk:advd`) et `pokemon::center` (`pk:hub`) : boutons de Mon
+  aventure et du Centre Pokémon.
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de
   `/admin item`.
