@@ -44,7 +44,8 @@
 
 ## Livraison
 - Branche de travail → PR vers `dev` (bot de dev). `dev` → `main` (prod) seulement quand le mainteneur dit
-  **« là, on release »**.
+  **« là, on release »**. Pousser vers `dev` (branche de travail, PR, fusion) ne demande pas l'accord du
+  mainteneur ; `main` reste sur sa seule demande.
 - Chaque changement visible ajoute `changelog/unreleased/<slug>.toml` (`type`, `name`, `description` joueur,
   `announce`) ; `cargo xtask release` (P2) les replie et monte la version. Ne jamais toucher la version à la main.
 - Mettre à jour la page `docs/` concernée quand le comportement visible change.
