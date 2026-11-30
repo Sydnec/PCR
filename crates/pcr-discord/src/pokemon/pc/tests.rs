@@ -139,3 +139,48 @@ fn an_individual_sheet_fits_and_shows_its_owner_s_buttons_only_to_him() {
         "chez un autre : seulement le retour"
     );
 }
+
+#[test]
+fn a_free_sellable_pokemon_offers_its_sale_to_its_owner_only() {
+    let config = GameConfig::default();
+    let from = individual::From {
+        species: 0,
+        page: 0,
+    };
+    let pidgey = Individual {
+        species: 16,
+        shiny: false,
+        locked: false,
+        form: None,
+        ball: Some("poke".to_owned()),
+        ..chatty(12, 3)
+    };
+    let actions = |individual: &Individual, mine| {
+        let (mut count, mut text, mut ids) = (0, 0, Vec::new());
+        walk(
+            &individual::tests_panel(&config, individual, mine, from),
+            &mut count,
+            &mut text,
+            &mut ids,
+        );
+        ids.into_iter()
+            .map(|id| id.split('|').next().unwrap_or_default().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        actions(&pidgey, true),
+        ["pk:lock", "pk:nick", "pk:sell", "pk:box"]
+    );
+    assert_eq!(actions(&pidgey, false), ["pk:box"]);
+    // Verrouillé ou shiny : pas de revente proposée.
+    let locked = Individual {
+        locked: true,
+        ..pidgey.clone()
+    };
+    assert_eq!(actions(&locked, true), ["pk:lock", "pk:nick", "pk:box"]);
+    let shiny = Individual {
+        shiny: true,
+        ..pidgey
+    };
+    assert_eq!(actions(&shiny, true), ["pk:lock", "pk:nick", "pk:box"]);
+}

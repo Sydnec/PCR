@@ -1,6 +1,6 @@
-//! `/solde [user]` : le solde d'un dresseur, le délai avant ses prochains points et ses balls en
-//! poche (une ball en poche se lance sans toucher au solde). Textes de la v1. Le même panneau suit la
-//! fiche d'une apparition. Le rappel de loterie (P5) s'ajoutera sous le montant.
+//! `/solde [user]` : le solde d'un dresseur, le délai avant ses prochains points, le rappel de sa
+//! loterie du jour et ses balls en poche (une ball en poche se lance sans toucher au solde). Textes de
+//! la v1. Le même panneau suit la fiche d'une apparition.
 
 use pcr_app::pokemon::items::BallStock;
 use pcr_core::format;
@@ -50,6 +50,13 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
         .await
         .inspect_err(|error| tracing::warn!(?error, "reading balls for /solde failed"))
         .ok();
+    // Le rappel de loterie, pour son propre solde seulement : celui qui regarde le solde d'un autre
+    // ne peut pas jouer son tirage. Illisible, il est tu.
+    let lottery = interaction.author_id() == Some(target.id)
+        && pcr_app::pokemon::lottery::pending(&ctx.app, user)
+            .await
+            .inspect_err(|error| tracing::warn!(?error, "reading the lottery for /solde failed"))
+            .unwrap_or(false);
     // Le destinataire est nommé même quand c'est soi : la commande peut viser un autre dresseur, et
     // deux soldes affichés coup sur coup ne doivent pas pouvoir se confondre.
     let panel = panel(&Wallet {
@@ -61,6 +68,7 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
                 .next_points_at
                 .map_or(NextPoints::Now, |at| NextPoints::At(at.as_second())),
         ),
+        lottery,
         balls: balls.as_deref(),
     });
     ui::ephemeral_panel(vec![panel]).into()
@@ -74,6 +82,8 @@ pub(crate) struct Wallet<'a> {
     pub points: i64,
     /// Le prochain gain ; `None` : la ligne est omise (la fiche d'une apparition n'en parle pas).
     pub next_points: Option<NextPoints>,
+    /// Le tirage du jour reste à faire (son propre solde seulement).
+    pub lottery: bool,
     /// Les balls en poche ; `None` : non lues, la liste est omise.
     pub balls: Option<&'a [BallStock]>,
 }
@@ -98,6 +108,9 @@ pub(crate) fn panel(wallet: &Wallet<'_>) -> Component {
         Some(NextPoints::At(at)) => lines.push(format!("⏳ Prochains points : <t:{at}:R>")),
         Some(NextPoints::Now) => lines.push("✨ Prochains points : **disponibles**".to_owned()),
         None => {}
+    }
+    if wallet.lottery {
+        lines.push(pcr_core::pokemon::lottery::REMINDER.to_owned());
     }
     if let Some(balls) = wallet.balls {
         lines.push(String::new());

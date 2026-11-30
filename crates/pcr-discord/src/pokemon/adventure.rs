@@ -5,7 +5,7 @@
 use pcr_app::pokemon::adventure as cases;
 use pcr_core::{
     format,
-    pokemon::{adventure::Button, dex::Nav, pc},
+    pokemon::{adventure::Button, center::Button as Center, dex::Nav, pc},
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
 use twilight_util::builder::message::{
@@ -97,6 +97,10 @@ fn panel(
             Button::Pokedex { user: owner }.encode(),
             "📕 Pokédex",
         ));
+    // Le tirage du jour se joue d'ici, pour soi seulement : celui d'un autre ne se joue pas.
+    if name.is_none() {
+        row = row.component(button(Center::Lottery.encode(), "🎰 Loterie"));
+    }
     if let Some(site) = site {
         row = row.component(site_button(site));
     }

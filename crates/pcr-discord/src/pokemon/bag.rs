@@ -25,22 +25,26 @@ const READ_FAILED: &str = "❌ Erreur base de données.";
 /// Le sac de `owner` à la place de l'aventure ; un refus ou une lecture ratée la laisse en place.
 pub(crate) fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Reply {
     let ctx = ctx.clone();
-    Reply::later_update(async move {
-        Ok(match cases::view(&ctx.app, owner).await {
-            Ok(bag) => {
-                let name = (viewer != owner).then_some(trainer_name(&ctx, owner).await);
-                Edit::Panel(vec![panel(&bag, owner, name.as_deref())])
-            }
-            Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
-            Err(UseCaseError::Db(error)) => {
-                tracing::error!(?error, "reading a bag failed");
-                Edit::Notice(READ_FAILED.to_owned())
-            }
-        })
-    })
+    Reply::later_update(async move { Ok(edit(&ctx, viewer, owner).await) })
 }
 
-/// Le sac : `name` est celui d'un autre dresseur (échappé), `None` pour le sien, qu'il tutoie.
+/// Le sac, prêt à remplacer le panneau.
+pub(super) async fn edit(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
+    match cases::view(&ctx.app, owner).await {
+        Ok(bag) => {
+            let name = (viewer != owner).then_some(trainer_name(ctx, owner).await);
+            Edit::Panel(vec![panel(&bag, owner, name.as_deref())])
+        }
+        Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
+        Err(UseCaseError::Db(error)) => {
+            tracing::error!(?error, "reading a bag failed");
+            Edit::Notice(READ_FAILED.to_owned())
+        }
+    }
+}
+
+/// Le sac : `name` est celui d'un autre dresseur (échappé), `None` pour le sien, qu'il tutoie et où
+/// il revend.
 fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
     let mut text = name.map_or_else(
         || "### 🎒 Ton inventaire".to_owned(),
@@ -107,9 +111,15 @@ fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
             }
         }
     }
-    ContainerBuilder::new()
+    let mut container = ContainerBuilder::new()
         .accent_color(Some(OCHRE))
-        .component(TextDisplayBuilder::new(text).build())
+        .component(TextDisplayBuilder::new(text).build());
+    if name.is_none()
+        && let Some(menu) = super::sell::item_menu(bag, owner)
+    {
+        container = container.component(menu);
+    }
+    container
         .component(
             ActionRowBuilder::new()
                 .component(adventure::back(owner))
