@@ -25,7 +25,10 @@
   un `UPDATE` gardé sur le statut), `pokemon::throws` (journal, raté et capture gardés, prix payés),
   `pokemon::collection` (exemplaires, sexes et formes ; naissance d'un individu ; classement du
   Pokédex sur une liste d'espèces, lettres de Zarbi comptées), `pokemon::pc` (boîte page par page, un
-  individu, verrou en une instruction, surnom), `pokemon::items` (sac :
+  individu, verrou en une instruction, surnom ; `take` retire les moins précieux d'un groupe en
+  gardant toujours le dernier de l'espèce, `count_group` pour les chiffres d'un refus),
+  `pokemon::sell` (journal des ventes), `pokemon::lottery` (revendication gardée sur le jour,
+  journal), `pokemon::shop` (quota du jour gardé, livraison, journal des achats), `pokemon::items` (sac :
   `credit` sous plafond, `consume` et `grant_once` écrivent `pokemon_item_log`), `pokemon::units` (balls
   de la boutique, datées), `pokemon::drops` (objets au sol, ramassage gardé, jamais le capteur).
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des

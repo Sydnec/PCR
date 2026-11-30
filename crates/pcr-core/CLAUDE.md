@@ -47,6 +47,10 @@
   d'arrivée de Paris, textes v1 du verrou et du surnom, boutons `pk:box…`, `pk:lock`, `pk:nick`.
   `pokemon::adventure` (`pk:adv`, `pk:bag`, `pk:advd`) et `pokemon::center` (`pk:hub`) : boutons de Mon
   aventure et du Centre Pokémon.
+- `pokemon::sell` (prix d'un Pokémon par rareté, refus v1, boutons `pk:sell…`), `pokemon::lottery`
+  (jour de Paris, porte, lot géométrique, chaînes d'amélioration pleines écartées, textes),
+  `pokemon::shop` (effet d'une ball spéciale, refus de l'achat, boutons `pk:shop…`). Une quantité
+  saisie se lit avec `bets::whole_number`.
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de
   `/admin item`.

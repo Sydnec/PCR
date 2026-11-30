@@ -42,7 +42,7 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | P4d | Objets : objet tenu remis à la capture, objet au sol (`poke_drop`), limite de détention et surplus (Master Ball, cannes), journal des objets, `/admin item` | ✅ |
 | P4e | `/pokedex` : Pokédex et ses filtres, fiche d'espèce, classement, lettres de Zarbi, clic droit › Pokédex | ✅ |
 | P4f | Centre Pokémon (message permanent) et `/pokemon` (Mon aventure) : Boîte et fiche d'individu (verrou, surnom), Sac, lien du site | ✅ |
-| P5a | Économie du jeu : revente (un Pokémon depuis sa fiche, un objet depuis le Sac), loterie (Centre › Loterie, Mon aventure › Tenter, rappel dans `/solde`), boutique des balls spéciales (Centre › Boutique) | à faire |
+| P5a | Économie du jeu : revente (un Pokémon depuis sa fiche, un objet depuis le Sac), loterie (Centre › Loterie, Mon aventure › Tenter, rappel dans `/solde`), boutique des balls spéciales (Centre › Boutique) | ✅ |
 | P5b | Pêche et starter : cannes (Centre › Pêcher, touche réservée, fuite), starter de génération (choix, paliers, récompenses à chaque arrivée en boîte) | à faire |
 | P5c | Évolution : fiche › Évoluer, sacrifices, Métamorph, objets d'évolution, embranchements, évolution gratuite après un échange | à faire |
 | P5d | Œufs : fiche › Pondre, Mon aventure › Œuf, éclosion (balayage chaque minute) | à faire |
