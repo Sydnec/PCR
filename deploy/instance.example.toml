@@ -34,6 +34,9 @@ temporary_member_invite_code = "abcdef"
 temporary_member_role_id = 700000000000000011
 # Jeu Pokémon (POKEMON_CHANNEL_ID, POKEMON_ROLE_ID en v1) : le salon des apparitions (absent : pas
 # d'apparitions) et le rôle des dresseurs, appelé par les apparitions rares et shiny ; facultatifs.
+# Le salon du Centre Pokémon (propre à la v2) porte le message permanent du jeu ; le salon des
+# apparitions est un fil de ce salon (archivage automatique conseillé : une semaine).
+pokemon_center_channel_id = 700000000000000016
 pokemon_channel_id = 700000000000000012
 pokemon_role_id = 700000000000000013
 

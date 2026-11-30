@@ -16,21 +16,25 @@ pub const NOOP: &str = "pk:noop";
 pub enum Nav {
     Previous,
     Next,
-    /// Le retour au Pokédex depuis le classement ou les lettres de Zarbi.
+    /// Le retour au Pokédex depuis le classement ou les lettres de Zarbi (à la boîte depuis une
+    /// fiche).
     Back,
+    /// L'ouverture d'une liste depuis un autre panneau (la boîte depuis Mon aventure).
+    Open,
 }
 
 impl Nav {
-    fn code(self) -> &'static str {
+    pub fn code(self) -> &'static str {
         match self {
             Self::Previous => "prev",
             Self::Next => "next",
             Self::Back => "back",
+            Self::Open => "open",
         }
     }
 
-    fn from_code(code: &str) -> Option<Self> {
-        [Self::Previous, Self::Next, Self::Back]
+    pub fn from_code(code: &str) -> Option<Self> {
+        [Self::Previous, Self::Next, Self::Back, Self::Open]
             .into_iter()
             .find(|nav| nav.code() == code)
     }
