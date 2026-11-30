@@ -1,4 +1,5 @@
-//! Slash commands de guilde, enregistrées en bloc au démarrage (remplacement idempotent).
+//! Commandes de guilde (slash et clic droit sur un membre), enregistrées en bloc au démarrage
+//! (remplacement idempotent).
 
 pub mod admin;
 pub mod bet;
@@ -13,6 +14,7 @@ pub mod estimate;
 pub mod help;
 pub mod join;
 pub mod mesrappels;
+pub mod pokedex;
 pub mod poll;
 pub mod randomizabaise;
 pub mod rappel;
@@ -39,6 +41,8 @@ pub fn all() -> Vec<Command> {
         help::HelpCommand::create_command().into(),
         join::JoinCommand::create_command().into(),
         mesrappels::MesrappelsCommand::create_command().into(),
+        pokedex::PokedexCommand::create_command().into(),
+        pokedex::user_command(),
         poll::PollCommand::create_command().into(),
         randomizabaise::RandomizabaiseCommand::create_command().into(),
         rappel::RappelCommand::create_command().into(),

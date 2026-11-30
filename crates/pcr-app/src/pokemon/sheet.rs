@@ -1,13 +1,13 @@
 //! La fiche d'une espèce : ce qu'elle est, ce qu'elle coûte à attraper, et où en est le dresseur dans
 //! sa lignée. Elle sert le bouton « Infos » des apparitions (suivie du solde et des balls en poche),
-//! et servira `/pokedex <espèce>` : « je l'ai déjà ? » n'est qu'un cas de « parle-moi de ce Pokémon ».
+//! et `/pokedex <espèce>` : « je l'ai déjà ? » n'est qu'un cas de « parle-moi de ce Pokémon ».
 //!
 //! Une lecture ratée de la collection omet ce qu'elle devait dire, plutôt que d'annoncer zéro.
 
 use std::collections::BTreeMap;
 
 use pcr_core::pokemon::{
-    lineage,
+    dex, lineage,
     rarity::{Rarity, rarity_of},
     spawn as rules,
     species::{self, Sex, Species},
@@ -97,6 +97,17 @@ pub async fn for_spawn(app: &App, user: i64, spawn: i64) -> Result<SpawnInfo, Us
         balance,
         balls,
     })
+}
+
+/// La fiche d'une espèce saisie (`/pokedex <espèce>`), lue dans la collection de `user` : son numéro
+/// ou son nom, revalidé (une saisie peut être périmée ou viser une génération fermée). Sans
+/// apparition, la difficulté est celle des données, et aucune forme n'est visée.
+pub async fn for_species(app: &App, user: i64, query: &str) -> Result<Sheet, UseCaseError> {
+    let species = species::find(query, super::generation(app))
+        .ok_or_else(|| UseCaseError::refused(dex::UNKNOWN_SPECIES))?;
+    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
+    let catch_rate = u32::from(species.catch_rate);
+    Ok(read(app, &mut conn, user, species, false, catch_rate, None).await)
 }
 
 /// Lit la fiche : chaque lecture de la collection qui échoue laisse sa partie vide.
@@ -227,6 +238,55 @@ mod tests {
             balls,
             [("ball_super", 3)],
             "les balls seulement, épuisées exclues"
+        );
+        t.close().await;
+    }
+
+    #[tokio::test]
+    async fn a_typed_species_gets_its_sheet_or_is_refused() {
+        let t = TestApp::new("sheet-species", "2026-11-27T12:00:00Z").await;
+        let refused = |result: Result<Sheet, UseCaseError>| match result {
+            Err(UseCaseError::Refused(refusal)) => refusal.text().to_owned(),
+            other => panic!("expected a refusal, got {other:?}"),
+        };
+        assert_eq!(
+            refused(for_species(&t.app, ASH, "pika").await),
+            dex::UNKNOWN_SPECIES
+        );
+        // Une génération fermée ne se consulte pas, même par son numéro.
+        let october = t.at("2026-10-01T12:00:00Z");
+        assert_eq!(
+            refused(for_species(&october, ASH, "251").await),
+            dex::UNKNOWN_SPECIES
+        );
+        t.sql(
+            "INSERT INTO pokemon_owned (user_id, species_id, is_shiny, sex, origin, obtained_at) VALUES
+               (1, 25, 0, 'F', 'capture', 1), (2, 26, 1, 'M', 'capture', 1);",
+        )
+        .await;
+        let sheet = for_species(&t.app, ASH, "pikachu").await.expect("sheet");
+        assert_eq!(
+            (sheet.species.id, sheet.shiny, sheet.catch_rate, sheet.form),
+            (25, false, 190, None)
+        );
+        let owned = sheet.owned.expect("read");
+        assert_eq!(
+            owned.get(&25),
+            Some(&Owned {
+                normal: 1,
+                shiny: 0
+            })
+        );
+        assert_eq!(owned.get(&26), None, "le Raichu d'un autre dresseur");
+        assert_eq!(sheet.sexes, Some(vec![Sex::Female]));
+        // Celle d'un autre dresseur se lit dans sa collection.
+        let theirs = for_species(&t.app, 2, "25").await.expect("sheet");
+        assert_eq!(
+            theirs.owned.expect("read").get(&26),
+            Some(&Owned {
+                normal: 0,
+                shiny: 1
+            })
         );
         t.close().await;
     }

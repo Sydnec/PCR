@@ -28,7 +28,7 @@ visite. C'est le seul contenu Pokémon où les actions ne coûtent rien.
   apparitions publiques ont besoin d'un bouton pour répondre à chacun séparément.
   Pour une espèce qui a une lignée évolutive, c'est la lignée qui
   le dit : elle se montre stade par stade, avec ce que le dresseur en possède (la même présentation
-  que `/pk info`, le Pokémon rencontré y est marqué ▸), pour décider d'un lancer en connaissant la
+  que `/pokedex <espèce>`, le Pokémon rencontré y est marqué ▸), pour décider d'un lancer en connaissant la
   suite. Une espèce sans lignée garde son champ « Ton Pokédex ». Un Zarbi dit en plus si sa
   lettre manque au dresseur (champ « Formes »), en privé comme dans le partage en direct.
 - **Raretés compensées** : poids 50/60/40 par stade, 30 pour un très rare (le stade 3 d'un starter) et 24 pour un légendaire — les stades 1 y pèsent

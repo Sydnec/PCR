@@ -21,7 +21,8 @@
   Une liste d'identifiants passe en JSON (`json_each(?)`) : `query!` ne sait pas lier un `IN` variable.
 - Pokémon : `pokemon::spawn` (apparitions, état du salon, dépenses et journal des lancers ; la fuite est
   un `UPDATE` gardé sur le statut), `pokemon::throws` (journal, raté et capture gardés, prix payés),
-  `pokemon::collection` (exemplaires, sexes et formes ; naissance d'un individu), `pokemon::items` (sac :
+  `pokemon::collection` (exemplaires, sexes et formes ; naissance d'un individu ; classement du
+  Pokédex sur une liste d'espèces, lettres de Zarbi comptées), `pokemon::items` (sac :
   `credit` sous plafond, `consume` et `grant_once` écrivent `pokemon_item_log`), `pokemon::units` (balls
   de la boutique, datées), `pokemon::drops` (objets au sol, ramassage gardé, jamais le capteur).
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des

@@ -30,6 +30,11 @@ const TYPE_COLORS: [(&str, u32); 18] = [
     ("Fée", 0xee_99_ac),
 ];
 
+/// Les types, dans l'ordre de la v1 (celui des filtres du site et du Pokédex).
+pub fn types() -> impl Iterator<Item = &'static str> {
+    TYPE_COLORS.iter().map(|(name, _)| *name)
+}
+
 /// La couleur d'un type, s'il est connu.
 pub fn type_color(name: &str) -> Option<u32> {
     TYPE_COLORS

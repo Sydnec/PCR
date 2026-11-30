@@ -15,12 +15,13 @@ use twilight_model::{
     channel::message::{AllowedMentions, Component, MessageFlags},
     http::interaction::{InteractionResponse, InteractionResponseData, InteractionResponseType},
 };
+use twilight_util::builder::message::TextDisplayBuilder;
 
 use crate::{
     Ctx, bets,
     commands::{
         admin, bet, betstats, birthday, classement, color, cotd, ecaflip, edit, estimate, help,
-        join, mesrappels, poll, randomizabaise, rappel, safe_place, solde, version, week,
+        join, mesrappels, pokedex, poll, randomizabaise, rappel, safe_place, solde, version, week,
     },
     links, pokemon, reminders, ui,
 };
@@ -94,6 +95,10 @@ pub enum Edit {
     /// d'attente après une capture) ne doit pas ressusciter des boutons déjà retirés.
     Content(String),
     Panel(Vec<Component>),
+    /// Un avis qui laisse le message du composant tel quel et part à sa suite, avec la visibilité de
+    /// la réponse : une lecture ratée au clic d'un panneau ne doit pas effacer le panneau qu'on
+    /// feuilletait (la v1 répondait à part). Sur une réponse nouvelle, c'est un texte.
+    Notice(String),
     /// Plusieurs panneaux, quand un message n'y suffit pas (`/admin poids`) : le premier remplace
     /// la réponse, les suivants partent à sa suite, avec la même visibilité.
     Panels(Vec<Vec<Component>>),
@@ -195,13 +200,37 @@ async fn complete(
         tracing::error!(?error, kind = ?interaction.kind, "deferred interaction failed");
         Edit::Text(GENERIC_ERROR.to_owned())
     });
+    // Un message en composants v2 ne reprend jamais de texte simple : Discord refuserait la
+    // modification, et le panneau resterait figé sans rien dire. Le texte s'y écrit en panneau.
+    let edit = match edit {
+        Edit::Text(text) if update && is_components_v2(interaction) => {
+            Edit::Panel(vec![TextDisplayBuilder::new(text).build().into()])
+        }
+        Edit::Notice(text) if !update => Edit::Text(text),
+        edit => edit,
+    };
     // Personne n'est notifié par une réponse : un classement ou un récapitulatif cite des
     // membres sans les appeler.
     let silent = AllowedMentions::default();
+    // Les suites (avis, panneaux suivants) ont la visibilité de la réponse.
+    let visibility = if ephemeral {
+        MessageFlags::EPHEMERAL
+    } else {
+        MessageFlags::empty()
+    };
     let request = client
         .update_response(&interaction.token)
         .allowed_mentions(Some(&silent));
     let sent = match &edit {
+        // Le message du composant reste tel quel : l'avis part à sa suite.
+        Edit::Notice(text) => {
+            client
+                .create_followup(&interaction.token)
+                .allowed_mentions(Some(&silent))
+                .content(text)
+                .flags(visibility)
+                .await
+        }
         // Le menu qui a servi disparaît avec le texte qui le remplace.
         Edit::Text(text) if update => request.content(Some(text)).components(Some(&[])).await,
         Edit::Text(text) | Edit::Content(text) => request.content(Some(text)).await,
@@ -234,11 +263,7 @@ async fn complete(
     let Edit::Panels(panels) = &edit else {
         return;
     };
-    let flags = if ephemeral {
-        MessageFlags::EPHEMERAL | MessageFlags::IS_COMPONENTS_V2
-    } else {
-        MessageFlags::IS_COMPONENTS_V2
-    };
+    let flags = visibility | MessageFlags::IS_COMPONENTS_V2;
     for components in panels.iter().skip(1) {
         let sent = client
             .create_followup(&interaction.token)
@@ -252,6 +277,15 @@ async fn complete(
             return;
         }
     }
+}
+
+/// Le message du composant cliqué est-il en composants v2 (un panneau) ?
+fn is_components_v2(interaction: &Interaction) -> bool {
+    interaction
+        .message
+        .as_ref()
+        .and_then(|message| message.flags)
+        .is_some_and(|flags| flags.contains(MessageFlags::IS_COMPONENTS_V2))
 }
 
 /// Chaque commande tapée compte dans les stats de l'année ; une sous-commande à part (« admin
@@ -291,11 +325,24 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             Some(InteractionData::ApplicationCommand(command)) if command.name == "admin" => {
                 admin::autocomplete(ctx, interaction, command)
             }
+            Some(InteractionData::ApplicationCommand(command)) if command.name == "pokedex" => {
+                pokedex::autocomplete(ctx, command)
+            }
             _ => Vec::new(),
         };
         return Ok(ui::autocomplete(choices).into());
     }
     Ok(match &interaction.data {
+        // Le clic droit sur un membre : une commande sans options, qui vise un membre.
+        Some(InteractionData::ApplicationCommand(command)) if command.kind == CommandType::User => {
+            match command.name.as_str() {
+                pokedex::USER_COMMAND => pokedex::user(ctx, command),
+                name => {
+                    tracing::warn!(name, "unknown user command");
+                    ui::ephemeral_text(EXPIRED).into()
+                }
+            }
+        }
         Some(InteractionData::ApplicationCommand(command)) => match command.name.as_str() {
             "admin" => admin::run(ctx, interaction, command).await,
             "bet" => bet::run(ctx, interaction, command).await,
@@ -310,6 +357,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "help" => help::run(),
             "join" => join::run(ctx, interaction),
             "mesrappels" => mesrappels::run(ctx, interaction, command),
+            "pokedex" => pokedex::run(ctx, interaction, command),
             "poll" => poll::run(ctx, interaction, command),
             "randomizabaise" => randomizabaise::run(ctx, interaction),
             "rappel" => rappel::run(ctx, interaction, command),
@@ -330,6 +378,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             id if id.starts_with(reminders::PREFIX) => reminders::button(ctx, interaction, id),
             id if id.starts_with(TRANSLATE) => links::translate(ctx, id),
             id if id.starts_with(pokemon::PREFIX) => pokemon::component(ctx, interaction, id).await,
+            id if id.starts_with(pokemon::PANEL_PREFIX) => pokemon::panel(ctx, component),
             // Un id inconnu vient d'un panneau d'une version précédente : le dire plutôt qu'échouer.
             _ => ui::ephemeral_text(EXPIRED).into(),
         },

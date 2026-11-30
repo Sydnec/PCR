@@ -42,7 +42,9 @@
   `pokemon::items::grant` : tout gain d'objet passe par là (limite, amélioration, vente d'office,
   journal) ; `admin_user`, `admin_members` (`/admin item`). `pokemon::drops` : `place` (dans la
   transaction de la capture ou de la fuite, avec son message `drop`), `claim`, `view` ; l'objet tenu
-  d'une capture : `throw/held.rs`.
+  d'une capture : `throw/held.rs`. `pokemon::dex` : `view` (une page du Pokédex, filtres du
+  `custom_id` revalidés, `Change` d'une bascule ou d'un menu), `leaderboard`, `letters` (Zarbi) ;
+  `sheet::for_species` (`/pokedex <espèce>`, dans la collection du dresseur visé).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

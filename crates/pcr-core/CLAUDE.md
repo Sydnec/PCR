@@ -40,6 +40,9 @@
   contre une apparition (bonus compris), le délai entre deux lancers, les issues (`Outcome`, textes
   v1, `is_final`) et les boutons des panneaux (`Button` : `poke_rethrow`, `poke_master_ok`…,
   `Promise`). `pokemon::charms` : espèces requises, charmes mérités, charmes portés, annonce.
+- `pokemon::dex` : filtres du Pokédex (`Catalog` des choix proposés, `Filters` encodés dans le
+  `custom_id`, revalidés au décodage), `Page` (bornée, flèches en boucle), `progress`, boutons des
+  panneaux `pk:dex…` (`Button`, `PREFIX`, `NOOP`). `species::find` : une espèce saisie (numéro ou nom).
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de
   `/admin item`.

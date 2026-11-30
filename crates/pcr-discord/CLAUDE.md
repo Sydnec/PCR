@@ -17,12 +17,17 @@
   boutons), `Edit::Content` (le texte seul, boutons intacts). `Ctx::outbox` : ce que le bot envoie de
   lui-même (annonce d'un Charme Chroma). Objets au sol : `pokemon/drop.rs` (rendu du message `drop`,
   `poke_drop` réécrit le message, vente d'office en privé à la suite). `/admin item` (autocomplétion
-  du catalogue).
+  du catalogue). Pokédex : `commands/pokedex.rs` (`/pokedex`, autocomplétion des espèces, clic
+  droit › Pokédex : commande de membre routée par `CommandType::User`), `pokemon/dex.rs` (panneau,
+  `pk:dex…` routés par `pokemon::panel`), `dex/ranking.rs`, `dex/letters.rs`. La fiche
+  (`sheet::Owner`) parle d'un autre dresseur à la troisième personne.
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse
-  (texte ou panneau v2, sans notifier personne ; `Edit::Panels` quand un message ne suffit pas : les
-  suivants partent en suites, même visibilité). Une modale ne se diffère pas : le clic qui l'ouvre lit
+  (texte ou panneau v2, sans notifier personne ; un texte qui remplace un panneau v2 s'y écrit en
+  `TextDisplay`, Discord refusant un texte simple sur un tel message ; `Edit::Panels` quand un message
+  ne suffit pas : les suivants partent en suites, même visibilité ; `Edit::Notice` laisse le message du
+  composant intact et part à sa suite : une lecture ratée n'efface pas le panneau qu'on feuilletait). Une modale ne se diffère pas : le clic qui l'ouvre lit
   vite et répond `Now`. `Reply::Posted` : réponse publique immédiate qui devient un message public (un
   rôle n'est appelé que dans une réponse immédiate). Images dans `spawn_blocking`.
 - Paris : `bets/` (routage `bet_*` des composants et modales, `forms`, `render` des messages publics),

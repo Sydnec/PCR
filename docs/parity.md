@@ -91,11 +91,11 @@ et [communaute.md](communaute.md)) :
 
 Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de `/pokemon`, de `/pokedex` et du clic droit (plan, section 4 bis).
 
-- [ ] `/pk pokedex [membre]` — Affiche la collection de Pokémon d'un dresseur → **/pokedex ; Centre › Pokédex ; clic droit › Pokédex**
+- [x] `/pk pokedex [membre]` — Affiche la collection de Pokémon d'un dresseur → **/pokedex ; Centre › Pokédex ; clic droit › Pokédex** (P4e ; Centre › Pokédex arrive avec le Centre, P4f)
 - [ ] `/pk boite [pokemon] [membre]` — Tes Pokémon un par un : sexe, ball, date, fertilité → **Mon aventure › Boîte**
 - [ ] `/pk doublons [membre] [pokemon] [evolutions]` — Les doublons d'un dresseur, ou qui a une espèce en double → **Mon aventure › Doublons**
-- [ ] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
-- [ ] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement**
+- [x] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
+- [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
 - [ ] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer**
 - [ ] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
 - [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
@@ -114,7 +114,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure (starter)**
 - [ ] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [ ] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher**
-- [ ] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)**
+- [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
 - [ ] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗**
 - [ ] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée**
 
@@ -176,6 +176,25 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - « Ramasser » réécrit le message public (composants v2) ; la vente d'office se dit en privé, à la
   suite ; un message raté se rattrape par le worker des messages publics.
 
+Écarts assumés du Pokédex (P4e, détail dans [pokemon/README.md](pokemon/README.md)) :
+
+- une commande, `/pokedex [espece] [membre]`, et le clic droit › Pokédex sur un membre remplacent
+  `/pk pokedex`, `/pk info`, `/pk classement` et `/pk zarbis`. Le panneau garde les filtres, les
+  pages et leurs textes ; ses boutons deviennent `pk:dex…` ;
+- le classement s'ouvre depuis le Pokédex, dans son panneau privé, avec un bouton de retour (la v1 le
+  publiait dans le salon) ; un dresseur que Discord ne retrouve plus y est désigné par sa mention,
+  comme dans `/classement` (la v1 : « Inconnu ») ; à égalité parfaite, l'identifiant départage ;
+- le Pokédex et le classement ne comptent que les espèces des générations ouvertes : une génération
+  refermée sort de la progression, du compte des shiny et du total des captures, dans les deux (la v1
+  les comptait encore, jusqu'à « 152/151 espèces ») ;
+- les lettres de Zarbi suivent la fiche de `/pokedex espece:Zarbi`, ou s'ouvrent du bouton
+  « 🔤 Lettres de Zarbi » du Pokédex (dès que Zarbi est jouable) ;
+- avec `membre`, la fiche d'une espèce se lit dans la collection de ce dresseur, qu'elle nomme, à la
+  troisième personne (« Son Pokédex », « Dans sa boîte ») ; une espèce se tape par son numéro
+  (l'autocomplétion) ou son nom entier (la v1 : le numéro seul) ;
+- le dresseur affiché est nommé par son pseudo sur le serveur (la v1 : son nom de compte) ; les trois
+  colonnes de l'embed deviennent une liste, une espèce par ligne (composants v2).
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -206,7 +225,8 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_throw` · `poke_special` (`pcr_core::pokemon::spawn::Button`, P4c)
 - [x] `poke_rethrow` · `poke_master_cancel` (panneaux de lancer, `pcr_core::pokemon::throw::Button`, P4c ; gardés pour les panneaux ouverts à la bascule)
 - [x] `poke_drop` (`poke_drop|<objet>`, P4d ; `pcr_core::pokemon::drop::Button`)
-- [ ] `poke_box` · `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dex` · `poke_dexf` · `poke_dexs` · `poke_dext` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_starter_no` · `poke_starter_ok` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
+- [x] `poke_dex` · `poke_dexf` · `poke_dexs` · `poke_dext` (panneaux éphémères du Pokédex, remplacés par `pk:dex` · `pk:dext` · `pk:dexs`, plus `pk:dexr` pour le classement et `pk:dexz` pour les lettres de Zarbi, `pcr_core::pokemon::dex::Button`, P4e ; les panneaux v1 répondent « panneau expiré »)
+- [ ] `poke_box` · `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_starter_no` · `poke_starter_ok` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 
@@ -302,7 +322,7 @@ deux messages récompensés que la v1 codait en dur.
 - [x] `pokemon.starters` (2) : `choices.2`, `rewards`
 - [x] `pokemon.fishing` (3) : `generation`, `fleeSeconds`, `wildRarityFactor`
 - [x] `pokemon.eggs` (5) : `enabled`, `hatchHours`, `hatchMessages`, `perDay`, `shinyParentMultiplier`
-- [x] `pokemon.pokedex` (1) : `pageSize`
+- [x] `pokemon.pokedex` (1) : `pageSize` (lu par `/pokedex`, P4e ; plafonné à 60, propre à la v2 : le Pokédex tient en un message, que Discord limite à 4 000 caractères)
 - [x] `pokemon.box` (1) : `pageSize`
 - [x] `pokemon.showcase` (4) : `slots`, `shareCooldownMinutes`, `imageCell`, `imageTimeoutSeconds`
 - [x] `pokemon.unownText` (4) : `maxLetters`, `lettersPerLine`, `imageCell`, `imageTimeoutSeconds`
