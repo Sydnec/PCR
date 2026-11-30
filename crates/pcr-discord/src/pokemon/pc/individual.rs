@@ -14,7 +14,7 @@ use pcr_core::{
         dex::Nav,
         display,
         pc::{self as rules, Button},
-        species,
+        sell, species,
     },
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
@@ -204,38 +204,9 @@ fn panel(config: &GameConfig, individual: &Individual, mine: bool, from: From) -
 
     let mut row = ActionRowBuilder::new();
     if mine {
-        let (label, style) = if individual.locked {
-            ("🔓 Déverrouiller", ButtonStyle::Secondary)
-        } else {
-            ("🛡️ Verrouiller", ButtonStyle::Primary)
-        };
-        row = row
-            .component(
-                ButtonBuilder::new(style)
-                    .custom_id(
-                        Button::Lock {
-                            pokemon: individual.id,
-                            species: from.species,
-                            page: from.page,
-                        }
-                        .encode(),
-                    )
-                    .label(label)
-                    .build(),
-            )
-            .component(
-                ButtonBuilder::new(ButtonStyle::Secondary)
-                    .custom_id(
-                        Button::Rename {
-                            pokemon: individual.id,
-                            species: from.species,
-                            page: from.page,
-                        }
-                        .encode(),
-                    )
-                    .label("✏️ Renommer")
-                    .build(),
-            );
+        for button in owner_buttons(config, individual, species, from) {
+            row = row.component(button);
+        }
     }
     row = row.component(
         ButtonBuilder::new(ButtonStyle::Secondary)
@@ -263,4 +234,48 @@ pub(super) fn tests_panel(
     from: From,
 ) -> Component {
     panel(config, individual, mine, from)
+}
+
+/// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, et la revente s'il en a une.
+fn owner_buttons(
+    config: &GameConfig,
+    individual: &Individual,
+    species: Option<&'static species::Species>,
+    from: From,
+) -> Vec<twilight_model::channel::message::component::Button> {
+    let (label, style) = if individual.locked {
+        ("🔓 Déverrouiller", ButtonStyle::Secondary)
+    } else {
+        ("🛡️ Verrouiller", ButtonStyle::Primary)
+    };
+    let mut buttons = vec![
+        ButtonBuilder::new(style)
+            .custom_id(
+                Button::Lock {
+                    pokemon: individual.id,
+                    species: from.species,
+                    page: from.page,
+                }
+                .encode(),
+            )
+            .label(label)
+            .build(),
+        ButtonBuilder::new(ButtonStyle::Secondary)
+            .custom_id(
+                Button::Rename {
+                    pokemon: individual.id,
+                    species: from.species,
+                    page: from.page,
+                }
+                .encode(),
+            )
+            .label("✏️ Renommer")
+            .build(),
+    ];
+    // Un verrouillé ne part jamais : pas de prix à lui proposer.
+    let price = species.filter(|_| !individual.locked).map_or(0, |species| {
+        sell::pokemon_price(&config.pokemon, species, individual.shiny)
+    });
+    buttons.extend(super::super::sell::sheet_button(price, individual.id, from));
+    buttons
 }

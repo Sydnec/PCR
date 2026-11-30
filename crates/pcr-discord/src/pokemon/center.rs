@@ -11,7 +11,7 @@ use twilight_util::builder::message::{
     ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
 };
 
-use super::{adventure, dex};
+use super::{adventure, dex, lottery, shop};
 use crate::{
     Ctx,
     interactions::Reply,
@@ -26,6 +26,8 @@ pub(crate) fn component(ctx: &Ctx, user: i64, button: Button) -> Reply {
     match button {
         Button::Pokedex => dex::open(ctx, user),
         Button::Adventure => adventure::open(ctx, user, user),
+        Button::Lottery => lottery::play(ctx, user),
+        Button::Shop => shop::open(ctx, user),
     }
 }
 
@@ -45,8 +47,10 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
             "\nTout ce qui ne regarde que toi s'ouvre ici, en privé :\n\
              📕 **Pokédex** : ta collection et ses filtres, le classement des dresseurs, les \
              lettres de Zarbi.\n\
-             🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom), \
-             ton sac.\n\
+             🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom, \
+             revente), ton sac.\n\
+             🎰 **Loterie** : un tirage par jour, un lot ou rien.\n\
+             🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n\
              -# `/pokedex` et `/pokemon` les ouvrent aussi, partout sur le serveur.",
         );
         let button = |target: Button, label: &str| {
@@ -57,7 +61,9 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
         };
         let mut row = ActionRowBuilder::new()
             .component(button(Button::Pokedex, "📕 Pokédex"))
-            .component(button(Button::Adventure, "🧭 Mon aventure"));
+            .component(button(Button::Adventure, "🧭 Mon aventure"))
+            .component(button(Button::Lottery, "🎰 Loterie"))
+            .component(button(Button::Shop, "🛒 Boutique"));
         if let Some(site) = &view.site {
             row = row.component(adventure::site_button(site));
         }

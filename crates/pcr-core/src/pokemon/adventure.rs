@@ -63,6 +63,12 @@ mod tests {
                 species: 0,
                 page: 1,
             },
+            pc::Button::Individual {
+                user: 7,
+                pokemon: 12,
+                species: 25,
+                page: 2,
+            },
             pc::Button::Filter { user: 7 },
             pc::Button::FilterForm { user: 7 },
             pc::Button::Lock {

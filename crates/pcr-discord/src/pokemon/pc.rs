@@ -86,7 +86,8 @@ pub(crate) fn filtered(ctx: &Ctx, owner: i64, typed: String) -> Reply {
     })
 }
 
-async fn page_of(
+/// Une page de la boîte, prête à remplacer le panneau ; une lecture ratée le laisse en place.
+pub(super) async fn page_of(
     ctx: &Ctx,
     owner: i64,
     species: Option<&'static species::Species>,

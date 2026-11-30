@@ -42,7 +42,14 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | P4d | Objets : objet tenu remis à la capture, objet au sol (`poke_drop`), limite de détention et surplus (Master Ball, cannes), journal des objets, `/admin item` | ✅ |
 | P4e | `/pokedex` : Pokédex et ses filtres, fiche d'espèce, classement, lettres de Zarbi, clic droit › Pokédex | ✅ |
 | P4f | Centre Pokémon (message permanent) et `/pokemon` (Mon aventure) : Boîte et fiche d'individu (verrou, surnom), Sac, lien du site | ✅ |
-| P5 | Pokémon avancé : boutique, revente, loterie (et son rappel dans `/solde`), évolution, œufs, pêche, safari, échanges (et doublons), vitrine (et `/zarbi`)… | à faire |
+| P5a | Économie du jeu : revente (un Pokémon depuis sa fiche, un objet depuis le Sac), loterie (Centre › Loterie, Mon aventure › Tenter, rappel dans `/solde`), boutique des balls spéciales (Centre › Boutique) | ✅ |
+| P5b | Pêche et starter : cannes (Centre › Pêcher, touche réservée, fuite), starter de génération (choix, paliers, récompenses à chaque arrivée en boîte) | à faire |
+| P5c | Évolution : fiche › Évoluer, sacrifices, Métamorph, objets d'évolution, embranchements, évolution gratuite après un échange | à faire |
+| P5d | Œufs : fiche › Pondre, Mon aventure › Œuf, éclosion (balayage chaque minute) | à faire |
+| P5e | Doublons et comparaison : Mon aventure › Doublons (et la revente en lot), clic droit › Comparer, réserve des évolutions | à faire |
+| P5f | Échanges : offre publique, brouillon, contre-offres, « à son choix », expiration, Centre › Échanges, fiche › Échanger, clic droit › Échanger | à faire |
+| P5g | Parc safari : entrée, visite, appâts, partage en direct, tirage horaire et balayage, `/admin safarispawn` | à faire |
+| P5h | Vitrine et `/zarbi` (images), Charme Chroma (rattrapage, rôles), ouverture des générations, bilan de saison et `/admin saison` | à faire |
 | P6 | Site : API aux formes v1, OAuth, sessions, SSE, front repris, diff v1/v2 | à faire |
 | P7 | Récap annuel | à faire |
 | P8 | Bascule de la prod | à faire |
@@ -59,6 +66,14 @@ concluent, les objets qu'elle porte, et enfin les panneaux qui lisent tout cela.
 des apparitions parce qu'ils apportent à eux seuls neuf `custom_id`, le paiement et la naissance des
 individus. Les doublons rejoignent les échanges (P5), qui partagent leur calcul des évolutions mises de
 côté, et `/zarbi` la vitrine (P5), l'autre image que dessine le bot.
+
+P5 est découpée en huit PR, pour la même raison : il reste de la v1 environ 7 000 lignes de jeu. L'ordre
+suit les dépendances. La revente vient d'abord : elle pose l'ordre « le moins précieux d'abord » et la
+garde du dernier exemplaire, que l'évolution, les œufs et les échanges reprennent. La pêche et le starter
+viennent ensuite, parce qu'ils ne dépendent que de la capture. L'évolution passe avant les doublons, qui
+mettent de côté ce qu'elle consommera, et avant les échanges, dont elle fait évoluer gratuitement certains
+Pokémon reçus. Le safari vit à part : il a ses propres messages publics. La vitrine, `/zarbi` et la saison
+ferment la marche : ce sont des vues sur tout le reste.
 
 ## Démarrer une session
 

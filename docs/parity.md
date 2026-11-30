@@ -28,7 +28,7 @@ Légende : `[x]` porté en v2 · `~~barré~~` abandonné volontairement (avec la
 - [x] `/randomizabaise` — Depuis le temps que vous l'attendiez celle là
 - [x] `/rappel date [message]` — Créer un rappel qui te sera envoyé en DM
 - [x] `/safe-place message` — Envoie un message anonymement dans la safe place
-- [x] `/solde [user]` — Affiche le solde de points d'un utilisateur (solde, délai et balls en poche ; le rappel de loterie arrive en P5)
+- [x] `/solde [user]` — Affiche le solde de points d'un utilisateur (solde, délai, rappel de loterie et balls en poche)
 - [x] `/version` — Affiche la version actuelle du bot
 - [x] `/week question [jour] [date_debut] [date_fin]` — Créer un sondage contenant les jours d'une période
 
@@ -101,18 +101,18 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
 - [ ] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
 - [ ] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
-- [ ] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre**
-- [ ] `/pk revendre objet objet [quantite]` — Revend un objet de ton inventaire → **Sac › Revendre**
+- [ ] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre** (P5a : un individu depuis sa fiche ; le lot arrive avec les doublons, P5e)
+- [x] `/pk revendre objet objet [quantite]` — Revend un objet de ton inventaire → **Sac › Revendre**
 - [x] `/pk verrou espece individu` — Verrouille ou déverrouille un de tes Pokémon : verrouillé, il ne part jamais → **Fiche individu › Verrouiller**
 - [x] `/pk renommer espece individu [surnom]` — Donne un surnom à un de tes Pokémon, ou retire-le → **Fiche individu › Renommer**
 - [x] `/pk inventaire [membre]` — Affiche les objets que tu as trouvés → **Mon aventure › Sac**
-- [ ] `/pk loterie` — Tente ta chance : un tirage par jour, un lot ou rien → **Centre › Loterie ; Mon aventure › Tenter**
+- [x] `/pk loterie` — Tente ta chance : un tirage par jour, un lot ou rien → **Centre › Loterie ; Mon aventure › Tenter** (bouton « 🎰 Loterie » des deux)
 - [ ] `/pk safari` — Paie l'entrée du parc safari : 25 actions gratuites et des raretés boostées → **Centre › Safari**
 - [ ] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine**
 - [ ] `/pk vitrine ajouter espece individu [place]` — Expose un de tes Pokémon dans ta vitrine, ou change sa place → **Fiche individu › Vitrine**
 - [ ] `/pk vitrine retirer pokemon` — Retire un Pokémon de ta vitrine → **Mon aventure › Vitrine**
 - [ ] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure (starter)**
-- [ ] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
+- [x] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [ ] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher**
 - [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
 - [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
@@ -216,6 +216,26 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   avant (« ❌ Le site est réservé aux membres qui ont le rôle… ») ;
 - le sac garde ses textes ; ses nombres sont au format français, et un objet du catalogue sans
   description n'affiche plus « *Objet retiré du catalogue.* ».
+
+Écarts assumés de la revente, de la loterie et de la boutique (P5a, détail dans
+[pokemon/revente.md](pokemon/revente.md), [pokemon/loterie.md](pokemon/loterie.md) et
+[pokemon/boutique.md](pokemon/boutique.md)) :
+
+- une transaction par action : la vente (retrait, crédit, journal), le tirage (revendication, lot,
+  journal) et l'achat (plafond, quota, débit, livraison, journal). Plus de compensation après coup
+  (Pokémon rendus, tirage rendu, balls remboursées) ni d'achat partiel : une panne annule tout, sans
+  rien débiter ni consommer la journée ;
+- le jour de la loterie et du quota de la boutique est celui de Paris : tous deux repartent à minuit,
+  heure de Paris (la v1 : minuit UTC) ; le refus du quota dit « Le compteur repart à minuit. » ;
+- un Pokémon se revend depuis sa fiche, son prix sur le bouton, après une confirmation (la commande
+  se tapait, un bouton se clique) ; le refus d'un verrouillé renvoie à sa fiche au lieu de
+  `/pk verrou`. Un objet se revend depuis le Sac (menu, puis la quantité dans une fenêtre) ; la
+  boutique achète par bouton, la quantité dans une fenêtre. La réponse de la v1 suit le panneau
+  redessiné ;
+- le rappel de `/solde` renvoie à `/pokemon` › Loterie au lieu de `/pk loterie` ; les nombres de la
+  boutique, des refus et des ventes sont au format français ; l'effet d'une ball écrit ses
+  multiplicateurs à la française (« ×1,5 ») ;
+- les points d'une vente et d'un achat entrent au journal sous les sources `sell` et `shop`.
 
 ## 3. Administration (`/admin`)
 

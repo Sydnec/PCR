@@ -2,15 +2,18 @@
 //! v1), celui des objets au sol (`drop`), les panneaux de lancer (`throw`), la fiche d'une espèce
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
-//! (`bag`).
+//! (`bag`), la revente (`sell`), la loterie (`lottery`) et la boutique (`shop`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod lottery;
 pub(crate) mod pc;
+pub(crate) mod sell;
 pub(crate) mod sheet;
+pub(crate) mod shop;
 pub(crate) mod spawn;
 pub(crate) mod throw;
 
@@ -19,6 +22,8 @@ use pcr_core::pokemon::{
     adventure::Button as Adventure,
     center::Button as Center,
     pc::Button as Pc,
+    sell::Button as Sell,
+    shop::Button as Shop,
     spawn::Button,
     throw::{Button as Panel, Promise},
 };
@@ -132,6 +137,31 @@ pub async fn panel(
         };
     }
     let from = |species, page| pc::individual::From { species, page };
+    if let Some(button) = Sell::parse(id) {
+        return match button {
+            Sell::Ask {
+                pokemon,
+                species,
+                page,
+            } => sell::ask(ctx, viewer, pokemon, from(species, page)),
+            Sell::Confirm {
+                pokemon,
+                species,
+                page,
+            } => sell::confirm(ctx, viewer, pokemon, from(species, page)),
+            Sell::Item { .. } => match component.values.first() {
+                Some(key) => sell::item_form(key),
+                None => ui::ephemeral_text(EXPIRED).into(),
+            },
+            Sell::ItemForm { .. } => ui::ephemeral_text(EXPIRED).into(),
+        };
+    }
+    if let Some(button) = Shop::parse(id) {
+        return match button {
+            Shop::Buy { ball } => shop::buy_form(ball),
+            Shop::BuyForm { .. } => ui::ephemeral_text(EXPIRED).into(),
+        };
+    }
     match Pc::parse(id) {
         Some(Pc::Page {
             user,
@@ -151,6 +181,12 @@ pub async fn panel(
             Some(pokemon) => pc::individual::open(ctx, viewer, user, pokemon, from(species, page)),
             None => ui::ephemeral_text(EXPIRED).into(),
         },
+        Some(Pc::Individual {
+            user,
+            pokemon,
+            species,
+            page,
+        }) => pc::individual::open(ctx, viewer, user, pokemon, from(species, page)),
         Some(Pc::Filter { user }) => pc::filter_form(user),
         Some(Pc::Lock {
             pokemon,
@@ -169,12 +205,20 @@ pub async fn panel(
     }
 }
 
-/// Une modale d'un panneau du jeu envoyée : l'espèce qui filtre une boîte, ou un surnom.
+/// Une modale d'un panneau du jeu envoyée : l'espèce qui filtre une boîte, un surnom, la quantité
+/// d'un objet à revendre ou de balls à acheter.
 pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) -> Reply {
     let Some(viewer) = interaction.author_id() else {
         return ui::ephemeral_text(EXPIRED).into();
     };
     let viewer = crate::id(viewer.get());
+    let quantity = || ui::modal_field(&data.components, sell::QUANTITY_FIELD);
+    if let Some(Sell::ItemForm { key }) = Sell::parse(&data.custom_id) {
+        return sell::item_sold(ctx, viewer, key.to_owned(), &quantity());
+    }
+    if let Some(Shop::BuyForm { ball }) = Shop::parse(&data.custom_id) {
+        return shop::bought(ctx, viewer, ball.to_owned(), &quantity());
+    }
     match Pc::parse(&data.custom_id) {
         Some(Pc::FilterForm { user }) => {
             let typed = ui::modal_field(&data.components, pc::SPECIES_FIELD);
@@ -217,6 +261,7 @@ fn info(ctx: &Ctx, user: i64, spawn: i64) -> Reply {
                 avatar: None,
                 points: balance,
                 next_points: None,
+                lottery: false,
                 balls: info.balls.as_deref(),
             }));
         }

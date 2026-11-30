@@ -47,7 +47,9 @@
   `sheet::for_species` (`/pokedex <espèce>`, dans la collection du dresseur visé). `pokemon::center`
   (`refresh` au démarrage, `view`), `pokemon::adventure::summary`, `pokemon::pc` (`view` d'une boîte,
   `filter`, `individual`, `toggle_lock`, `rename` : le verrou et le surnom ne visent que la boîte de
-  celui qui agit), `pokemon::bag::view` (le sac).
+  celui qui agit), `pokemon::bag::view` (le sac). `pokemon::sell` (`individual`, `group`, `item`),
+  `pokemon::lottery` (`play`, `pending`), `pokemon::shop` (`view`, `buy`) : une transaction chacun,
+  sans compensation après coup.
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

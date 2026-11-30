@@ -19,7 +19,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
-  **📕 Pokédex** et **🧭 Mon aventure**, et le **🖥️ Site** dans le navigateur. Le bot le poste au
+  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour** et la **🛒 Boutique**, et le
+  **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
 - `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
   il a de Pokémon, d'espèces au Pokédex et d'objets en poche, et ce qui s'ouvre de là. Le clic droit
@@ -35,12 +36,16 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     ne part jamais** — ni revente, ni échange, ni sacrifice — mais peut encore évoluer, après
     confirmation, et pondre. Les shiny et les légendaires arrivent verrouillés
     (`pokemon.lockByDefault`), y compris reçus en échange.
+  - Sur sa fiche, **💰 Revendre** le vend à son prix (affiché sur le bouton), après une
+    confirmation : jamais un verrouillé, un shiny ou un légendaire, ni le dernier de son espèce.
   - Sur sa fiche aussi, **✏️ Renommer** lui donne un surnom, ou le retire (champ vide). Le même que
     sur le [site](../site.md), par la même fonction : limite `pokemon.pc.nicknameLength`, ancien
     surnom rappelé pour pouvoir le remettre. Il apparaît devant l'espèce dans la boîte et dans la
     vitrine, et suit le Pokémon quand il évolue ou change de dresseur.
   - **🎒 Sac** : les objets en poche, dans l'ordre du catalogue, avec ce qu'ils font et ce qu'ils
-    rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)).
+    rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)). Son menu
+    **💰 Revendre un objet** les revend (voir [Revente](revente.md)).
+  - **🎰 Loterie** : le tirage du jour, pour soi.
   - **📕 Pokédex** ouvre le sien dans un nouveau panneau ; **🖥️ Site** ouvre le
     [site](../site.md), où l'on se connecte avec son compte Discord.
 - `/pokedex [espece] [membre]` : le **Pokédex** d'un dresseur (soi par défaut), ou la **fiche d'une
@@ -199,21 +204,23 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     pour les évolutions qui manquent au Pokédex (voir `/pk doublons`). Ces Pokémon restent
     échangeables avec `/pk echange`.
 - `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
-- `/pk loterie` : un tirage par jour et par dresseur (voir [Loterie](loterie.md)). Réponse privée.
+- **🎰 Loterie** (Centre Pokémon, ou Mon aventure) : un tirage par jour et par dresseur (voir
+  [Loterie](loterie.md)). Réponse privée ; `/solde` rappelle un tirage qui attend.
 - `/pk pecher [canne]` : lance ta ligne avec une [canne](peche.md) (100 points le lancer) : un Pokémon
   mord, réservé à toi, et s'enfuit au bout de 2 minutes. Sans option, tes cannes et ta touche en
   cours. Ouverte avec la 2ᵉ génération. Réponse privée.
-- `/pk boutique [ball] [quantite]` : la [boutique des balls spéciales](boutique.md), ouverte avec la 2ᵉ
-  génération. Sans option, le catalogue et ton solde ; avec une ball, l'achat. Réponse privée.
+- **🛒 Boutique** (Centre Pokémon) : la [boutique des balls spéciales](boutique.md), ouverte avec la
+  2ᵉ génération : le catalogue et ton solde, et un bouton d'achat par ball (la quantité se tape dans
+  une fenêtre). Réponse privée.
 - `/pk starter [pokemon]` : choisis ton [starter de génération](starter.md) — définitif, avec confirmation —
   ou, sans option, vois ta progression et tes paliers. Réponse privée.
-- `/pk revendre pokemon <espece> [individu] [quantite]` / `/pk revendre objet <objet> [quantite]` :
-  convertit en points ce qu'on a en trop. Sans individu précis, `quantite` normaux de l'espèce
-  partent, les moins précieux d'abord ; un shiny se choisit. Un exemplaire de chaque espèce est
+- **💰 Revendre** (voir [Revente](revente.md)) : convertit en points ce qu'on a en trop. Un Pokémon
+  se revend depuis sa fiche (`/pokemon` › Boîte), qui affiche son prix, après une confirmation ; un
+  objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est
   **toujours** conservé.
 
-`/pk evolution`, `/pk echange` et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi
-les siens — facultatif pour l'évolution, l'échange et la revente. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
+`/pk evolution` et `/pk echange` demandent l'espèce, puis l'individu parmi
+les siens — facultatif pour l'évolution et l'échange. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
 la boîte — pour désigner un Pokémon précis.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte

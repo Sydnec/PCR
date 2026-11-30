@@ -23,6 +23,14 @@ pub enum Button {
         species: u16,
         page: usize,
     },
+    /// `pk:ind|<dresseur>|<pokémon>|<espèce>|<page>` : la fiche d'un Pokémon (le retour depuis la
+    /// confirmation d'une revente).
+    Individual {
+        user: i64,
+        pokemon: i64,
+        species: u16,
+        page: usize,
+    },
     /// `pk:boxf|<dresseur>` : la modale qui choisit l'espèce.
     Filter { user: i64 },
     /// `pk:boxfm|<dresseur>` : cette modale, envoyée.
@@ -64,6 +72,12 @@ impl Button {
                 species: species()?,
                 page: page()?,
             },
+            "pk:ind" => Self::Individual {
+                user: parsed.id(0)?,
+                pokemon: parsed.id(1)?,
+                species: parsed.arg(2)?.parse().ok()?,
+                page: parsed.arg(3)?.parse().ok()?,
+            },
             "pk:boxf" => Self::Filter {
                 user: parsed.id(0)?,
             },
@@ -102,6 +116,12 @@ impl Button {
                 species,
                 page,
             } => ids::encode("pk:boxi", &[&user, &species, &page]),
+            Self::Individual {
+                user,
+                pokemon,
+                species,
+                page,
+            } => ids::encode("pk:ind", &[&user, &pokemon, &species, &page]),
             Self::Filter { user } => ids::encode("pk:boxf", &[&user]),
             Self::FilterForm { user } => ids::encode("pk:boxfm", &[&user]),
             Self::Lock {

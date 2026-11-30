@@ -31,9 +31,9 @@ d'une espèce ; son menu ouvre la fiche de chacun.
 ## Le numéro
 
 Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans la boîte et sur sa fiche. Il ne
-change jamais, même quand le Pokémon évolue ou change de dresseur. `/pk evolution`, `/pk echange`
-et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi les siens, désigné par son
-numéro — facultatif pour l'évolution et la revente, où le bot choisit sinon. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
+change jamais, même quand le Pokémon évolue ou change de dresseur. `/pk evolution` et `/pk echange`
+demandent l'espèce, puis l'individu parmi les siens, désigné par son
+numéro — facultatif pour l'évolution, où le bot choisit sinon. Un Pokémon se revend depuis sa fiche. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
 qu'on tape `#`.
 
 Sur le [site](../site.md#boîte-pc), chacun range aussi ses Pokémon dans les boîtes de son PC et
