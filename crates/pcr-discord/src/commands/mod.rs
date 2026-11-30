@@ -15,6 +15,7 @@ pub mod help;
 pub mod join;
 pub mod mesrappels;
 pub mod pokedex;
+pub mod pokemon;
 pub mod poll;
 pub mod randomizabaise;
 pub mod rappel;
@@ -43,6 +44,8 @@ pub fn all() -> Vec<Command> {
         mesrappels::MesrappelsCommand::create_command().into(),
         pokedex::PokedexCommand::create_command().into(),
         pokedex::user_command(),
+        pokemon::PokemonCommand::create_command().into(),
+        pokemon::user_command(),
         poll::PollCommand::create_command().into(),
         randomizabaise::RandomizabaiseCommand::create_command().into(),
         rappel::RappelCommand::create_command().into(),

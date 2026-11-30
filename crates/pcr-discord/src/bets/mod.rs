@@ -12,9 +12,8 @@ use pcr_app::bets::{self as cases, BetsError, Resolved};
 use pcr_core::{bets::Action, format};
 use twilight_model::{
     application::interaction::{
-        Interaction,
-        message_component::MessageComponentInteractionData,
-        modal::{ModalInteractionComponent, ModalInteractionData},
+        Interaction, message_component::MessageComponentInteractionData,
+        modal::ModalInteractionData,
     },
     channel::message::MessageFlags,
 };
@@ -181,7 +180,7 @@ pub(crate) fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractio
         return ui::ephemeral_text(EXPIRED).into();
     };
     let app = ctx.app.clone();
-    let amount = field(&data.components, AMOUNT);
+    let amount = ui::modal_field(&data.components, AMOUNT);
     match action {
         Action::Stake { bet, option } => Reply::later(true, async move {
             Ok(answer(
@@ -204,7 +203,7 @@ pub(crate) fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractio
             ))
         }),
         Action::Estimate { bet } => {
-            let prediction = field(&data.components, PREDICTION);
+            let prediction = ui::modal_field(&data.components, PREDICTION);
             Reply::later(true, async move {
                 Ok(answer(
                     cases::estimate(&app, bet, user, &prediction, &amount).await,
@@ -225,7 +224,7 @@ pub(crate) fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractio
             })
         }
         Action::ResolveEstimate { bet } => {
-            let result = field(&data.components, RESULT);
+            let result = ui::modal_field(&data.components, RESULT);
             let Some(channel) = channel(interaction) else {
                 return ui::ephemeral_text(EXPIRED).into();
             };
@@ -245,28 +244,4 @@ pub(crate) fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractio
         | Action::ResolveForm { .. }
         | Action::ResolveSelect { .. } => ui::ephemeral_text(EXPIRED).into(),
     }
-}
-
-/// La valeur saisie dans le champ `custom_id` d'une modale (vide s'il manque) : dans un `Label`
-/// (modales actuelles) ou une rangée (celles de la v1).
-fn field(components: &[ModalInteractionComponent], custom_id: &str) -> String {
-    for component in components {
-        let found = match component {
-            ModalInteractionComponent::TextInput(input) if input.custom_id == custom_id => {
-                Some(input.value.clone())
-            }
-            ModalInteractionComponent::Label(label) => {
-                Some(field(std::slice::from_ref(&label.component), custom_id))
-                    .filter(|value| !value.is_empty())
-            }
-            ModalInteractionComponent::ActionRow(row) => {
-                Some(field(&row.components, custom_id)).filter(|value| !value.is_empty())
-            }
-            _ => None,
-        };
-        if let Some(value) = found {
-            return value;
-        }
-    }
-    String::new()
 }

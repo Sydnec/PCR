@@ -2,15 +2,26 @@
 //! vignettes), et naviguer dans un panneau édite le même message éphémère au lieu d'en poster un autre.
 
 use twilight_model::{
-    application::command::CommandOptionChoice,
-    channel::message::{Component, EmojiReactionType, MessageFlags},
+    application::{command::CommandOptionChoice, interaction::modal::ModalInteractionComponent},
+    channel::message::{
+        Component, EmojiReactionType, MessageFlags,
+        component::{TextInput, TextInputStyle},
+    },
     http::interaction::InteractionResponse,
     id::Id,
     user::User,
 };
-use twilight_util::builder::interaction_response::{
-    AutocompleteBuilder, ChannelMessageBuilder, UpdateMessageBuilder,
+use twilight_util::builder::{
+    interaction_response::{
+        AutocompleteBuilder, ChannelMessageBuilder, ModalBuilder, UpdateMessageBuilder,
+    },
+    message::LabelBuilder,
 };
+
+use crate::{bets::render::clip, interactions::Reply};
+
+/// Le titre d'une modale, au plus (limite Discord).
+const MODAL_TITLE: usize = 45;
 
 /// Un nouveau panneau personnel, visible du seul utilisateur qui a cliqué ou tapé.
 pub fn ephemeral_panel(components: Vec<Component>) -> InteractionResponse {
@@ -31,6 +42,65 @@ pub fn ephemeral_text(text: impl Into<String>) -> InteractionResponse {
         .content(text)
         .flags(MessageFlags::EPHEMERAL)
         .build()
+}
+
+/// Une modale : son titre est rogné à ce que Discord accepte.
+pub fn modal(custom_id: String, title: &str, fields: Vec<Component>) -> Reply {
+    ModalBuilder::new(custom_id, clip(title, MODAL_TITLE), fields)
+        .build()
+        .into()
+}
+
+/// Un champ de saisie d'une ligne, sous son libellé.
+pub fn text_field(
+    custom_id: &str,
+    label: &str,
+    placeholder: Option<String>,
+    value: Option<String>,
+    required: bool,
+    max_length: Option<u16>,
+) -> Component {
+    // `label` du champ est déprécié : c'est le composant `Label` qui le porte désormais.
+    #[allow(deprecated)]
+    let input = TextInput {
+        custom_id: custom_id.to_owned(),
+        id: None,
+        label: None,
+        max_length,
+        min_length: None,
+        placeholder,
+        required: Some(required),
+        style: TextInputStyle::Short,
+        value,
+    };
+    LabelBuilder::new(label, Component::TextInput(input))
+        .build()
+        .into()
+}
+
+/// La valeur saisie dans le champ `custom_id` d'une modale (vide s'il manque) : dans un `Label`
+/// (modales actuelles) ou une rangée (celles de la v1).
+pub fn modal_field(components: &[ModalInteractionComponent], custom_id: &str) -> String {
+    for component in components {
+        let found = match component {
+            ModalInteractionComponent::TextInput(input) if input.custom_id == custom_id => {
+                Some(input.value.clone())
+            }
+            ModalInteractionComponent::Label(label) => Some(modal_field(
+                std::slice::from_ref(&label.component),
+                custom_id,
+            ))
+            .filter(|value| !value.is_empty()),
+            ModalInteractionComponent::ActionRow(row) => {
+                Some(modal_field(&row.components, custom_id)).filter(|value| !value.is_empty())
+            }
+            _ => None,
+        };
+        if let Some(value) = found {
+            return value;
+        }
+    }
+    String::new()
 }
 
 /// Les propositions d'une autocomplétion.

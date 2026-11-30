@@ -65,6 +65,7 @@ fn renderer(kind: &str) -> Option<Render> {
         bets::RESULT_MESSAGE => Some(render::result),
         pokemon::spawn::MESSAGE => Some(crate::pokemon::spawn::render),
         pokemon::drops::MESSAGE => Some(crate::pokemon::drop::render),
+        pokemon::center::MESSAGE => Some(crate::pokemon::center::render),
         _ => None,
     }
 }
@@ -86,7 +87,20 @@ impl PublicMessagePort for DiscordPublicMessages {
                 Ok(None) => return Ok(Written::Skipped),
                 Err(error) => return Err(WriteError::Permanent(error.to_string())),
             };
-            self.post_or_edit(message, &rendered).await
+            match self.post_or_edit(message, &rendered).await {
+                // Le Centre est permanent : supprimé à la main, il revient tout de suite, au même
+                // endroit, plutôt qu'au prochain démarrage.
+                Err(WriteError::Gone)
+                    if message.kind == pokemon::center::MESSAGE && message.message_id.is_some() =>
+                {
+                    let fresh = PublicMessage {
+                        message_id: None,
+                        ..message.clone()
+                    };
+                    self.post_or_edit(&fresh, &rendered).await
+                }
+                written => written,
+            }
         })
     }
 }

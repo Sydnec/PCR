@@ -1,0 +1,76 @@
+//! Le Centre Pokémon : le message permanent du salon du Centre, rendu pour le worker des messages
+//! publics (type `center`), et ses boutons, qui ouvrent en privé le Pokédex ou l'aventure de celui
+//! qui clique. Le texte est propre à la v2 : la v1 n'avait que `/pk`.
+
+use std::fmt::Write as _;
+
+use pcr_app::{App, pokemon::center as cases};
+use pcr_core::pokemon::center::Button;
+use twilight_model::channel::message::component::ButtonStyle;
+use twilight_util::builder::message::{
+    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
+};
+
+use super::{adventure, dex};
+use crate::{
+    Ctx,
+    interactions::Reply,
+    public_messages::{RenderFuture, Rendered},
+};
+
+/// Le rouge du Pokédex : le Centre est la porte d'entrée du jeu.
+const RED: u32 = 0xcc_00_00;
+
+/// Un bouton du Centre, pour celui qui clique.
+pub(crate) fn component(ctx: &Ctx, user: i64, button: Button) -> Reply {
+    match button {
+        Button::Pokedex => dex::open(ctx, user),
+        Button::Adventure => adventure::open(ctx, user, user),
+    }
+}
+
+/// Le Centre, tel que le poste le worker : rien n'y appelle personne.
+pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
+    Box::pin(async move {
+        let view = cases::view(app);
+        let mut text = "### 🏥 Centre Pokémon\nBienvenue au Centre Pokémon !".to_owned();
+        if let Some(channel) = view.spawn_channel {
+            let _ = write!(
+                text,
+                " Les Pokémon sauvages apparaissent dans <#{channel}>, au fil des messages du \
+                 serveur."
+            );
+        }
+        text.push_str(
+            "\nTout ce qui ne regarde que toi s'ouvre ici, en privé :\n\
+             📕 **Pokédex** : ta collection et ses filtres, le classement des dresseurs, les \
+             lettres de Zarbi.\n\
+             🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom), \
+             ton sac.\n\
+             -# `/pokedex` et `/pokemon` les ouvrent aussi, partout sur le serveur.",
+        );
+        let button = |target: Button, label: &str| {
+            ButtonBuilder::new(ButtonStyle::Primary)
+                .custom_id(target.encode())
+                .label(label)
+                .build()
+        };
+        let mut row = ActionRowBuilder::new()
+            .component(button(Button::Pokedex, "📕 Pokédex"))
+            .component(button(Button::Adventure, "🧭 Mon aventure"));
+        if let Some(site) = &view.site {
+            row = row.component(adventure::site_button(site));
+        }
+        Ok(Some(Rendered {
+            components: vec![
+                ContainerBuilder::new()
+                    .accent_color(Some(RED))
+                    .component(TextDisplayBuilder::new(text).build())
+                    .component(row.build())
+                    .build()
+                    .into(),
+            ],
+            ping_roles: Vec::new(),
+        }))
+    })
+}

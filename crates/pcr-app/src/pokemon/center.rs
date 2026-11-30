@@ -37,10 +37,13 @@ pub struct View {
     pub site: Option<String>,
 }
 
+/// Le site n'est proposé que sur une adresse web : Discord refuserait tout le message pour un lien
+/// qu'il ne sait pas ouvrir.
 pub fn view(app: &App) -> View {
+    let url = &app.instance.web.public_url;
     View {
         spawn_channel: app.instance.discord.pokemon_channel_id,
-        site: Some(app.instance.web.public_url.clone()).filter(|url| !url.is_empty()),
+        site: (url.starts_with("https://") || url.starts_with("http://")).then(|| url.clone()),
     }
 }
 

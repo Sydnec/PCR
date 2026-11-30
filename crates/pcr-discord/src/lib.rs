@@ -286,6 +286,14 @@ async fn register_commands(
     }
 }
 
+/// Au premier démarrage : le Centre Pokémon réveillé, pour qu'il suive la version du bot (posté s'il
+/// manque).
+async fn pokemon_center(ctx: Ctx) {
+    if let Err(error) = pcr_app::pokemon::center::refresh(&ctx.app).await {
+        tracing::error!(?error, "waking the pokemon center failed");
+    }
+}
+
 fn handle_event(ctx: &Ctx, event: Event) {
     match event {
         Event::Ready(_) => {
@@ -293,6 +301,7 @@ fn handle_event(ctx: &Ctx, event: Event) {
             if !ctx.started.swap(true, Ordering::Relaxed) {
                 tokio::spawn(announce::run(ctx.clone()));
                 tokio::spawn(roles::sync_message(ctx.clone()));
+                tokio::spawn(pokemon_center(ctx.clone()));
             }
         }
         // Le serveur au complet, à chaque connexion : qui est en vocal, et les invitations.
