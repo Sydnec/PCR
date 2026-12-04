@@ -120,10 +120,14 @@ fn back(user: i64, filters: &str, page: usize) -> String {
 
 /// Le pseudo du dresseur sur le serveur, échappé : il entre dans un titre mis en forme.
 pub(crate) async fn trainer_name(ctx: &Ctx, user: i64) -> String {
-    let name = members::display_name(&ctx.http, ctx.guild_id, user)
+    escape_inline(&trainer_label(ctx, user).await)
+}
+
+/// Le pseudo brut, pour un texte sans mise en forme (une option de menu).
+pub(crate) async fn trainer_label(ctx: &Ctx, user: i64) -> String {
+    members::display_name(&ctx.http, ctx.guild_id, user)
         .await
-        .unwrap_or_else(|| UNKNOWN_TRAINER.to_owned());
-    escape_inline(&name)
+        .unwrap_or_else(|| UNKNOWN_TRAINER.to_owned())
 }
 
 async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step) -> Edit {

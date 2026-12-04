@@ -8,6 +8,7 @@ pub mod bag;
 pub mod capture;
 pub mod center;
 pub mod charms;
+pub mod compare;
 pub mod dex;
 pub mod display;
 pub mod drop;

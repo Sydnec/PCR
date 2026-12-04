@@ -22,7 +22,7 @@ pub struct Trainer {
     pub lots: Vec<Lot>,
 }
 
-fn counts<'a>(rows: impl IntoIterator<Item = &'a Row>) -> BTreeMap<u16, Count> {
+pub(crate) fn counts<'a>(rows: impl IntoIterator<Item = &'a Row>) -> BTreeMap<u16, Count> {
     rules::count_by_species(rows.into_iter().filter_map(|row| {
         Some((
             Owned {

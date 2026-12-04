@@ -180,7 +180,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   **Seuls les doublons s'échangent** : contrairement
   aux jeux, avoir capturé un Pokémon ne suffit pas à le garder au Pokédex, il faut le posséder. Il
   en reste toujours au moins un de chaque espèce, shiny ou non, et l'autocomplétion ne propose que
-  ce qu'on a en trop — `/pk doublons membre` le montre avant de proposer, et `/pk comparer`
+  ce qu'on a en trop — 🔁 Doublons le montre avant de proposer, et clic droit › Comparer
   cherche les échanges qui servent aux deux.
   **Kadabra, Machopeur, Gravalanch et Spectrum** arrivent tels quels : l'échange ne les fait plus
   évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** depuis leur fiche (✨ Évoluer) — ni
@@ -189,25 +189,19 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
   proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (`membre` : soi) :
   il revient « reçu en échange », sans l'aide d'un autre dresseur.
-- `/pk comparer [membre] [pokemon] [evolutions]` : cherche les échanges **qui servent aux deux** —
-  une espèce contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Réponse privée,
-  page par page. Trois usages, selon l'option :
-  - `membre` compare les doublons de deux dresseurs : ce que tu peux donner, ce que l'autre peut
-    te donner, et combien d'échanges 1 contre 1 en sortent. Un shiny déverrouillé reste proposé,
-    signalé ✨. Deux menus choisissent un côté de l'échange chacun, puis **« Proposer cet
-    échange »** publie l'offre dans le salon, avec le destinataire mentionné : même offre, mêmes
-    boutons et même acceptation que `/pk echange`. Le bot choisit l'individu que tu donnes, le
-    moins précieux d'abord (voir [Individus](individus.md#qui-part-quand-on-cède)), et le
-    destinataire choisit le sien en acceptant. Une
-    offre identique encore ouverte n'est pas republiée (« tu as déjà proposé cet échange »), et une
-    offre que le salon n'a pas pu publier est annulée plutôt que laissée sans message.
-  - sans option : **avec qui échanger**, le dresseur qui permet le plus d'échanges d'abord.
-  - `pokemon` (n'importe quelle espèce, possédée ou non) : **à qui elle manque**. Si tu en as un
+- **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
+  contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
+  l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
+  déverrouillé reste proposé, signalé ✨. Deux menus choisissent un côté de l'échange chacun ; le
+  bouton qui publie l'offre arrive avec les échanges. Réponse privée. Deux autres questions :
+  - **🤝 Avec qui échanger** (sous tes 🔁 Doublons) : le dresseur qui permet le plus d'échanges
+    d'abord ; un menu ouvre la comparaison avec l'un d'eux.
+  - **📥 À qui il manque** (sous la fiche de `/pokedex <espèce>`, possédée ou non) : si tu en as un
     en trop, chacun est accompagné de ce qu'il peut te donner en retour — un échange passe avant un
     cadeau ; sinon, la liste dit seulement qui n'en a pas.
-  - Dans les trois cas, `evolutions` (actif par défaut) met de côté, de chaque côté, ce qu'il faut
-    pour les évolutions qui manquent au Pokédex (voir `/pk doublons`). Ces Pokémon restent
-    échangeables avec `/pk echange`.
+  - Dans les trois cas, la réserve d'évolution 🧬 (active d'office, un bouton la retire) met de
+    côté, de chaque côté, ce qu'il faut pour les évolutions qui manquent au Pokédex (voir
+    🔁 Doublons). Ces Pokémon restent échangeables.
 - `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
 - **🎰 Loterie** (Centre Pokémon, ou Mon aventure) : un tirage par jour et par dresseur (voir
   [Loterie](loterie.md)). Réponse privée ; `/solde` rappelle un tirage qui attend.

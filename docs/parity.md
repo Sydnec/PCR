@@ -98,7 +98,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
 - [x] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer** (P5c)
 - [ ] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
-- [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
+- [x] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
 - [x] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
 - [x] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
 - [x] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre** (P5a : un individu depuis sa fiche ; P5e : le lot depuis Doublons)
@@ -289,6 +289,13 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - la réserve d'évolution se bascule d'un bouton, sur la liste ouverte ;
 - la revente en lot choisit l'espèce dans un menu de ses doublons revendables, et la quantité dans
   une fenêtre.
+
+Écarts assumés de la comparaison (P5e) :
+
+- `membre` devient clic droit › Comparer, « avec qui échanger » un bouton sous ses doublons (avec un
+  menu qui ouvre la comparaison), `pokemon` un bouton sous la fiche de `/pokedex <espèce>` ;
+- « Proposer cet échange » arrive avec les échanges (P5f) ;
+- la bascule de la réserve reste affichée même sans échange possible.
 
 ## 3. Administration (`/admin`)
 
