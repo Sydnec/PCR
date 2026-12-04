@@ -5,7 +5,9 @@
 //! Pokémon, le bot garde les rôles surveillés de chacun (un cache de Discord, relu au démarrage). Tant
 //! qu'il n'est pas chargé, un changement se synchronise sans conclure au départ, comme la v1 avec un
 //! ancien membre absent de son cache. La synchronisation ne change rien quand tout est déjà juste :
-//! ses propres modifications, qui reviennent par la gateway, s'arrêtent d'elles-mêmes.
+//! ses propres modifications, qui reviennent par la gateway, s'arrêtent d'elles-mêmes. Le cache n'est
+//! lu qu'au premier démarrage : après une coupure, un changement manqué fausse au pire un départ du
+//! rôle Pokémon, que le rattrapage du prochain démarrage répare.
 
 use std::{
     collections::HashMap,
@@ -57,6 +59,12 @@ pub(crate) async fn repair(ctx: Ctx) {
     if ctx.app.instance.discord.shiny_charm_role_ids.is_empty() {
         return;
     }
+    // Le cache s'ouvre avant la lecture : un changement reçu pendant qu'elle dure y entre, et la
+    // lecture, plus ancienne, ne l'écrase pas.
+    ctx.charm_roles
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_or_insert_with(HashMap::new);
     let all = match members::all(&ctx.http, ctx.guild_id).await {
         Ok(all) => all,
         Err(error) => {
@@ -73,6 +81,18 @@ pub(crate) async fn repair(ctx: Ctx) {
         .lock()
         .unwrap_or_else(PoisonError::into_inner) = Some(cache);
     cases::repair_roles(&ctx.app, &*ctx.outbox, &all).await;
+}
+
+/// Un membre arrive ou part : ses rôles d'avant ne disent plus rien de lui.
+pub(crate) fn forget(ctx: &Ctx, user: i64) {
+    if let Some(cache) = ctx
+        .charm_roles
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_mut()
+    {
+        cache.remove(&user);
+    }
 }
 
 /// Un membre a changé : si l'un des rôles surveillés a bougé, ses rôles de charme se règlent.
@@ -97,7 +117,8 @@ pub(crate) async fn member_updated(ctx: Ctx, update: MemberUpdate) {
             before
         })
     };
-    if before.as_ref() == Some(&now) {
+    // Sans rôle surveillé, rien à donner (il faut le rôle Pokémon) ni à reprendre.
+    if before.as_ref() == Some(&now) || (before.is_none() && now.is_empty()) {
         return;
     }
     let pokemon = discord.pokemon_role_id.map(id);

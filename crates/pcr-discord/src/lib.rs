@@ -353,8 +353,10 @@ fn handle_event(ctx: &Ctx, event: Event) {
             let _ = ctx.voice.send(update.0.into());
         }
         Event::MemberAdd(member) => {
+            pokemon::charms::forget(ctx, id(member.user.id.get()));
             tokio::spawn(arrivals::member_added(ctx.clone(), *member));
         }
+        Event::MemberRemove(member) => pokemon::charms::forget(ctx, id(member.user.id.get())),
         Event::MemberUpdate(update) => {
             tokio::spawn(pokemon::charms::member_updated(ctx.clone(), *update));
         }
