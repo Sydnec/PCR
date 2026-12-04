@@ -66,3 +66,27 @@ pub async fn of_species(conn: &mut SqliteConnection, species: &[i64]) -> Result<
         })
         .collect())
 }
+
+/// Toutes les boîtes, lues d'un coup : de quoi comparer un dresseur à tous les autres sans une
+/// lecture par dresseur.
+pub async fn all(conn: &mut SqliteConnection) -> Result<Vec<Row>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT user_id, species_id, is_shiny AS "shiny: bool", locked AS "locked: bool",
+                  COUNT(*) AS "count!: i64"
+             FROM pokemon_owned
+            GROUP BY user_id, species_id, is_shiny, locked
+            ORDER BY user_id, species_id"#
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| Row {
+            user: row.user_id,
+            species: row.species_id,
+            shiny: row.shiny,
+            locked: row.locked,
+            count: row.count,
+        })
+        .collect())
+}
