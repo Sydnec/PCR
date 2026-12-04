@@ -129,9 +129,12 @@ pub async fn hatch_due(app: &App, rng: &mut (impl Rng + Send)) -> Result<Vec<Hat
         store::due(&mut conn, now_ms).await?
     };
     let mut born = Vec::new();
+    // Un œuf qui échoue n'empêche pas les suivants d'éclore : il retentera à la minute d'après.
     for id in due {
-        if let Some(hatched) = hatch(app, id, rng).await? {
-            born.push(hatched);
+        match hatch(app, id, rng).await {
+            Ok(Some(hatched)) => born.push(hatched),
+            Ok(None) => {}
+            Err(error) => tracing::error!(?error, egg = id, "hatching an egg failed"),
         }
     }
     Ok(born)

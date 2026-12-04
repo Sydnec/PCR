@@ -106,8 +106,8 @@ async fn a_couple_lays_the_family_baby_and_both_turn_sterile() {
         "{text}"
     );
     assert_eq!(sterile(&t).await, 2, "les parents refusés restent fertiles");
-    // Le lendemain à Paris, on repond.
-    let tomorrow = t.at("2026-11-28T00:30:00Z");
+    // 23 h 30 UTC, c'est déjà le lendemain à Paris : on repond.
+    let tomorrow = t.at("2026-11-27T23:30:00Z");
     lay(&tomorrow, ASH, 4, choice(RAICHU, Some(Sex::Female)))
         .await
         .expect("next day");
