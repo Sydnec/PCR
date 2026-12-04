@@ -19,6 +19,7 @@ pub mod fishing;
 pub mod items;
 pub mod lottery;
 pub mod pc;
+pub mod safari;
 pub mod sell;
 pub mod sheet;
 pub mod shop;

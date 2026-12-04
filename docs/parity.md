@@ -107,7 +107,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk renommer espece individu [surnom]` — Donne un surnom à un de tes Pokémon, ou retire-le → **Fiche individu › Renommer**
 - [x] `/pk inventaire [membre]` — Affiche les objets que tu as trouvés → **Mon aventure › Sac**
 - [x] `/pk loterie` — Tente ta chance : un tirage par jour, un lot ou rien → **Centre › Loterie ; Mon aventure › Tenter** (bouton « 🎰 Loterie » des deux)
-- [ ] `/pk safari` — Paie l'entrée du parc safari : 25 actions gratuites et des raretés boostées → **Centre › Safari**
+- [x] `/pk safari` — Paie l'entrée du parc safari : 25 actions gratuites et des raretés boostées → **Centre › 🏕️ Parc safari** (P5g)
 - [ ] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine**
 - [ ] `/pk vitrine ajouter espece individu [place]` — Expose un de tes Pokémon dans ta vitrine, ou change sa place → **Fiche individu › Vitrine**
 - [ ] `/pk vitrine retirer pokemon` — Retire un Pokémon de ta vitrine → **Mon aventure › Vitrine**
@@ -318,6 +318,27 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   contre-offre, et un doublon laisse les deux intactes (la v1 rouvrait l'offre contrée après coup) ;
 - un individu désigné qui n'est pas (ou plus) chez son dresseur a son propre refus, avec son numéro.
 
+Écarts assumés du parc safari (P5g, détail dans [pokemon/safari.md](pokemon/safari.md)) :
+
+- `/pk safari` devient le bouton 🏕️ Parc safari du Centre : mêmes réponses (reprise, parc offert,
+  refus chiffré, confirmation), jamais de débit avant le clic qui paie ;
+- l'entrée payante, la visite et son débit tiennent dans une transaction : plus de remboursement des
+  points ni de restitution du ticket après coup, ni de phrase « t'ont été rendus » ;
+- une action (capture, journal, Pokémon suivant, fin de visite) tient dans une transaction : une
+  capture n'est plus enregistrée sans sa ligne au bilan ;
+- le message du parc, le direct et le bilan partagé sont des panneaux réécrits par le worker des
+  messages publics : plus de minuteur de rafraîchissement en mémoire (`liveRefreshMs`, `liveSettleMs`
+  ne servent plus), le worker fond une salve de clics en une réécriture et rattrape après un
+  redémarrage ; le bilan partagé est le même message que le direct (type `safari_live`) ;
+- partager le bilan ou le direct vérifie que le bot peut **écrire** dans le salon (« Je ne peux pas
+  publier dans #salon. ») ; le message part après le commit, et un message disparu (supprimé, salon
+  perdu) rend la visite partageable à nouveau, depuis le salon du clic ;
+- le bilan est signé du nom d'affichage Discord du membre et de son avatar de compte ;
+- la pause des apparitions se pose avec l'ouverture du parc, sans attendre que son message soit
+  posté (le worker le reprend jusqu'à ce qu'il passe) ;
+- le tirage horaire est revendiqué par heure de Paris dans `job_runs` : un redémarrage ne tire pas
+  deux fois la même heure ; le balayage tourne toutes les 5 minutes.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -329,7 +350,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/admin purge [lien] [nombre]` — Supprime des messages
 - [x] `/admin purge-membre id` — Supprime tous les messages d'un membre sur le serveur, bilan en MP
 - [x] `/admin pokespawn [espece] [shiny] [annonce] [ping]` — Déclenche l'apparition d'un Pokémon (événements) (voir les écarts des apparitions, section 2)
-- [ ] `/admin safarispawn [joueur] [pause]` — Ouvre un parc safari (événement public, ou offert à un dresseur)
+- [x] `/admin safarispawn [joueur] [pause]` — Ouvre un parc safari (événement public, ou offert à un dresseur) (P5g)
 - [ ] `/admin saison` — Aperçu du bilan de la saison en cours (rien n'est publié ni enregistré)
 - [x] `/admin restart` — Redémarre le bot
 - [ ] `/admin recap-annuel apercu` — **nouveau** : aperçu du récap annuel
@@ -355,7 +376,8 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_trade_accept` · `poke_trade_decline` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_pick` (message public d'une offre et menu privé du destinataire, `pcr_core::pokemon::trades::Button`, P5f ; « Proposer cet échange » de la comparaison : `pk:cmpo`)
 - [x] `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` (brouillon privé, remplacé par `pk:tds` · `pk:tdb` · `pk:tdg` · `pk:tdc` · `pk:tdk` · `pk:tdp` · `pk:tdi` · `pk:tdu` · `pk:tdpts` · `pk:tdf`, et `pk:tdx` depuis la fiche, `pk:hub|trade` depuis le Centre, `pcr_core::pokemon::trades::draft::Button`, P5f ; les brouillons de la v1 répondent « panneau expiré »)
 - [x] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` (panneaux éphémères de la comparaison et des doublons, remplacés par `pk:cmp…` et `pk:dup…`, P5e ; les panneaux v1 répondent « panneau expiré »)
-- [ ] `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` 
+- [x] `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` (inchangés, `pcr_core::pokemon::safari::Button`, P5g ; tout vit en base, ils répondent encore après la bascule ; le Centre ouvre l'entrée par `pk:hub|safari`)
+- [ ] `poke_showcase_share`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 
@@ -369,7 +391,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Réparation des messages publics (toutes les 5 min, et au démarrage ; worker P2e, rendus par type avec leurs fonctionnalités) : lignes `public_messages` en retard dont `changed_at` tombe dans `repairWindowHours`, passé `repairGraceSeconds` (les vieux messages v1 restés sans fin n'y entrent pas)
 - [x] Éclosion des œufs (chaque minute)
 - [ ] Ouverture des générations + récap de saison (chaque minute)
-- [ ] Parc safari : balayage + tirage horaire (chaque heure)
+- [x] Parc safari : balayage (toutes les 5 min) + tirage horaire (revendiqué par heure de Paris dans `job_runs`)
 - [x] Pot commun (échéance hebdomadaire, vérifiée chaque heure et au démarrage ; revendiquée dans la transaction du pot)
 - [x] Anniversaires (à `birthday.hour`, heure de Paris ; rattrapés au démarrage dans la journée)
 - [x] Au démarrage : message des rôles, annonce de version, nettoyage `voice_time` (à chaque connexion, avec les membres alors en vocal)

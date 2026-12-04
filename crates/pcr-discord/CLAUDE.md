@@ -41,7 +41,11 @@
   échange, publié dans le salon du clic) ; échanges : `pokemon/trades.rs` (rendu du message `trade`,
   `poke_trade_*` routés par `pokemon::component`, menu privé du destinataire, clic droit › Échanger ;
   balayage des offres échues lancé dans `lib.rs`), `trades/draft.rs` (brouillon `pk:td…` : Centre ›
-  🤝 Échanges, fiche › 🤝 Échanger, contre-offre) et `trades/screens.rs` (ses écrans et fenêtres).
+  🤝 Échanges, fiche › 🤝 Échanger, contre-offre) et `trades/screens.rs` (ses écrans et fenêtres) ;
+  parc safari : `pokemon/safari.rs` (`poke_safari_*`, Centre › 🏕️ Parc safari, garde des droits du
+  bot via `app_permissions`), `safari/screens.rs` (visite, choix des générations, offre),
+  `safari/public.rs` (rendus `safari_park` et `safari_live`) ; `/admin safarispawn` ; boucle lancée
+  dans `lib.rs`.
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

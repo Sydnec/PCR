@@ -13,6 +13,7 @@ mod potcommun;
 mod purge;
 pub mod purge_member;
 mod restart;
+mod safarispawn;
 
 use twilight_interactions::command::{CommandInputData, CommandModel, CreateCommand};
 use twilight_model::{
@@ -56,6 +57,8 @@ pub enum AdminCommand {
     PurgeMembre(purge_member::PurgeMembreCommand),
     #[command(name = "restart")]
     Restart(restart::RestartCommand),
+    #[command(name = "safarispawn")]
+    Safarispawn(safarispawn::SafarispawnCommand),
 }
 
 fn administrators() -> Permissions {
@@ -89,6 +92,7 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
         Ok(AdminCommand::Purge(command)) => purge::run(ctx, interaction, command, admin.get()),
         Ok(AdminCommand::PurgeMembre(command)) => purge_member::run(ctx, command, admin.get()),
         Ok(AdminCommand::Restart(_)) => restart::run(ctx, admin.get()),
+        Ok(AdminCommand::Safarispawn(command)) => safarispawn::run(ctx, command, admin.get()),
         // Ne peut arriver qu'entre deux versions : une sous-commande que ce binaire ne connaît pas.
         Err(error) => {
             let name = data

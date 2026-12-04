@@ -22,6 +22,7 @@ pub mod lineage;
 pub mod lottery;
 pub mod pc;
 pub mod rarity;
+pub mod safari;
 pub mod sell;
 pub mod shop;
 pub mod spawn;

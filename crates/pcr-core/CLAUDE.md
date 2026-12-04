@@ -59,7 +59,10 @@
   (comptes par espèce, réserve d'évolution et ses tarifs `Edges`, lots à revendre, boutons `pk:dup…`), `pokemon::compare`
   (profils, `compare`, `partners`, `needers`, textes v1, boutons `pk:cmp…`), `pokemon::trades` (côtés,
   statuts, textes v1, boutons `poke_trade_*`) et `trades::draft` (côtés du brouillon en JSON v1,
-  montant tapé, contre-offre inversée, textes, boutons `pk:td…`). `clock::paris_midnight`. Une quantité
+  montant tapé, contre-offre inversée, textes, boutons `pk:td…`), `pokemon::safari` (appât plafonné,
+  nervosité, chances avec la Safari Ball, issue d'une action sur deux tirages `resolve`, rencontre `roll`
+  aux générations visées, durée d'une visite, délai de l'entrée payante, textes v1, boutons
+  `poke_safari_*` inchangés). `clock::paris_midnight`. Une quantité
   saisie se lit avec `bets::whole_number`.
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de

@@ -1,5 +1,5 @@
 //! Le Centre Pokémon : le message permanent du salon du jeu (ADR 0007), d'où chacun ouvre en privé
-//! son Pokédex, son aventure, son tirage du jour, la boutique, ses cannes ou un échange. Ses boutons ne portent personne : ils
+//! son Pokédex, son aventure, son tirage du jour, la boutique, ses cannes, un échange ou le parc safari. Ses boutons ne portent personne : ils
 //! répondent à celui qui clique.
 
 use crate::ids;
@@ -18,6 +18,9 @@ pub enum Button {
     Fishing,
     /// `pk:hub|trade` : un brouillon d'échange, ouvert à tous tant qu'il ne choisit personne.
     Trades,
+    /// `pk:hub|safari` : le parc safari (sa visite en cours, un parc offert, ou une entrée à acheter :
+    /// l'ancienne `/pk safari`).
+    Safari,
 }
 
 impl Button {
@@ -33,6 +36,7 @@ impl Button {
             "shop" => Some(Self::Shop),
             "fish" => Some(Self::Fishing),
             "trade" => Some(Self::Trades),
+            "safari" => Some(Self::Safari),
             _ => None,
         }
     }
@@ -45,6 +49,7 @@ impl Button {
             Self::Shop => "shop",
             Self::Fishing => "fish",
             Self::Trades => "trade",
+            Self::Safari => "safari",
         };
         ids::encode("pk:hub", &[&target])
     }

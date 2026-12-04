@@ -46,6 +46,10 @@ pub enum UserColumn {
     EvolutionPoints,
     /// Les échanges conclus (le total du serveur se compte sur les offres acceptées).
     Trades,
+    /// Les visites du parc safari, ses captures et les points de ses entrées payantes.
+    SafariSessions,
+    SafariCatches,
+    SafariPointsSpent,
 }
 
 /// Une colonne de `pokemon_ball_stats` (les balls d'un dresseur).
@@ -148,13 +152,14 @@ async fn add_user(
     column: UserColumn,
     delta: i64,
 ) -> Result<(), DbError> {
-    let d: [i64; 11] = spread(column as usize, delta);
+    let d: [i64; 14] = spread(column as usize, delta);
     sqlx::query!(
         "INSERT INTO pokemon_stats
                         (user_id, throws, catches, points_spent, points_burned, shiny_catches,
                          legendary_catches, most_throws_on_one_spawn, evolutions, duplicates_spent,
-                         evolution_points, trades)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         evolution_points, trades, safari_sessions, safari_catches,
+                         safari_points_spent)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON CONFLICT (user_id) DO UPDATE SET
                    throws = throws + excluded.throws,
                    catches = catches + excluded.catches,
@@ -167,7 +172,10 @@ async fn add_user(
                    evolutions = evolutions + excluded.evolutions,
                    duplicates_spent = duplicates_spent + excluded.duplicates_spent,
                    evolution_points = evolution_points + excluded.evolution_points,
-                   trades = trades + excluded.trades",
+                   trades = trades + excluded.trades,
+                   safari_sessions = safari_sessions + excluded.safari_sessions,
+                   safari_catches = safari_catches + excluded.safari_catches,
+                   safari_points_spent = safari_points_spent + excluded.safari_points_spent",
         user,
         d[0],
         d[1],
@@ -179,7 +187,10 @@ async fn add_user(
         d[7],
         d[8],
         d[9],
-        d[10]
+        d[10],
+        d[11],
+        d[12],
+        d[13]
     )
     .execute(conn)
     .await?;

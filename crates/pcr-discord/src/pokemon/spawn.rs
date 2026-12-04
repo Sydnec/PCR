@@ -54,7 +54,7 @@ pub(crate) fn render(app: &App, id: i64) -> RenderFuture<'_> {
     })
 }
 
-pub(super) fn media(url: String) -> UnfurledMediaItem {
+pub(crate) fn media(url: String) -> UnfurledMediaItem {
     UnfurledMediaItem {
         url,
         proxy_url: None,
