@@ -7,8 +7,7 @@ use pcr_app::pokemon::adventure as cases;
 use pcr_core::{
     format,
     pokemon::{
-        adventure::Button, center::Button as Center, dex::Nav, pc, starter,
-        starter::Button as Starter,
+        adventure::Button, center::Button as Center, dex::Nav, pc, starter::Button as Starter,
     },
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
@@ -44,12 +43,7 @@ async fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
         .then(|| pcr_app::pokemon::center::view(&ctx.app).site)
         .flatten();
     // Le starter se choisit pour soi, dès qu'une génération ouverte en propose un.
-    let starter = viewer == owner
-        && !starter::generations(
-            &ctx.app.game_config().pokemon,
-            pcr_app::pokemon::generation(&ctx.app),
-        )
-        .is_empty();
+    let starter = viewer == owner && pcr_app::pokemon::starter::open(&ctx.app);
     Edit::Panel(vec![panel(
         &summary,
         owner,

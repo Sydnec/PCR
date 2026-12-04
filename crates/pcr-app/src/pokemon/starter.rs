@@ -54,6 +54,16 @@ pub struct GenerationView {
     pub tiers: Vec<TierView>,
 }
 
+/// Une génération ouverte propose-t-elle un starter ? Mon aventure n'en montre le bouton qu'alors.
+pub fn open(app: &App) -> bool {
+    !rules::generations(&app.game_config().pokemon, super::generation(app)).is_empty()
+}
+
+/// Rien à choisir encore : quand le choix arrivera.
+pub fn none_open(app: &App) -> String {
+    rules::none_open(&app.game_config().pokemon, super::generation(app))
+}
+
 /// Les générations ouvertes qui proposent un starter, pour `user`.
 pub async fn view(app: &App, user: i64) -> Result<Vec<GenerationView>, DbError> {
     let config = app.game_config();
@@ -108,7 +118,7 @@ pub async fn ask(
     species: u16,
 ) -> Result<(u8, &'static Species), UseCaseError> {
     let config = app.game_config();
-    let (generation, starter) = offered(&config.pokemon, super::generation(app), species)?;
+    let (generation, starter) = offer(&config.pokemon, super::generation(app), species)?;
     let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
     if let Some(name) = already(&mut conn, user, generation).await? {
         return Err(UseCaseError::refused(rules::already_chosen(
@@ -140,7 +150,7 @@ pub async fn choose(
 ) -> Result<Chosen, UseCaseError> {
     let config = app.game_config();
     let active = super::generation(app);
-    let (generation, starter) = offered(&config.pokemon, active, species)?;
+    let (generation, starter) = offer(&config.pokemon, active, species)?;
     let now_ms = app.clock.now().as_millisecond();
     let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
     if !starters::claim(
@@ -183,7 +193,7 @@ pub async fn choose(
 }
 
 /// Le starter proposé par une génération ouverte, revalidé (le bouton a pu rester ouvert).
-fn offered(
+fn offer(
     config: &Pokemon,
     active: u8,
     species: u16,

@@ -17,9 +17,7 @@ use pcr_core::pokemon::{
     rarity::Rarity,
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
-use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
-};
+use twilight_util::builder::message::{ButtonBuilder, ContainerBuilder, TextDisplayBuilder};
 
 use super::throw::ball_row;
 use crate::{
@@ -147,7 +145,7 @@ fn panel(view: &View) -> Component {
         text.push_str("\n\n");
         text.push_str(rules::PENDING);
     }
-    let mut row = ActionRowBuilder::new();
+    let mut buttons = Vec::new();
     for rod in view.rods.iter().filter(|rod| rod.owned) {
         let mut button = ButtonBuilder::new(ButtonStyle::Primary)
             .custom_id(Button::Cast { rod: rod.key }.encode())
@@ -155,20 +153,21 @@ fn panel(view: &View) -> Component {
         if let Some(emoji) = ui::emoji(&rod.emoji) {
             button = button.emoji(emoji);
         }
-        row = row.component(button.build());
+        buttons.push(button.build());
     }
     if view.touch.is_some() {
-        row = row.component(
+        buttons.push(
             ButtonBuilder::new(ButtonStyle::Success)
                 .custom_id(Button::Resume.encode())
                 .label("Reprendre ma touche")
                 .build(),
         );
     }
-    ContainerBuilder::new()
+    let mut container = ContainerBuilder::new()
         .accent_color(Some(BLUE))
-        .component(TextDisplayBuilder::new(text).build())
-        .component(row.build())
-        .build()
-        .into()
+        .component(TextDisplayBuilder::new(text).build());
+    for row in ui::rows(buttons) {
+        container = container.component(row);
+    }
+    container.build().into()
 }

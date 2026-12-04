@@ -197,7 +197,11 @@ pub async fn cast(
         },
     )
     .await?;
-    let touch = spawns::get(&mut tx, id).await?.and_then(Touch::read);
+    // Relue avant le commit : une touche illisible annule le lancer, plutôt que de débiter un
+    // dresseur qui ne verrait jamais ce qui a mordu.
+    let Some(touch) = spawns::get(&mut tx, id).await?.and_then(Touch::read) else {
+        return Err(UseCaseError::refused(rules::FAILED));
+    };
     tx.commit().await.map_err(DbError::from)?;
     tracing::info!(
         user,
@@ -206,7 +210,6 @@ pub async fn cast(
         rod = rod.key,
         "fishing bite"
     );
-    let touch = touch.ok_or_else(|| UseCaseError::refused(rules::READ_FAILED))?;
     Ok(Cast::Bitten {
         touch,
         price,

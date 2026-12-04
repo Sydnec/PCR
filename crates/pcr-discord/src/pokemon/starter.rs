@@ -26,6 +26,7 @@ use super::adventure;
 use crate::{
     Ctx,
     interactions::{Edit, Reply},
+    ui,
 };
 
 /// Le vert des pousses.
@@ -144,10 +145,7 @@ pub(crate) async fn repair(ctx: Ctx) {
 fn panel(app: &App, user: i64, views: &[GenerationView]) -> Component {
     let mut container = ContainerBuilder::new().accent_color(Some(GREEN));
     if views.is_empty() {
-        let text = format!(
-            "### 🌱 Starter de génération\n{}",
-            rules::none_open(&app.game_config().pokemon)
-        );
+        let text = format!("### 🌱 Starter de génération\n{}", cases::none_open(app));
         container = container.component(TextDisplayBuilder::new(text).build());
     }
     for (index, view) in views.iter().enumerate() {
@@ -167,18 +165,16 @@ fn panel(app: &App, user: i64, views: &[GenerationView]) -> Component {
                 "{title}{heading} — à choisir : {}.\nLe choix est définitif.",
                 names.join(", ")
             );
-            let mut row = ActionRowBuilder::new();
-            for choice in &view.choices {
-                row = row.component(
-                    ButtonBuilder::new(ButtonStyle::Primary)
-                        .custom_id(Button::Pick { species: choice.id }.encode())
-                        .label(choice.name)
-                        .build(),
-                );
+            let buttons = view.choices.iter().map(|choice| {
+                ButtonBuilder::new(ButtonStyle::Primary)
+                    .custom_id(Button::Pick { species: choice.id }.encode())
+                    .label(choice.name)
+                    .build()
+            });
+            container = container.component(TextDisplayBuilder::new(text).build());
+            for row in ui::rows(buttons) {
+                container = container.component(row);
             }
-            container = container
-                .component(TextDisplayBuilder::new(text).build())
-                .component(row.build());
             continue;
         };
         let tiers: Vec<String> = view

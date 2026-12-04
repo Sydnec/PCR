@@ -68,9 +68,14 @@ pub fn generations(config: &Pokemon, active: u8) -> Vec<u8> {
         .collect()
 }
 
-/// La première génération qui proposera un starter, pour dire quand le choix arrive.
-pub fn first_generation(config: &Pokemon) -> Option<u8> {
-    config.starters.choices.keys().copied().find(|g| *g >= 1)
+/// La prochaine génération, encore fermée, qui proposera un starter : pour dire quand le choix arrive.
+pub fn next_generation(config: &Pokemon, active: u8) -> Option<u8> {
+    config
+        .starters
+        .choices
+        .keys()
+        .copied()
+        .find(|generation| *generation > active && !choices(config, *generation).is_empty())
 }
 
 /// La génération ouverte dont `species` est un des starters proposés : le choix se retrouve depuis
@@ -157,8 +162,8 @@ pub fn reward_name(species: &Species, shiny: bool) -> String {
 }
 
 /// Aucune génération ouverte ne propose de starter.
-pub fn none_open(config: &Pokemon) -> String {
-    match first_generation(config) {
+pub fn none_open(config: &Pokemon, active: u8) -> String {
+    match next_generation(config, active) {
         Some(generation) => format!(
             "Aucune génération ouverte ne propose de starter pour l'instant : le choix arrive avec \
              la {} génération.",
@@ -351,9 +356,10 @@ mod tests {
             None,
             "Bulbizarre n'est pas proposé"
         );
-        assert_eq!(first_generation(&config), Some(2));
+        assert_eq!(next_generation(&config, 1), Some(2));
+        assert_eq!(next_generation(&config, 2), None);
         assert_eq!(
-            none_open(&config),
+            none_open(&config, 1),
             "Aucune génération ouverte ne propose de starter pour l'instant : le choix arrive avec \
              la 2e génération."
         );

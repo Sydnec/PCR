@@ -5,7 +5,7 @@ use twilight_model::{
     application::{command::CommandOptionChoice, interaction::modal::ModalInteractionComponent},
     channel::message::{
         Component, EmojiReactionType, MessageFlags,
-        component::{TextInput, TextInputStyle},
+        component::{Button, TextInput, TextInputStyle},
     },
     http::interaction::InteractionResponse,
     id::Id,
@@ -15,7 +15,7 @@ use twilight_util::builder::{
     interaction_response::{
         AutocompleteBuilder, ChannelMessageBuilder, ModalBuilder, UpdateMessageBuilder,
     },
-    message::LabelBuilder,
+    message::{ActionRowBuilder, LabelBuilder},
 };
 
 use crate::{bets::render::clip, interactions::Reply};
@@ -140,6 +140,23 @@ pub fn relayed() -> twilight_model::channel::message::AllowedMentions {
         parse: vec![MentionType::Users, MentionType::Roles],
         ..AllowedMentions::default()
     }
+}
+
+/// Des boutons en rangées de cinq, le plus que Discord en accepte par rangée ; aucune rangée vide, que
+/// Discord refuserait aussi (une config qui ne laisse rien à proposer).
+pub fn rows(buttons: impl IntoIterator<Item = Button>) -> Vec<Component> {
+    let buttons: Vec<Button> = buttons.into_iter().collect();
+    buttons
+        .chunks(5)
+        .map(|chunk| {
+            chunk
+                .iter()
+                .cloned()
+                .fold(ActionRowBuilder::new(), ActionRowBuilder::component)
+                .build()
+                .into()
+        })
+        .collect()
 }
 
 /// Un emoji de la config (`<:pokeball:155…>`, `<a:nom:id>` ou un emoji Unicode) tel qu'un bouton le
