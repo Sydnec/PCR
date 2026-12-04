@@ -353,3 +353,53 @@ async fn completing_a_pokedex_grants_the_charm_once() {
     assert!(again.charms.is_empty(), "donné une fois pour toutes");
     t.close().await;
 }
+
+/// Une touche de pêche se capture comme une apparition, sans appeler de Pokémon dans le salon ; une
+/// capture qui atteint un palier de starter le donne dans la même transaction.
+#[tokio::test]
+async fn a_fished_catch_reaches_a_starter_tier() {
+    let t = TestApp::new("throw-fished-starter", NOW).await;
+    grant(&t, ASH, 1000).await;
+    // Héricendre choisi, et 30 autres espèces de 2ᵉ génération : la 32ᵉ atteint 33 %.
+    t.sql(
+        "INSERT INTO pokemon_starters (user_id, generation, species_id, chosen_at) VALUES (1, 2, 155, 1);
+         INSERT INTO pokemon_owned (user_id, species_id, origin, obtained_at) VALUES (1, 155, 'starter', 1);",
+    )
+    .await;
+    let others: Vec<u16> = pcr_core::pokemon::charms::required(2)
+        .map(|s| s.id)
+        .filter(|id| !(155..=157).contains(id) && *id != 170)
+        .take(30)
+        .collect();
+    for id in others {
+        t.sql(format!(
+            "INSERT INTO pokemon_owned (user_id, species_id, origin, obtained_at) VALUES (1, {id}, 'capture', 1)"
+        ))
+        .await;
+    }
+    // Loupio (170) mord à la Super Canne.
+    t.sql(format!(
+        "INSERT INTO pokemon_spawns (id, species_id, catch_rate, rarity, status, fished, reserved_for,
+                                     spawned_at, flees_at)
+         VALUES (91, 170, 190, 'COMMUN', 'FISHING', 1, {ASH}, {NOW_MS}, {})",
+        NOW_MS + 60_000
+    ))
+    .await;
+    let thrown = throw(&t.app, &request(ASH, 91, "poke"), &mut caught())
+        .await
+        .expect("throw");
+    assert!(matches!(thrown.outcome, Outcome::Catch { .. }));
+    let rewards: Vec<(u32, &str)> = thrown
+        .starters
+        .iter()
+        .map(|r| (r.percent, r.species.name))
+        .collect();
+    assert_eq!(rewards, [(33, "Feurisson")]);
+    assert_eq!(
+        t.scalar("SELECT count(*) FROM pokemon_spawns WHERE status = 'ACTIVE'")
+            .await,
+        0,
+        "une pêche n'appelle pas de Pokémon dans le salon"
+    );
+    t.close().await;
+}

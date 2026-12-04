@@ -5,13 +5,13 @@
 use std::fmt::Write as _;
 
 use pcr_app::{App, pokemon::center as cases};
-use pcr_core::pokemon::center::Button;
+use pcr_core::pokemon::{center::Button, generation};
 use twilight_model::channel::message::component::ButtonStyle;
 use twilight_util::builder::message::{
     ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
 };
 
-use super::{adventure, dex, lottery, shop};
+use super::{adventure, dex, fishing, lottery, shop};
 use crate::{
     Ctx,
     interactions::Reply,
@@ -28,6 +28,7 @@ pub(crate) fn component(ctx: &Ctx, user: i64, button: Button) -> Reply {
         Button::Adventure => adventure::open(ctx, user, user),
         Button::Lottery => lottery::play(ctx, user),
         Button::Shop => shop::open(ctx, user),
+        Button::Fishing => fishing::open(ctx, user),
     }
 }
 
@@ -48,10 +49,16 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
              📕 **Pokédex** : ta collection et ses filtres, le classement des dresseurs, les \
              lettres de Zarbi.\n\
              🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom, \
-             revente), ton sac.\n\
+             revente), ton sac, ton starter de génération.\n\
              🎰 **Loterie** : un tirage par jour, un lot ou rien.\n\
-             🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n\
+             🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n",
+        );
+        let _ = write!(
+            text,
+            "🎣 **Pêcher** : lance ta ligne, un Pokémon rien que pour toi, à partir de la {} \
+             génération.\n\
              -# `/pokedex` et `/pokemon` les ouvrent aussi, partout sur le serveur.",
+            generation::ordinal(app.game_config().pokemon.fishing.generation)
         );
         let button = |target: Button, label: &str| {
             ButtonBuilder::new(ButtonStyle::Primary)
@@ -59,23 +66,26 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
                 .label(label)
                 .build()
         };
-        let mut row = ActionRowBuilder::new()
+        let row = ActionRowBuilder::new()
             .component(button(Button::Pokedex, "📕 Pokédex"))
             .component(button(Button::Adventure, "🧭 Mon aventure"))
             .component(button(Button::Lottery, "🎰 Loterie"))
-            .component(button(Button::Shop, "🛒 Boutique"));
-        if let Some(site) = &view.site {
-            row = row.component(adventure::site_button(site));
+            .component(button(Button::Shop, "🛒 Boutique"))
+            .component(button(Button::Fishing, "🎣 Pêcher"));
+        // Cinq boutons par rangée au plus : le lien du site passe à la suivante.
+        let site = view
+            .site
+            .as_ref()
+            .map(|site| ActionRowBuilder::new().component(adventure::site_button(site)));
+        let mut container = ContainerBuilder::new()
+            .accent_color(Some(RED))
+            .component(TextDisplayBuilder::new(text).build())
+            .component(row.build());
+        if let Some(site) = site {
+            container = container.component(site.build());
         }
         Ok(Some(Rendered {
-            components: vec![
-                ContainerBuilder::new()
-                    .accent_color(Some(RED))
-                    .component(TextDisplayBuilder::new(text).build())
-                    .component(row.build())
-                    .build()
-                    .into(),
-            ],
+            components: vec![container.build().into()],
             ping_roles: Vec::new(),
         }))
     })

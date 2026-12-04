@@ -19,7 +19,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
-  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour** et la **🛒 Boutique**, et le
+  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique** et ses
+  **🎣 cannes**, et le
   **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
 - `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
@@ -46,6 +47,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)). Son menu
     **💰 Revendre un objet** les revend (voir [Revente](revente.md)).
   - **🎰 Loterie** : le tirage du jour, pour soi.
+  - **🌱 Starter** : son starter de génération (voir [Starter](starter.md)), dès qu'une génération
+    ouverte en propose un.
   - **📕 Pokédex** ouvre le sien dans un nouveau panneau ; **🖥️ Site** ouvre le
     [site](../site.md), où l'on se connecte avec son compte Discord.
 - `/pokedex [espece] [membre]` : le **Pokédex** d'un dresseur (soi par défaut), ou la **fiche d'une
@@ -206,14 +209,16 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 - `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
 - **🎰 Loterie** (Centre Pokémon, ou Mon aventure) : un tirage par jour et par dresseur (voir
   [Loterie](loterie.md)). Réponse privée ; `/solde` rappelle un tirage qui attend.
-- `/pk pecher [canne]` : lance ta ligne avec une [canne](peche.md) (100 points le lancer) : un Pokémon
-  mord, réservé à toi, et s'enfuit au bout de 2 minutes. Sans option, tes cannes et ta touche en
-  cours. Ouverte avec la 2ᵉ génération. Réponse privée.
+- **🎣 Pêcher** (Centre Pokémon) : tes [cannes](peche.md) et un bouton par canne que tu as (100
+  points le lancer) : un Pokémon mord, réservé à toi, avec les balls juste en dessous, et s'enfuit au
+  bout de 2 minutes. « Reprendre ma touche » remet sous tes yeux celle qui attend. Ouverte avec la
+  2ᵉ génération. Réponse privée.
 - **🛒 Boutique** (Centre Pokémon) : la [boutique des balls spéciales](boutique.md), ouverte avec la
   2ᵉ génération : le catalogue et ton solde, et un bouton d'achat par ball (la quantité se tape dans
   une fenêtre). Réponse privée.
-- `/pk starter [pokemon]` : choisis ton [starter de génération](starter.md) — définitif, avec confirmation —
-  ou, sans option, vois ta progression et tes paliers. Réponse privée.
+- **🌱 Starter** (Mon aventure) : ton [starter de génération](starter.md), ta progression et tes
+  paliers, ou les trois starters entre lesquels choisir — définitif, avec confirmation. Réponse
+  privée.
 - **💰 Revendre** (voir [Revente](revente.md)) : convertit en points ce qu'on a en trop. Un Pokémon
   se revend depuis sa fiche (`/pokemon` › Boîte), qui affiche son prix, après une confirmation ; un
   objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est

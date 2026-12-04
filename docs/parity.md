@@ -111,9 +111,9 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine**
 - [ ] `/pk vitrine ajouter espece individu [place]` — Expose un de tes Pokémon dans ta vitrine, ou change sa place → **Fiche individu › Vitrine**
 - [ ] `/pk vitrine retirer pokemon` — Retire un Pokémon de ta vitrine → **Mon aventure › Vitrine**
-- [ ] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure (starter)**
+- [x] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure › Starter** (P5b)
 - [x] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
-- [ ] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher**
+- [x] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher** (P5b)
 - [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
 - [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
 - [ ] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée**
@@ -237,6 +237,26 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   multiplicateurs à la française (« ×1,5 ») ;
 - les points d'une vente et d'un achat entrent au journal sous les sources `sell` et `shop`.
 
+Écarts assumés de la pêche et du starter (P5b, détail dans [pokemon/peche.md](pokemon/peche.md) et
+[pokemon/starter.md](pokemon/starter.md)) :
+
+- une transaction par action : le lancer de ligne (Canne de base, touche enfuie rangée, débit, touche)
+  et le choix du starter (revendication, stade 1, paliers rattrapés, Charme Chroma). Plus de
+  remboursement ni de choix retiré après coup ; une panne n'écrit rien ;
+- les paliers de starter se vérifient dans la transaction de chaque capture, à côté du Charme Chroma,
+  et s'annoncent après le commit (la v1 les vérifiait en tâche de fond après chaque crédit) ; le
+  rattrapage du démarrage donne aussi le Charme Chroma que ses récompenses complètent ;
+- la Canne de base arrive au premier lancer : le panneau la compte comme possédée sans rien écrire
+  (la v1 l'écrivait à la première lecture des cannes) ;
+- la pêche est un panneau du Centre (un bouton par canne possédée, « Reprendre ma touche ») ; la
+  touche est un message privé classique, texte et rangée de balls des panneaux de lancer, dont le
+  compte à rebours se tient à jour (`<t:…:R>`, la v1 figeait les secondes) ; une touche déjà là
+  est remise sous les yeux avec le refus ;
+- le starter se choisit depuis Mon aventure, un bouton par starter puis la confirmation
+  (`pk:st` · `pk:stp` · `pk:sto` remplacent `poke_starter_ok` · `poke_starter_no`) ; « Annuler »
+  revient au panneau ;
+- les points d'un lancer de ligne entrent au journal sous la source `fishing`.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -269,7 +289,8 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_drop` (`poke_drop|<objet>`, P4d ; `pcr_core::pokemon::drop::Button`)
 - [x] `poke_dex` · `poke_dexf` · `poke_dexs` · `poke_dext` (panneaux éphémères du Pokédex, remplacés par `pk:dex` · `pk:dext` · `pk:dexs`, plus `pk:dexr` pour le classement et `pk:dexz` pour les lettres de Zarbi, `pcr_core::pokemon::dex::Button`, P4e ; les panneaux v1 répondent « panneau expiré »)
 - [x] `poke_box` (boîte éphémère, remplacée par `pk:box` · `pk:boxi` · `pk:boxf`, la fiche d'un Pokémon par `pk:lock` · `pk:nick`, Mon aventure par `pk:adv` · `pk:bag` · `pk:advd`, le Centre par `pk:hub`, P4f ; les panneaux v1 répondent « panneau expiré »)
-- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_starter_no` · `poke_starter_ok` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
+- [x] `poke_starter_ok` · `poke_starter_no` (confirmation éphémère du starter, remplacée par `pk:st` · `pk:stp` · `pk:sto`, P5b ; la pêche ouvre ses panneaux par `pk:hub|fish`, `pk:fishc` · `pk:fishr`)
+- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 

@@ -22,6 +22,7 @@ pub mod sell;
 pub mod shop;
 pub mod spawn;
 pub mod species;
+pub mod starter;
 pub mod tables;
 pub mod throw;
 pub mod weights;

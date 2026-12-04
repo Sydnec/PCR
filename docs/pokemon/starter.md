@@ -2,9 +2,9 @@
 
 # 🌱 Starter de génération
 
-À l'ouverture de la **2ᵉ génération** (la 1ʳᵉ n'en a pas : elle était là avant), chaque dresseur choisit **un starter parmi trois** — Germignon, Héricendre ou Kaiminus — avec `/pk starter`.
+À l'ouverture de la **2ᵉ génération** (la 1ʳᵉ n'en a pas : elle était là avant), chaque dresseur choisit **un starter parmi trois** — Germignon, Héricendre ou Kaiminus — avec le bouton **🌱 Starter** de Mon aventure (`/pokemon`).
 
-- **Le choix est définitif**, un par dresseur et par génération. La commande demande une confirmation avant de le prendre.
+- **Le choix est définitif**, un par dresseur et par génération. Un bouton par starter, puis une confirmation avant de le prendre.
 - **Le stade 1 est donné tout de suite**, comme premier Pokémon de la génération (origine « starter de génération »).
 - **Les trois starters restent capturables à l'état sauvage** : les apparitions sont les mêmes pour tout le serveur, elles ne dépendent pas du choix de chacun. Comme toutes les lignées de starter, ils y sont un cran plus rares (voir [Capture](capture.md)). Ils s'échangent comme les autres.
 
@@ -20,7 +20,8 @@ Compléter le **Pokédex de la génération**, hors légendaires et fabuleux —
 
 - Chaque palier se donne **une seule fois**, annoncé dans le salon des apparitions.
 - Les récompenses comptent elles-mêmes au Pokédex : un palier peut en déclencher le suivant.
+- **Chaque arrivée en boîte vérifie les paliers**, dans la même transaction : la capture qui fait passer un palier donne aussitôt sa récompense (et le Charme Chroma, si elle complète le Pokédex).
 - **Choix tardif, rattrapage** : si le Pokédex a déjà atteint des paliers quand on choisit, ils sont donnés tous d'un coup. Au démarrage du bot, un contrôle donne aussi ce qu'une coupure aurait laissé.
-- Les pourcentages, les paliers et les starters sont dans `pokemon.starters` de `modules/config.js` : la génération 3 se prépare en y ajoutant ses trois starters.
+- Les pourcentages, les paliers et les starters sont dans `pokemon.starters` (`/admin config`) : la génération 3 se prépare en y ajoutant ses trois starters.
 
-`/pk starter` sans option montre où l'on en est : le starter choisi, la progression du Pokédex et les paliers (✅ reçu, ⏳ atteint, · à venir).
+Le panneau montre où l'on en est : le starter choisi, la progression du Pokédex et les paliers (✅ reçu, ⏳ atteint, · à venir).

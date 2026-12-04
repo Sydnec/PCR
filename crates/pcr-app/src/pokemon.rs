@@ -2,7 +2,8 @@
 //! sol (`drops`), le Charme Chroma (`charms`), la fiche d'une espèce (`sheet`), le Pokédex et son
 //! classement (`dex`), les objets gagnés (`items`), le Centre Pokémon (`center`), Mon aventure
 //! (`adventure`) avec la boîte (`pc`) et le sac (`bag`), la revente (`sell`), la loterie
-//! (`lottery`), la boutique (`shop`), et ce que Discord et le site lisent du jeu en cours.
+//! (`lottery`), la boutique (`shop`), la pêche (`fishing`), le starter de génération (`starter`),
+//! et ce que Discord et le site lisent du jeu en cours.
 
 pub mod adventure;
 pub mod bag;
@@ -10,6 +11,7 @@ pub mod center;
 pub mod charms;
 pub mod dex;
 pub mod drops;
+pub mod fishing;
 pub mod items;
 pub mod lottery;
 pub mod pc;
@@ -17,6 +19,7 @@ pub mod sell;
 pub mod sheet;
 pub mod shop;
 pub mod spawn;
+pub mod starter;
 pub mod throw;
 
 use pcr_core::pokemon::{
