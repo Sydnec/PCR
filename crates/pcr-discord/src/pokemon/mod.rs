@@ -2,29 +2,34 @@
 //! v1), celui des objets au sol (`drop`), les panneaux de lancer (`throw`), la fiche d'une espèce
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
-//! (`bag`), la revente (`sell`), la loterie (`lottery`) et la boutique (`shop`).
+//! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
+//! et le starter de génération (`starter`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod fishing;
 pub(crate) mod lottery;
 pub(crate) mod pc;
 pub(crate) mod sell;
 pub(crate) mod sheet;
 pub(crate) mod shop;
 pub(crate) mod spawn;
+pub(crate) mod starter;
 pub(crate) mod throw;
 
 use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
     adventure::Button as Adventure,
     center::Button as Center,
+    fishing::Button as Fishing,
     pc::Button as Pc,
     sell::Button as Sell,
     shop::Button as Shop,
     spawn::Button,
+    starter::Button as Starter,
     throw::{Button as Panel, Promise},
 };
 use twilight_model::application::interaction::{
@@ -154,6 +159,19 @@ pub async fn panel(
                 None => ui::ephemeral_text(EXPIRED).into(),
             },
             Sell::ItemForm { .. } => ui::ephemeral_text(EXPIRED).into(),
+        };
+    }
+    if let Some(button) = Fishing::parse(id) {
+        return match button {
+            Fishing::Cast { rod } => fishing::cast(ctx, viewer, rod),
+            Fishing::Resume => fishing::resume(ctx, viewer),
+        };
+    }
+    if let Some(button) = Starter::parse(id) {
+        return match button {
+            Starter::Status => starter::status(ctx, viewer),
+            Starter::Pick { species } => starter::pick(ctx, viewer, species),
+            Starter::Confirm { species } => starter::confirm(ctx, viewer, species),
         };
     }
     if let Some(button) = Shop::parse(id) {

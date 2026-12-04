@@ -11,7 +11,7 @@ use std::{collections::HashMap, sync::Arc};
 use pcr_app::{
     App,
     pokemon::{
-        charms,
+        charms, starter,
         throw::{self, Thrown},
     },
 };
@@ -33,7 +33,8 @@ use crate::{
 
 mod rows;
 
-use rows::{ball_row, special_row, special_text};
+pub(crate) use rows::ball_row;
+use rows::{special_row, special_text};
 
 /// Le panneau ouvert de chaque dresseur : le jeton de son interaction (seul moyen de toucher un
 /// éphémère) et l'apparition qu'il vise.
@@ -112,6 +113,12 @@ pub(crate) fn throw(
             let outbox = Arc::clone(&ctx.outbox);
             let charms = thrown.charms.clone();
             tokio::spawn(async move { charms::announce(&app, &*outbox, user, &charms).await });
+        }
+        if !thrown.starters.is_empty() {
+            let app = ctx.app.clone();
+            let outbox = Arc::clone(&ctx.outbox);
+            let rewards = thrown.starters.clone();
+            tokio::spawn(async move { starter::announce(&app, &*outbox, user, &rewards).await });
         }
         let message = thrown.outcome.message();
         if matches!(

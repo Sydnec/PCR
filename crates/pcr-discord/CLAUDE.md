@@ -29,7 +29,8 @@
   `ui::text_field`, `ui::modal_field` servent aussi aux paris. Revente : `pokemon/sell.rs` (bouton de
   la fiche et sa confirmation, menu du sac et modale de la quantité) ; loterie : `pokemon/lottery.rs`
   (Centre, Mon aventure, rappel dans `/solde`) ; boutique : `pokemon/shop.rs` (Centre, modale de la
-  quantité).
+  quantité) ; pêche : `pokemon/fishing.rs` (Centre, touche en message classique avec `throw::ball_row`) ;
+  starter : `pokemon/starter.rs` (Mon aventure, confirmation, rattrapage au premier READY).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

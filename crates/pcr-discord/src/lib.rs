@@ -302,6 +302,7 @@ fn handle_event(ctx: &Ctx, event: Event) {
                 tokio::spawn(announce::run(ctx.clone()));
                 tokio::spawn(roles::sync_message(ctx.clone()));
                 tokio::spawn(pokemon_center(ctx.clone()));
+                tokio::spawn(pokemon::starter::repair(ctx.clone()));
             }
         }
         // Le serveur au complet, à chaque connexion : qui est en vocal, et les invitations.

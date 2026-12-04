@@ -1,11 +1,15 @@
 //! Mon aventure (`/pokemon`, clic droit › Aventure, Centre › Mon aventure) : le résumé d'un dresseur
-//! et ce qui s'ouvre de là, sa boîte, son sac et son Pokédex. Celle d'un autre dresseur se lit sans
-//! les boutons qui changeraient quelque chose ; le lien du site n'est montré qu'à soi.
+//! et ce qui s'ouvre de là : sa boîte, son sac, son Pokédex, la loterie et son starter de génération.
+//! Celle d'un autre dresseur se lit sans les boutons qui changeraient quelque chose ; le lien du site
+//! n'est montré qu'à soi.
 
 use pcr_app::pokemon::adventure as cases;
 use pcr_core::{
     format,
-    pokemon::{adventure::Button, center::Button as Center, dex::Nav, pc},
+    pokemon::{
+        adventure::Button, center::Button as Center, dex::Nav, pc, starter,
+        starter::Button as Starter,
+    },
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
 use twilight_util::builder::message::{
@@ -39,11 +43,19 @@ async fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
     let site = (viewer == owner)
         .then(|| pcr_app::pokemon::center::view(&ctx.app).site)
         .flatten();
+    // Le starter se choisit pour soi, dès qu'une génération ouverte en propose un.
+    let starter = viewer == owner
+        && !starter::generations(
+            &ctx.app.game_config().pokemon,
+            pcr_app::pokemon::generation(&ctx.app),
+        )
+        .is_empty();
     Edit::Panel(vec![panel(
         &summary,
         owner,
         name.as_deref(),
         site.as_deref(),
+        starter,
     )])
 }
 
@@ -53,6 +65,7 @@ fn panel(
     owner: i64,
     name: Option<&str>,
     site: Option<&str>,
+    starter: bool,
 ) -> Component {
     let title = name.map_or_else(
         || "### 🧭 Mon aventure".to_owned(),
@@ -101,15 +114,19 @@ fn panel(
     if name.is_none() {
         row = row.component(button(Center::Lottery.encode(), "🎰 Loterie"));
     }
-    if let Some(site) = site {
-        row = row.component(site_button(site));
+    if starter {
+        row = row.component(button(Starter::Status.encode(), "🌱 Starter"));
     }
-    ContainerBuilder::new()
+    let mut container = ContainerBuilder::new()
         .accent_color(Some(TEAL))
         .component(TextDisplayBuilder::new(text).build())
-        .component(row.build())
-        .build()
-        .into()
+        .component(row.build());
+    // Cinq boutons par rangée au plus : le lien du site passe à la suivante.
+    if let Some(site) = site {
+        container =
+            container.component(ActionRowBuilder::new().component(site_button(site)).build());
+    }
+    container.build().into()
 }
 
 /// Le lien du site (`/pk web` en v1) : un bouton qui l'ouvre, sans aperçu dans le salon. Le site
