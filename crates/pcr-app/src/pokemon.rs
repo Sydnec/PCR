@@ -25,6 +25,7 @@ pub mod shop;
 pub mod spawn;
 pub mod starter;
 pub mod throw;
+pub mod trades;
 
 use pcr_core::pokemon::{
     generation,

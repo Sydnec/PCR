@@ -18,7 +18,10 @@ use pcr_app::{
 use twilight_http::{Client, api_error::ApiError, error::ErrorType};
 use twilight_model::{
     channel::message::{AllowedMentions, Component, MessageFlags},
-    id::{Id, marker::RoleMarker},
+    id::{
+        Id,
+        marker::{RoleMarker, UserMarker},
+    },
 };
 
 use crate::bets::render;
@@ -41,13 +44,16 @@ pub(crate) struct Rendered {
     /// Les rôles que le message appelle (seulement quand il est posté : une modification n'appelle
     /// jamais personne).
     pub ping_roles: Vec<Id<RoleMarker>>,
+    /// Les membres que le message appelle, à la création seulement (le destinataire d'une offre).
+    pub ping_users: Vec<Id<UserMarker>>,
 }
 
 impl Rendered {
-    /// Les seules mentions qui notifient : les rôles désignés.
+    /// Les seules mentions qui notifient : les rôles et les membres désignés.
     pub fn mentions(&self) -> AllowedMentions {
         AllowedMentions {
             roles: self.ping_roles.clone(),
+            users: self.ping_users.clone(),
             ..AllowedMentions::default()
         }
     }
@@ -66,6 +72,7 @@ fn renderer(kind: &str) -> Option<Render> {
         pokemon::spawn::MESSAGE => Some(crate::pokemon::spawn::render),
         pokemon::drops::MESSAGE => Some(crate::pokemon::drop::render),
         pokemon::center::MESSAGE => Some(crate::pokemon::center::render),
+        pokemon::trades::MESSAGE => Some(crate::pokemon::trades::render),
         _ => None,
     }
 }

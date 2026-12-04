@@ -1,6 +1,6 @@
 //! Les boutons et menus de la comparaison : chacun porte ce que les autres décidaient déjà (les deux
 //! côtés choisis, la réserve, la page), si bien que le panneau se relit en base à chaque clic.
-//! `pk:cmp` (pages), `pk:cmpg` et `pk:cmpr` (le côté choisi), `pk:cmpt` (avec qui échanger) et
+//! `pk:cmp` (pages), `pk:cmpg` et `pk:cmpr` (le côté choisi), `pk:cmpo` (proposer l'échange choisi), `pk:cmpt` (avec qui échanger) et
 //! `pk:cmptp` (son menu), `pk:cmpn` (à qui manque une espèce).
 
 use crate::{ids, pokemon::dex::Nav};
@@ -29,6 +29,13 @@ pub enum Button {
         give: u16,
         keep: bool,
         page: usize,
+    },
+    /// `pk:cmpo|<partenaire>|<donné>|<reçu>|<réserve>` : proposer l'échange choisi.
+    Propose {
+        partner: i64,
+        give: u16,
+        get: u16,
+        keep: bool,
     },
     /// `pk:cmpt|<réserve>|<page>|<sens>` : avec qui échanger.
     Partners { keep: bool, page: usize, nav: Nav },
@@ -83,6 +90,12 @@ impl Button {
                 keep: keep(2)?,
                 page: page(3)?,
             },
+            "pk:cmpo" => Self::Propose {
+                partner: parsed.id(0)?,
+                give: number(1)?,
+                get: number(2)?,
+                keep: keep(3)?,
+            },
             "pk:cmpt" => Self::Partners {
                 keep: keep(0)?,
                 page: page(1)?,
@@ -124,6 +137,12 @@ impl Button {
                 keep,
                 page,
             } => ids::encode("pk:cmpr", &[&partner, &give, &flag(keep), &page]),
+            Self::Propose {
+                partner,
+                give,
+                get,
+                keep,
+            } => ids::encode("pk:cmpo", &[&partner, &give, &get, &flag(keep)]),
             Self::Partners { keep, page, nav } => {
                 ids::encode("pk:cmpt", &[&flag(keep), &page, &nav.code()])
             }

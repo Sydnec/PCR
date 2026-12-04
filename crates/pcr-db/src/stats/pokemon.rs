@@ -44,6 +44,8 @@ pub enum UserColumn {
     /// Les exemplaires sacrifiés à ses évolutions.
     DuplicatesSpent,
     EvolutionPoints,
+    /// Les échanges conclus (le total du serveur se compte sur les offres acceptées).
+    Trades,
 }
 
 /// Une colonne de `pokemon_ball_stats` (les balls d'un dresseur).
@@ -146,13 +148,13 @@ async fn add_user(
     column: UserColumn,
     delta: i64,
 ) -> Result<(), DbError> {
-    let d: [i64; 10] = spread(column as usize, delta);
+    let d: [i64; 11] = spread(column as usize, delta);
     sqlx::query!(
         "INSERT INTO pokemon_stats
                         (user_id, throws, catches, points_spent, points_burned, shiny_catches,
                          legendary_catches, most_throws_on_one_spawn, evolutions, duplicates_spent,
-                         evolution_points)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         evolution_points, trades)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON CONFLICT (user_id) DO UPDATE SET
                    throws = throws + excluded.throws,
                    catches = catches + excluded.catches,
@@ -164,7 +166,8 @@ async fn add_user(
                      MAX(most_throws_on_one_spawn, excluded.most_throws_on_one_spawn),
                    evolutions = evolutions + excluded.evolutions,
                    duplicates_spent = duplicates_spent + excluded.duplicates_spent,
-                   evolution_points = evolution_points + excluded.evolution_points",
+                   evolution_points = evolution_points + excluded.evolution_points,
+                   trades = trades + excluded.trades",
         user,
         d[0],
         d[1],
@@ -175,7 +178,8 @@ async fn add_user(
         d[6],
         d[7],
         d[8],
-        d[9]
+        d[9],
+        d[10]
     )
     .execute(conn)
     .await?;

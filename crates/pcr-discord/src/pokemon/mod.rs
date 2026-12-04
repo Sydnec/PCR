@@ -3,7 +3,7 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les doublons (`duplicates`) et la comparaison (`compare`).
+//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les doublons (`duplicates`), la comparaison (`compare`) et les offres d'échange (`trades`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
@@ -23,6 +23,7 @@ pub(crate) mod shop;
 pub(crate) mod spawn;
 pub(crate) mod starter;
 pub(crate) mod throw;
+pub(crate) mod trades;
 
 use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
@@ -41,7 +42,8 @@ use pcr_core::pokemon::{
     throw::{Button as Panel, Promise},
 };
 use twilight_model::application::interaction::{
-    Interaction, message_component::MessageComponentInteractionData, modal::ModalInteractionData,
+    Interaction, InteractionData, message_component::MessageComponentInteractionData,
+    modal::ModalInteractionData,
 };
 
 use crate::{
@@ -66,6 +68,13 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
         return ui::ephemeral_text(EXPIRED).into();
     };
     let user = crate::id(user.get());
+    if let Some(button) = pcr_core::pokemon::trades::Button::parse(custom_id) {
+        let values = match &interaction.data {
+            Some(InteractionData::MessageComponent(data)) => data.values.as_slice(),
+            _ => &[],
+        };
+        return trades::component(ctx, user, button, values).await;
+    }
     if let Some(button) = pcr_core::pokemon::drop::Button::parse(custom_id) {
         return drop::pick(ctx, user, button.drop).await;
     }
@@ -157,7 +166,11 @@ pub async fn panel(
         return evolution::component(ctx, viewer, button);
     }
     if let Some(button) = Compare::parse(id) {
-        return compare::component(ctx, viewer, button, &component.values);
+        let channel = interaction
+            .channel
+            .as_ref()
+            .map(|channel| crate::id(channel.id.get()));
+        return compare::component(ctx, viewer, button, &component.values, channel);
     }
     if let Some(button) = Duplicates::parse(id) {
         return duplicates::component(ctx, viewer, button, &component.values);

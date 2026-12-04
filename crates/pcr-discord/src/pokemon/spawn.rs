@@ -96,6 +96,7 @@ fn active(app: &App, config: &GameConfig, view: &View) -> Rendered {
     Rendered {
         components,
         ping_roles: roles.into_iter().filter_map(Id::new_checked).collect(),
+        ping_users: Vec::new(),
     }
 }
 

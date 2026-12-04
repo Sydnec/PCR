@@ -34,6 +34,8 @@ pub enum Source {
     Fishing,
     /// Prix d'une évolution.
     Evolution,
+    /// Points d'un côté d'échange.
+    Trade,
 }
 
 impl Source {
@@ -49,6 +51,7 @@ impl Source {
             Self::Shop => "shop",
             Self::Fishing => "fishing",
             Self::Evolution => "evolution",
+            Self::Trade => "trade",
         }
     }
 }

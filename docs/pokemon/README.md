@@ -192,8 +192,11 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 - **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
   contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
   l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
-  déverrouillé reste proposé, signalé ✨. Deux menus choisissent un côté de l'échange chacun ; le
-  bouton qui publie l'offre arrive avec les échanges. Réponse privée. Deux autres questions :
+  déverrouillé reste proposé, signalé ✨. Deux menus choisissent un côté de l'échange chacun, puis
+  **🤝 Proposer cet échange** publie l'offre dans le salon, en mentionnant l'autre dresseur : tu
+  donnes ton exemplaire le moins précieux, il choisit lequel il donne en acceptant. Tout se relit au
+  clic : un choix qui n'est plus proposé réaffiche la comparaison avec un avis, et une offre
+  identique encore en attente n'est pas publiée deux fois. Réponse privée. Deux autres questions :
   - **🤝 Avec qui échanger** (sous tes 🔁 Doublons) : le dresseur qui permet le plus d'échanges
     d'abord ; un menu ouvre la comparaison avec l'un d'eux.
   - **📥 À qui il manque** (sous la fiche de `/pokedex <espèce>`, possédée ou non) : si tu en as un

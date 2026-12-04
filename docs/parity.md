@@ -294,8 +294,19 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 
 - `membre` devient clic droit › Comparer, « avec qui échanger » un bouton sous ses doublons (avec un
   menu qui ouvre la comparaison), `pokemon` un bouton sous la fiche de `/pokedex <espèce>` ;
-- « Proposer cet échange » arrive avec les échanges (P5f) ;
 - la bascule de la réserve reste affichée même sans échange possible.
+
+Écarts assumés des échanges, première partie (P5f) :
+
+- le message d'une offre est un panneau réécrit d'après la base (worker des messages publics) : une
+  offre conclue, expirée ou échouée se relit juste après un redémarrage, sans réparation à part ;
+- l'acceptation vérifie tout puis écrit tout dans une transaction : plus de retrait, livraison et
+  compensation en cascade, et une panne ne laisse ni objet perdu ni offre à moitié conclue ;
+- le message d'une offre échouée dit « Un des deux côtés n'était plus disponible » ; le détail
+  chiffré (« tu en as 1, il en faut 2 ») part en privé à celui qui a cliqué ;
+- « Proposer cet échange » publie par le worker : l'offre existe dès le clic, et un salon où le bot
+  ne peut pas écrire la laisse sans message jusqu'à son échéance ;
+- se comparer à soi n'est plus possible, donc ni s'échanger un Pokémon à soi-même par là.
 
 ## 3. Administration (`/admin`)
 
@@ -331,7 +342,8 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_box` (boîte éphémère, remplacée par `pk:box` · `pk:boxi` · `pk:boxf`, la fiche d'un Pokémon par `pk:lock` · `pk:nick`, Mon aventure par `pk:adv` · `pk:bag` · `pk:advd`, le Centre par `pk:hub`, P4f ; les panneaux v1 répondent « panneau expiré »)
 - [x] `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` (réponses éphémères de `/pk evolution`, remplacées par `pk:evo` · `pk:evox` · `pk:evon` depuis la fiche, P5c)
 - [x] `poke_starter_ok` · `poke_starter_no` (confirmation éphémère du starter, remplacée par `pk:st` · `pk:stp` · `pk:sto`, P5b ; la pêche ouvre ses panneaux par `pk:hub|fish`, `pk:fishc` · `pk:fishr`)
-- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
+- [x] `poke_trade_accept` · `poke_trade_decline` · `poke_trade_cancel` · `poke_trade_pick` (message public d'une offre et menu privé du destinataire, `pcr_core::pokemon::trades::Button`, P5f ; « Proposer cet échange » de la comparaison : `pk:cmpo`)
+- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_counter`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 

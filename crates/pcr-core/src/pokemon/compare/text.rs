@@ -186,3 +186,30 @@ pub fn needer_line(user: i64, back: Option<usize>) -> String {
         ),
     }
 }
+
+pub const PROPOSE: &str = "Proposer cet échange";
+pub const ONE_GONE: &str = "Un des deux Pokémon n'est plus disponible";
+pub const NO_CHANNEL: &str = "❌ Salon introuvable.";
+
+/// L'avis d'un choix qui n'est plus proposé, au-dessus de la comparaison réaffichée.
+pub fn stale(what: &str) -> String {
+    format!("⚠️ {what}. Choisis ton échange à nouveau.")
+}
+
+/// Le côté qui a cessé d'être proposé entre la comparaison et le clic.
+pub fn stale_swap(mine: bool, theirs: bool, partner: i64) -> String {
+    let what = match (mine, theirs) {
+        (false, false) => "Ces deux Pokémon ne sont plus proposés".to_owned(),
+        (true, _) => format!("<@{partner}> n'a plus ce Pokémon à donner"),
+        (false, true) => "Tu n'as plus ce Pokémon à donner".to_owned(),
+    };
+    stale(&what)
+}
+
+pub fn duplicate_swap(partner: i64) -> String {
+    format!("⏳ Tu as déjà proposé cet échange à <@{partner}> : il attend sa réponse.")
+}
+
+pub fn swap_sent(partner: i64, channel: u64) -> String {
+    format!("✅ Offre envoyée à <@{partner}> dans <#{channel}>.")
+}

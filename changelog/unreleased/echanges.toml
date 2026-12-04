@@ -1,0 +1,4 @@
+type = "feature"
+name = "Échanges"
+description = "Dans la comparaison (clic droit › Comparer), 🤝 Proposer cet échange publie l'offre dans le salon : l'autre dresseur choisit lequel de ses Pokémon il donne en acceptant. Le message d'une offre se met à jour tout seul (acceptée, refusée, annulée, expirée), même après un redémarrage du bot, et un échange se fait entièrement ou pas du tout."
+announce = true
