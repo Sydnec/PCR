@@ -238,7 +238,7 @@ pub(crate) fn item_sold(ctx: &Ctx, user: i64, key: String, typed: &str) -> Reply
 
 /// Le panneau redessiné, suivi de ce que dit la vente. Une relecture ratée laisse l'ancien panneau
 /// et dit la vente quand même : elle a eu lieu.
-fn followed(edit: Edit, said: String) -> Edit {
+pub(super) fn followed(edit: Edit, said: String) -> Edit {
     match edit {
         Edit::Panel(panel) => Edit::Panels(vec![
             panel,
@@ -249,7 +249,7 @@ fn followed(edit: Edit, said: String) -> Edit {
 }
 
 /// Un refus ou une panne laisse le panneau en place, et se dit à sa suite.
-fn notice(error: UseCaseError) -> Edit {
+pub(super) fn notice(error: UseCaseError) -> Edit {
     match error {
         UseCaseError::Refused(refusal) => Edit::Notice(refusal.text().to_owned()),
         UseCaseError::Db(error) => {

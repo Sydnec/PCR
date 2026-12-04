@@ -3,13 +3,14 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! le starter de génération (`starter`), l'évolution (`evolution`) et les œufs (`eggs`).
+//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`) et les doublons (`duplicates`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod duplicates;
 pub(crate) mod eggs;
 pub(crate) mod evolution;
 pub(crate) mod fishing;
@@ -26,6 +27,7 @@ use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
     adventure::Button as Adventure,
     center::Button as Center,
+    duplicates::Button as Duplicates,
     eggs::Button as Eggs,
     evolution::Button as Evolution,
     fishing::Button as Fishing,
@@ -152,6 +154,9 @@ pub async fn panel(
     if let Some(button) = Evolution::parse(id) {
         return evolution::component(ctx, viewer, button);
     }
+    if let Some(button) = Duplicates::parse(id) {
+        return duplicates::component(ctx, viewer, button, &component.values);
+    }
     if let Some(button) = Eggs::parse(id) {
         return eggs::component(ctx, viewer, button, &component.values);
     }
@@ -227,6 +232,14 @@ pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) 
     let quantity = || ui::modal_field(&data.components, sell::QUANTITY_FIELD);
     if let Some(Sell::ItemForm { key }) = Sell::parse(&data.custom_id) {
         return sell::item_sold(ctx, viewer, key.to_owned(), &quantity());
+    }
+    if let Some(Duplicates::LotForm {
+        species,
+        page,
+        keep,
+    }) = Duplicates::parse(&data.custom_id)
+    {
+        return duplicates::lot_sold(ctx, viewer, species, page, keep, &quantity());
     }
     if let Some(Shop::BuyForm { ball }) = Shop::parse(&data.custom_id) {
         return shop::bought(ctx, viewer, ball.to_owned(), &quantity());

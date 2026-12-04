@@ -34,7 +34,8 @@
   évolution : `pokemon/evolution.rs` (bouton ✨ Évoluer de la fiche, confirmation d'un verrouillé,
   fiche redessinée), `evolution/screen.rs` (l'écran et le choix de la forme, `screen/ways.rs` : les façons de payer) ;
   œufs : `pokemon/eggs.rs` (🥚 Œuf de Mon aventure, 🥚 Pondre de la fiche et menu des partenaires) ;
-  le balayage des éclosions est lancé dans `lib.rs`.
+  le balayage des éclosions est lancé dans `lib.rs` ; doublons : `pokemon/duplicates.rs` (Mon
+  aventure, fiche de `/pokedex`, réserve 🧬, menu et modale de la revente en lot).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

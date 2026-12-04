@@ -99,6 +99,13 @@ fn species_sheet(ctx: &Ctx, reader: i64, target: i64, query: String) -> Reply {
         };
         let config = ctx.app.game_config();
         let mut panels = vec![sheet::panel(&config, &sheet, owner)];
+        // Ce qu'on se demande avant un échange : qui l'a en trop.
+        panels.push(
+            twilight_util::builder::message::ActionRowBuilder::new()
+                .component(crate::pokemon::duplicates::species_button(sheet.species.id))
+                .build()
+                .into(),
+        );
         if let (true, Some(name)) = (unown, &name) {
             match pcr_app::pokemon::dex::letters(&ctx.app, target).await {
                 Ok(found) => panels.push(letters::panel(&found, name, None)),

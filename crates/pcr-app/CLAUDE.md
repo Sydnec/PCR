@@ -56,7 +56,8 @@
   l'individu change d'espèce avant les sacrifices, puis Métamorph, objet, points, journal, starter et
   charme ; `evolution/pay.rs`). `pokemon::eggs` : `view`, `partners` (groupes fertiles compatibles),
   `lay` (une transaction : refus, parents stériles, œuf), `eggs/hatch.rs` (`on_message`, `hatch_due`,
-  `hatch` en une transaction, `announce`, `run` : balayage chaque minute).
+  `hatch` en une transaction, `announce`, `run` : balayage chaque minute). `pokemon::duplicates` :
+  `trainer` (doublons et lots), `holders` (qui a une espèce en double).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).
