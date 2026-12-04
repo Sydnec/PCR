@@ -3,7 +3,7 @@
 //! geste tient dans une transaction gardée sur le statut : de deux clics simultanés, un seul conclut,
 //! et l'autre lit « déjà traitée ». Le message public se réécrit d'après la base après le commit.
 
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 
 use pcr_core::pokemon::{
     bag::DISABLED,
@@ -24,7 +24,7 @@ mod swap;
 #[cfg(test)]
 mod tests;
 
-pub use accept::{Accepted, accept};
+pub use accept::{Accepted, Arrival, Done, accept};
 pub use swap::{Swap, propose_swap};
 
 /// Le type de message public d'une offre.
@@ -335,10 +335,10 @@ pub async fn run(app: App, mut shutdown: watch::Receiver<bool>) {
 }
 
 /// Les paliers de starter et Charmes Chroma qu'un échange a fait tomber, annoncés après le commit.
-pub async fn announce(app: &App, outbox: &Arc<dyn Outbox>, accepted: &accept::Done) {
+pub async fn announce(app: &App, outbox: &dyn Outbox, accepted: &accept::Done) {
     for arrival in &accepted.arrivals {
-        super::starter::announce(app, &**outbox, arrival.user, &arrival.starters).await;
-        super::charms::announce(app, &**outbox, arrival.user, &arrival.charms).await;
+        super::starter::announce(app, outbox, arrival.user, &arrival.starters).await;
+        super::charms::announce(app, outbox, arrival.user, &arrival.charms).await;
     }
 }
 

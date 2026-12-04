@@ -5,6 +5,7 @@
 //! v1, se bascule d'un bouton. Rien n'est gardé en mémoire : tout voyage dans les `custom_id`.
 
 mod lists;
+mod propose;
 
 use pcr_app::pokemon::compare as cases;
 use pcr_core::pokemon::{
@@ -33,6 +34,7 @@ use twilight_util::builder::{
 };
 
 pub(crate) use lists::{needers_button, partners_button};
+use propose::propose;
 
 use super::dex::trainer_name;
 use crate::{
@@ -75,13 +77,20 @@ pub fn user(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
 
 /// L'échange en cours de choix : 0 de chaque côté, rien de choisi.
 #[derive(Debug, Clone, Copy, Default)]
-struct Choice {
-    give: u16,
-    get: u16,
+pub(super) struct Choice {
+    pub give: u16,
+    pub get: u16,
 }
 
-/// Un bouton ou un menu de la comparaison ; `values` : le choix d'un menu.
-pub(crate) fn component(ctx: &Ctx, viewer: i64, button: Button, values: &[String]) -> Reply {
+/// Un bouton ou un menu de la comparaison ; `values` : le choix d'un menu, `channel` : le salon où
+/// une offre proposée sera publiée.
+pub(crate) fn component(
+    ctx: &Ctx,
+    viewer: i64,
+    button: Button,
+    values: &[String],
+    channel: Option<i64>,
+) -> Reply {
     let ctx = ctx.clone();
     let picked = values.first().and_then(|value| value.parse::<u16>().ok());
     match button {
@@ -120,15 +129,21 @@ pub(crate) fn component(ctx: &Ctx, viewer: i64, button: Button, values: &[String
             _ => ui::ephemeral_text(EXPIRED).into(),
         },
         Button::Partners { .. } | Button::Needers { .. } => lists::component(&ctx, viewer, button),
+        Button::Propose {
+            partner,
+            give,
+            get,
+            keep,
+        } => propose(&ctx, viewer, channel, (partner, give, get, keep)),
     }
 }
 
-fn read_failed(error: &impl std::fmt::Debug) -> Edit {
+pub(super) fn read_failed(error: &impl std::fmt::Debug) -> Edit {
     tracing::error!(?error, "reading collections to compare failed");
     Edit::Notice(rules::READ_FAILED.to_owned())
 }
 
-async fn view(
+pub(super) async fn view(
     ctx: &Ctx,
     viewer: i64,
     partner: i64,
@@ -245,6 +260,24 @@ fn rows(found: &Match, partner: i64, choice: Choice, keep: bool, page: Page) -> 
             slice(&found.get, page),
             choice.get,
         ));
+    }
+    if choice.give > 0 && choice.get > 0 {
+        let propose = Button::Propose {
+            partner,
+            give: choice.give,
+            get: choice.get,
+            keep,
+        };
+        let button = ButtonBuilder::new(ButtonStyle::Success)
+            .custom_id(propose.encode())
+            .label(rules::PROPOSE)
+            .emoji(
+                twilight_model::channel::message::EmojiReactionType::Unicode {
+                    name: "🤝".to_owned(),
+                },
+            )
+            .build();
+        rows.push(ActionRowBuilder::new().component(button).build().into());
     }
     let turn = |page, keep, nav| {
         Button::View {
