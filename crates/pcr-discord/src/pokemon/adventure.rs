@@ -1,5 +1,6 @@
 //! Mon aventure (`/pokemon`, clic droit › Aventure, Centre › Mon aventure) : le résumé d'un dresseur
-//! et ce qui s'ouvre de là : sa boîte, son sac, son Pokédex, la loterie et son starter de génération.
+//! et ce qui s'ouvre de là : sa boîte, son sac, son Pokédex, la loterie, son starter de génération et
+//! son œuf.
 //! Celle d'un autre dresseur se lit sans les boutons qui changeraient quelque chose ; le lien du site
 //! n'est montré qu'à soi.
 
@@ -44,12 +45,15 @@ async fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
         .flatten();
     // Le starter se choisit pour soi, dès qu'une génération ouverte en propose un.
     let starter = viewer == owner && pcr_app::pokemon::starter::open(&ctx.app);
+    // Son œuf ne se regarde que chez soi, et seulement quand les œufs se pondent.
+    let egg = viewer == owner && pcr_app::pokemon::eggs::open(&ctx.app);
     Edit::Panel(vec![panel(
         &summary,
         owner,
         name.as_deref(),
         site.as_deref(),
         starter,
+        egg,
     )])
 }
 
@@ -60,6 +64,7 @@ fn panel(
     name: Option<&str>,
     site: Option<&str>,
     starter: bool,
+    egg: bool,
 ) -> Component {
     let title = name.map_or_else(
         || "### 🧭 Mon aventure".to_owned(),
@@ -115,10 +120,14 @@ fn panel(
         .accent_color(Some(TEAL))
         .component(TextDisplayBuilder::new(text).build())
         .component(row.build());
-    // Cinq boutons par rangée au plus : le lien du site passe à la suivante.
-    if let Some(site) = site {
-        container =
-            container.component(ActionRowBuilder::new().component(site_button(site)).build());
+    // Cinq boutons par rangée au plus : l'œuf et le lien du site passent à la suivante.
+    let more: Vec<_> = egg
+        .then(super::eggs::view_button)
+        .into_iter()
+        .chain(site.map(site_button))
+        .collect();
+    for row in crate::ui::rows(more) {
+        container = container.component(row);
     }
     container.build().into()
 }

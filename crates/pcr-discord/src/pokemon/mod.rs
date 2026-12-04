@@ -3,13 +3,14 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! le starter de génération (`starter`) et l'évolution (`evolution`).
+//! le starter de génération (`starter`), l'évolution (`evolution`) et les œufs (`eggs`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod eggs;
 pub(crate) mod evolution;
 pub(crate) mod fishing;
 pub(crate) mod lottery;
@@ -25,6 +26,7 @@ use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
     adventure::Button as Adventure,
     center::Button as Center,
+    eggs::Button as Eggs,
     evolution::Button as Evolution,
     fishing::Button as Fishing,
     pc::Button as Pc,
@@ -149,6 +151,9 @@ pub async fn panel(
     }
     if let Some(button) = Evolution::parse(id) {
         return evolution::component(ctx, viewer, button);
+    }
+    if let Some(button) = Eggs::parse(id) {
+        return eggs::component(ctx, viewer, button, &component.values);
     }
     if let Some(button) = Fishing::parse(id) {
         return match button {

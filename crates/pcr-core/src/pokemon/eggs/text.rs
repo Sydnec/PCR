@@ -139,3 +139,12 @@ pub fn partner_option(name: &str, count: i64, baby: Option<&str>) -> String {
     );
     format!("{name} ×{} — {gives}", format::number(count))
 }
+
+/// Le choix du partenaire, sous la fiche d'un parent (propre à la v2 : la v1 nommait les deux parents
+/// dans `/pk oeuf pondre`).
+pub fn partner_prompt(label: &str) -> String {
+    format!(
+        "### 🥚 Pondre\nAvec qui **{label}** pondra-t-il ? Le plus récent du groupe choisi pondra, \
+         et les deux parents deviendront stériles."
+    )
+}
