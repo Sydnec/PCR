@@ -11,6 +11,7 @@ use super::{
 use crate::config::Pokemon;
 
 mod button;
+pub mod draft;
 mod text;
 pub use button::Button;
 pub use text::*;
