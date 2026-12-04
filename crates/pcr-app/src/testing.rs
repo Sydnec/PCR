@@ -70,6 +70,8 @@ pub struct FakeOutbox {
     pub posts: std::sync::Mutex<Vec<(i64, String, Vec<i64>)>>,
     pub threads: std::sync::Mutex<Vec<(i64, String, String)>>,
     pub reminded: std::sync::Mutex<Vec<i64>>,
+    /// Les rôles des membres du serveur ; les absents n'y sont plus.
+    pub roles: std::sync::Mutex<std::collections::HashMap<i64, Vec<i64>>>,
     /// Membres injoignables en MP.
     pub unreachable: Vec<i64>,
     /// Tout envoi échoue (panne passagère).
@@ -131,6 +133,32 @@ impl crate::outbox::Outbox for FakeOutbox {
             }
             self.reminded.lock().expect("lock").push(reminder.id);
             Ok(crate::outbox::Delivery::Sent)
+        })
+    }
+
+    fn member_roles(&self, user: i64) -> crate::outbox::OutboxFuture<'_, Option<Vec<i64>>> {
+        Box::pin(async move {
+            self.check()?;
+            Ok(self.roles.lock().expect("lock").get(&user).cloned())
+        })
+    }
+
+    fn set_role(
+        &self,
+        user: i64,
+        role: i64,
+        give: bool,
+        _reason: String,
+    ) -> crate::outbox::OutboxFuture<'_, ()> {
+        Box::pin(async move {
+            self.check()?;
+            if let Some(roles) = self.roles.lock().expect("lock").get_mut(&user) {
+                roles.retain(|held| *held != role);
+                if give {
+                    roles.push(role);
+                }
+            }
+            Ok(())
         })
     }
 }

@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use pcr_app::outbox::{Delivery, Outbox, OutboxFuture, Reminder};
 use pcr_core::reminders::created_label;
-use twilight_http::{Client, error::ErrorType};
+use twilight_http::{Client, error::ErrorType, request::AuditLogReason as _};
 use twilight_model::{
     channel::{
         ChannelType,
@@ -17,7 +17,7 @@ use twilight_model::{
     },
     id::{
         Id,
-        marker::{ChannelMarker, GuildMarker, UserMarker},
+        marker::{ChannelMarker, GuildMarker, RoleMarker, UserMarker},
     },
 };
 use twilight_util::builder::message::{ContainerBuilder, TextDisplayBuilder};
@@ -191,6 +191,63 @@ impl Outbox for DiscordOutbox {
             }
         })
     }
+
+    fn member_roles(&self, user: i64) -> OutboxFuture<'_, Option<Vec<i64>>> {
+        Box::pin(async move {
+            let Some(user) = user_id(user) else {
+                return Ok(None);
+            };
+            match self.http.guild_member(self.guild, user).await {
+                Ok(response) => {
+                    let member = response.model().await.map_err(|e| e.to_string())?;
+                    Ok(Some(
+                        member
+                            .roles
+                            .iter()
+                            .map(|role| crate::id(role.get()))
+                            .collect(),
+                    ))
+                }
+                Err(error) if is_not_found(&error) => Ok(None),
+                Err(error) => Err(error.to_string()),
+            }
+        })
+    }
+
+    fn set_role(&self, user: i64, role: i64, give: bool, reason: String) -> OutboxFuture<'_, ()> {
+        Box::pin(async move {
+            let (Some(user), Some(role)) = (
+                user_id(user),
+                u64::try_from(role)
+                    .ok()
+                    .and_then(Id::<RoleMarker>::new_checked),
+            ) else {
+                return Ok(());
+            };
+            let done = if give {
+                self.http
+                    .add_guild_member_role(self.guild, user, role)
+                    .reason(&reason)
+                    .await
+            } else {
+                self.http
+                    .remove_guild_member_role(self.guild, user, role)
+                    .reason(&reason)
+                    .await
+            };
+            match done {
+                // Parti du serveur : il n'y a plus de rôle à régler.
+                Err(error) if is_not_found(&error) => Ok(()),
+                Err(error) => Err(error.to_string()),
+                Ok(_) => Ok(()),
+            }
+        })
+    }
+}
+
+/// Un 404 : le membre (ou le rôle) n'existe plus.
+fn is_not_found(error: &twilight_http::Error) -> bool {
+    matches!(error.kind(), ErrorType::Response { status, .. } if status.get() == 404)
 }
 
 /// Le MP d'un rappel, texte de la v1. Le contexte n'est donné que si le serveur se lit : une lecture

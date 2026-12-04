@@ -38,7 +38,7 @@
   `pokemon::throw::throw` : paiement (`throw/pay.rs`), tirage, raté ou capture, individu, Charme Chroma
   (`pokemon::charms::check`) et apparition suivante en une transaction, `rng` en paramètre ; le délai
   entre deux lancers est un anti-spam de l'`App` (`last_throws`). Lectures des panneaux :
-  `throw::panel`, `special_menu`, `master_quote`. `charms::announce` poste sur le port `Outbox`.
+  `throw::panel`, `special_menu`, `master_quote`. `charms::announce` poste sur le port `Outbox` puis règle les rôles (`charms::sync_roles`, `repair`, `repair_roles` au démarrage ; `Outbox::member_roles`, `set_role`).
   `pokemon::items::grant` : tout gain d'objet passe par là (limite, amélioration, vente d'office,
   journal) ; `admin_user`, `admin_members` (`/admin item`). `pokemon::drops` : `place` (dans la
   transaction de la capture ou de la fuite, avec son message `drop`), `claim`, `view` ; l'objet tenu

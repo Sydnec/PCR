@@ -1,5 +1,6 @@
 //! Le port `MembersPort` de `pcr-app` : la liste complète des membres du serveur, lue par l'API
-//! (une page de 1 000 à la fois), et le nom d'un rôle.
+//! (une page de 1 000 à la fois), et le nom d'un rôle. Les rôles du Charme Chroma la relisent au
+//! démarrage.
 //!
 //! L'API ne la donne qu'avec l'intention privilégiée « Server Members » cochée pour l'application
 //! (la v1 l'avait aussi) ; la gateway, elle, n'en a pas besoin.
@@ -39,32 +40,37 @@ impl MembersPort for DiscordMembers {
                 .find(|found| id(found.id.get()) == role)
                 .map(|found| found.name);
 
-            let mut members = Vec::new();
-            let mut after = None;
-            loop {
-                let mut request = self.http.guild_members(self.guild).limit(PAGE);
-                if let Some(after) = after {
-                    request = request.after(after);
-                }
-                let page = request
-                    .await
-                    .map_err(|error| error.to_string())?
-                    .models()
-                    .await
-                    .map_err(|error| error.to_string())?;
-                after = page.last().map(|member| member.user.id);
-                let full = page.len() == usize::from(PAGE);
-                members.extend(page.into_iter().map(|member| Member {
-                    id: id(member.user.id.get()),
-                    bot: member.user.bot,
-                    roles: member.roles.iter().map(|role| id(role.get())).collect(),
-                }));
-                if !full {
-                    break;
-                }
-            }
+            let members = all(&self.http, self.guild).await?;
             Ok(Roster { role_name, members })
         })
+    }
+}
+
+/// Tous les membres du serveur et leurs rôles, une page de 1 000 à la fois.
+pub(crate) async fn all(http: &Client, guild: Id<GuildMarker>) -> Result<Vec<Member>, String> {
+    let mut members = Vec::new();
+    let mut after = None;
+    loop {
+        let mut request = http.guild_members(guild).limit(PAGE);
+        if let Some(after) = after {
+            request = request.after(after);
+        }
+        let page = request
+            .await
+            .map_err(|error| error.to_string())?
+            .models()
+            .await
+            .map_err(|error| error.to_string())?;
+        after = page.last().map(|member| member.user.id);
+        let full = page.len() == usize::from(PAGE);
+        members.extend(page.into_iter().map(|member| Member {
+            id: id(member.user.id.get()),
+            bot: member.user.bot,
+            roles: member.roles.iter().map(|role| id(role.get())).collect(),
+        }));
+        if !full {
+            return Ok(members);
+        }
     }
 }
 

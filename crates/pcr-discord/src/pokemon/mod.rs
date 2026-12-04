@@ -8,6 +8,7 @@
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
+pub(crate) mod charms;
 pub(crate) mod compare;
 pub(crate) mod dex;
 pub(crate) mod drop;
