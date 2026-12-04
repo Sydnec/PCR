@@ -69,6 +69,21 @@ pub async fn posted(
     Ok(())
 }
 
+/// Le salon du message d'une entité, s'il en a un.
+pub async fn channel(
+    conn: &mut SqliteConnection,
+    kind: &str,
+    entity_id: i64,
+) -> Result<Option<i64>, DbError> {
+    Ok(sqlx::query_scalar!(
+        "SELECT channel_id FROM public_messages WHERE kind = ? AND entity_id = ?",
+        kind,
+        entity_id
+    )
+    .fetch_optional(conn)
+    .await?)
+}
+
 /// L'entité a changé : son message est à réécrire (dans la transaction du changement). Sans effet
 /// pour une entité sans message public, ou dont le message a disparu.
 pub async fn touch(

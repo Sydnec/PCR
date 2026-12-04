@@ -77,13 +77,12 @@ pub async fn propose(app: &App, user: i64, id: i64) -> Result<Proposed, UseCaseE
         } else {
             rules::DUPLICATE_ANYONE
         };
-        // Rien ne part : la fermeture de l'offre contrée s'annule avec le reste.
+        // Rien ne part : la fermeture de l'offre contrée s'annule avec le reste. L'écran se lit
+        // avant : le brouillon n'a pas changé.
+        let draft = load(&mut tx, user, id, now_ms).await?;
+        let view = view(&mut tx, app, draft, Some(note.to_owned())).await?;
         drop(tx);
-        let view = super::show(app, user, id).await?;
-        return Ok(Proposed::Refused(View {
-            note: Some(note.to_owned()),
-            ..view
-        }));
+        return Ok(Proposed::Refused(view));
     }
     store::delete(&mut tx, draft.id).await?;
     tx.commit().await.map_err(DbError::from)?;

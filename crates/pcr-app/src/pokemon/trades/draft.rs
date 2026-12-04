@@ -258,6 +258,11 @@ pub async fn open_counter(
         Ok(original) => original,
         Err(error) => return Err(super::settle_open_error(app, tx, error).await),
     };
+    // Sans salon au clic, la contre-offre part là où l'offre a été publiée (v1).
+    let channel = match channel {
+        Some(channel) => Some(channel),
+        None => public_messages::channel(&mut tx, MESSAGE, original.id).await?,
+    };
     drop(tx);
     may_answer(&original, user)?;
     let (give, get) = rules::counter_sides(&original);

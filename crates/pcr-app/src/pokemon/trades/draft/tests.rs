@@ -256,3 +256,105 @@ async fn an_open_offer_stays_open_under_its_counter_offers() {
     assert_eq!(status(&t, original).await, Status::Pending);
     t.close().await;
 }
+
+/// Une offre de points proposée par le brouillon : `(donnés, demandés)`.
+async fn points_offer(t: &TestApp, from: i64, to: i64, (give, get): (i64, i64)) {
+    let id = open(&t.app, from, Some(to), Some(CHANNEL), None)
+        .await
+        .expect("open")
+        .draft
+        .id;
+    choose(&t.app, from, id, Which::Give, Choice::Points(give))
+        .await
+        .expect("give");
+    choose(&t.app, from, id, Which::Get, Choice::Points(get))
+        .await
+        .expect("get");
+    sent(t, from, id).await;
+}
+
+#[tokio::test]
+async fn a_duplicate_counter_offer_leaves_the_original_open() {
+    let t = TestApp::new("draft-counter-duplicate", NOW).await;
+    points(&t, ASH, 100).await;
+    points(&t, MISTY, 100).await;
+    points_offer(&t, ASH, MISTY, (30, 10)).await;
+    let original = last_trade(&t).await;
+    // Ondine a déjà proposé exactement ce que sa contre-offre proposerait.
+    points_offer(&t, MISTY, ASH, (10, 30)).await;
+    let counter = open_counter(&t.app, MISTY, original, None)
+        .await
+        .expect("counter");
+    // Sans salon au clic, la contre-offre partira là où l'offre a été publiée.
+    assert_eq!(counter.draft.channel, Some(CHANNEL));
+    let Proposed::Refused(shown) = sent(&t, MISTY, counter.draft.id).await else {
+        panic!("duplicate counter sent");
+    };
+    assert_eq!(shown.note.as_deref(), Some(rules::DUPLICATE_TO));
+    assert_eq!(status(&t, original).await, Status::Pending);
+    t.close().await;
+}
+
+#[tokio::test]
+async fn each_side_refusal_gives_its_numbers() {
+    let t = TestApp::new("draft-checks", NOW).await;
+    give(&t, 1, ASH, PIDGEY, false).await;
+    t.sql(
+        "INSERT INTO pokemon_inventory (user_id, item_key, count)
+         VALUES (1, 'super_canne', 2), (1, 'ball_master', 1), (2, 'ball_master', 1),
+                (1, 'charme_chroma_1', 1)",
+    )
+    .await;
+    let id = open(&t.app, ASH, Some(MISTY), Some(CHANNEL), None)
+        .await
+        .expect("open")
+        .draft
+        .id;
+    let config = t.app.game_config();
+    let label = |key| {
+        pcr_core::pokemon::items::get(&config.pokemon, key)
+            .expect("item")
+            .label
+            .to_owned()
+    };
+    let item = |key: &str, quantity| Choice::Item {
+        key: key.to_owned(),
+        quantity,
+    };
+    for (choice, note) in [
+        (
+            item("super_canne", 3),
+            rules::item_short(true, ASH, 2, &label("super_canne"), 3),
+        ),
+        (item("super_canne", 0), rules::BAD_QUANTITY.to_owned()),
+        (
+            item("charme_chroma_1", 1),
+            rules::not_tradable(&label("charme_chroma_1")),
+        ),
+        (
+            item("ball_master", 1),
+            rules::receiver_capped(true, MISTY, 1, &label("ball_master"), 1),
+        ),
+        (
+            Choice::Pokemon {
+                species: PIDGEY,
+                individual: Some(1),
+            },
+            rules::last(true, ASH, "#1 Roucool ♂ (fertile)", "Roucool"),
+        ),
+        (
+            Choice::Pokemon {
+                species: PIDGEY,
+                individual: None,
+            },
+            rules::none_to_give(true, ASH, "Roucool"),
+        ),
+    ] {
+        let shown = choose(&t.app, ASH, id, Which::Give, choice)
+            .await
+            .expect("choose");
+        assert_eq!(shown.note, Some(note));
+        assert_eq!(shown.draft.give, None);
+    }
+    t.close().await;
+}
