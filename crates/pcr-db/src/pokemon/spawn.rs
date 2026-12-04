@@ -215,6 +215,93 @@ pub async fn insert(conn: &mut SqliteConnection, spawn: &NewSpawn<'_>) -> Result
     .await?)
 }
 
+/// Une touche de pêche à insérer : ce que le tirage a décidé, pour un seul pêcheur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewTouch<'a> {
+    pub species_id: i64,
+    pub is_shiny: bool,
+    pub charm_shiny: bool,
+    pub catch_rate: i64,
+    pub rarity: &'a str,
+    pub held_item: Option<&'a str>,
+    pub sex: Option<&'a str>,
+    pub form: Option<&'a str>,
+    pub fisher: i64,
+    /// Ce que la canne a coûté (bilan de saison).
+    pub cast_cost: i64,
+    pub spawned_at: i64,
+    pub flees_at: i64,
+}
+
+/// Insère une touche (`FISHING`, pêchée). L'index unique `pokemon_spawns_fishing` refuse une seconde
+/// touche au même pêcheur : le cas d'usage la cherche avant, l'index reste le dernier rempart.
+pub async fn insert_touch(
+    conn: &mut SqliteConnection,
+    touch: &NewTouch<'_>,
+) -> Result<i64, DbError> {
+    let shiny = i64::from(touch.is_shiny);
+    let charm = i64::from(touch.charm_shiny);
+    Ok(sqlx::query_scalar!(
+        "INSERT INTO pokemon_spawns
+                (species_id, is_shiny, charm_shiny, catch_rate, rarity, held_item, sex, form,
+                 status, fished, reserved_for, cast_cost, spawned_at, flees_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'FISHING', 1, ?, ?, ?, ?) RETURNING id",
+        touch.species_id,
+        shiny,
+        charm,
+        touch.catch_rate,
+        touch.rarity,
+        touch.held_item,
+        touch.sex,
+        touch.form,
+        touch.fisher,
+        touch.cast_cost,
+        touch.spawned_at,
+        touch.flees_at
+    )
+    .fetch_one(conn)
+    .await?)
+}
+
+/// Ferme la touche échue de `fisher` (elle s'est enfuie) : sans quoi l'index unique ne verrait
+/// qu'elle et refuserait la suivante. Pas de balayage : l'échéance est en base, une touche échue
+/// n'est plus ouverte au lancer, et c'est la pêche suivante qui la range.
+pub async fn close_fled_touch(
+    conn: &mut SqliteConnection,
+    fisher: i64,
+    now_ms: i64,
+) -> Result<(), DbError> {
+    sqlx::query!(
+        "UPDATE pokemon_spawns SET status = 'FLED', ended_at = flees_at
+          WHERE status = 'FISHING' AND reserved_for = ? AND flees_at <= ?",
+        fisher,
+        now_ms
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
+/// La touche en cours de `fisher`, échéance non passée.
+pub async fn touch(
+    conn: &mut SqliteConnection,
+    fisher: i64,
+    now_ms: i64,
+) -> Result<Option<Spawn>, DbError> {
+    let row = sqlx::query!(
+        "SELECT * FROM pokemon_spawns
+          WHERE status = 'FISHING' AND reserved_for = ? AND flees_at > ?",
+        fisher,
+        now_ms
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(match row {
+        Some(row) => Some(spawn_from!(row)),
+        None => None,
+    })
+}
+
 /// Fait fuir une apparition encore là. `false` : elle n'y était plus (une capture a gagné la course),
 /// et il n'y a rien à conclure.
 pub async fn flee(conn: &mut SqliteConnection, id: i64, now_ms: i64) -> Result<bool, DbError> {

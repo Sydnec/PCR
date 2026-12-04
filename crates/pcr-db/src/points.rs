@@ -30,6 +30,8 @@ pub enum Source {
     Sell,
     /// Achat de balls à la boutique.
     Shop,
+    /// Lancer de ligne à la pêche.
+    Fishing,
 }
 
 impl Source {
@@ -43,6 +45,7 @@ impl Source {
             Self::Overflow => "overflow",
             Self::Sell => "sell",
             Self::Shop => "shop",
+            Self::Fishing => "fishing",
         }
     }
 }

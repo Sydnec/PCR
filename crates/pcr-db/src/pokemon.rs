@@ -1,6 +1,7 @@
 //! Le jeu Pokémon : apparitions (`spawn`), lancers (`throws`), objets au sol (`drops`), collections
 //! (`collection`), boîtes individu par individu (`pc`), sacs (`items`), balls de la boutique en
-//! poche (`units`), reventes (`sell`), loterie (`lottery`) et achats de la boutique (`shop`).
+//! poche (`units`), reventes (`sell`), loterie (`lottery`), achats de la boutique (`shop`) et starters
+//! de génération (`starter`).
 //!
 //! Toutes ces tables vivent dans `pcr.db` : une collection traverse les années. Les messages publics
 //! du jeu sont dans `public_messages`.
@@ -13,5 +14,6 @@ pub mod pc;
 pub mod sell;
 pub mod shop;
 pub mod spawn;
+pub mod starter;
 pub mod throws;
 pub mod units;

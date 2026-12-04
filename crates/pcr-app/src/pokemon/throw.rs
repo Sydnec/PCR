@@ -3,8 +3,8 @@
 //!
 //! Tout tient dans une transaction de l'écrivain unique : relire l'apparition, payer (une ball en
 //! poche d'abord, les points ensuite), tirer, conclure (raté ou capture), faire naître l'individu,
-//! donner un Charme Chroma mérité et revendiquer l'apparition suivante. Deux lancers sur le même
-//! Pokémon passent l'un après l'autre : le second voit le premier, et un Pokémon parti ne coûte rien.
+//! donner les paliers de starter et le Charme Chroma mérités et revendiquer l'apparition suivante.
+//! Deux lancers sur le même Pokémon passent l'un après l'autre : le second voit le premier, et un Pokémon parti ne coûte rien.
 //! Plus de paiement à rembourser, donc, quand on est battu de peu (la v1 remboursait, VOID).
 
 use jiff::Timestamp;
@@ -32,6 +32,7 @@ use rand::{Rng, RngExt as _};
 use super::{
     charms,
     spawn::{self, Claimed, MESSAGE, stats::Winner},
+    starter,
 };
 use crate::App;
 
@@ -62,6 +63,8 @@ pub struct Thrown {
     pub special: bool,
     /// Les générations dont le dresseur vient de recevoir le Charme Chroma, à annoncer.
     pub charms: Vec<u8>,
+    /// Les paliers de starter que cette capture a atteints, à annoncer.
+    pub starters: Vec<starter::Reward>,
 }
 
 /// Ce qu'une transaction de lancer laisse aux statistiques et aux suites.
@@ -71,6 +74,7 @@ struct Resolved {
     end: Option<(Spawn, Vec<Spent>, Winner)>,
     claimed: Option<Claimed>,
     charms: Vec<u8>,
+    starters: Vec<starter::Reward>,
 }
 
 fn refused(outcome: Outcome, special: bool) -> Thrown {
@@ -78,6 +82,7 @@ fn refused(outcome: Outcome, special: bool) -> Thrown {
         outcome,
         special,
         charms: Vec::new(),
+        starters: Vec::new(),
     }
 }
 
@@ -286,6 +291,9 @@ async fn capture(
     .await?;
     let held = held::hand_over(conn, app, config, spawn, user, now_ms, rng).await?;
     public_messages::touch(conn, MESSAGE, spawn.id, now_ms).await?;
+    // Les paliers de starter d'abord : leurs récompenses comptent au Pokédex, et peuvent compléter
+    // celui que le Charme Chroma vérifie ensuite.
+    resolved.starters = starter::check(conn, config, generation, user, now_ms, rng).await?;
     resolved.charms = charms::check(conn, config, generation, user, now_ms).await?;
     let spent = spawns::spending(conn, spawn.id).await?;
     resolved.end = Some((
@@ -361,6 +369,7 @@ async fn after_commit(
         outcome,
         special,
         charms: resolved.charms,
+        starters: resolved.starters,
     })
 }
 
