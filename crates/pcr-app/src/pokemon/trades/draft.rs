@@ -5,17 +5,15 @@
 
 use pcr_core::pokemon::{
     bag::DISABLED,
-    items, lineage,
-    species::{self, search_key},
     trades::{
-        Creature, Side, Status, Trade,
+        Side, Status, Trade,
         draft::{self as rules, Choice, Which},
     },
 };
 use pcr_db::{
     Conn, DbError,
     pokemon::{
-        duplicates as owned, items as inventory, pc as boxes,
+        pc as boxes,
         trade_drafts::{self as store, NewDraft, Row},
         trades as offers,
     },
@@ -24,13 +22,15 @@ use pcr_db::{
 
 use self::check::{Parties, check_side};
 use super::{MESSAGE, Proposal, accept::creature_of, create, trade_of};
-use crate::{App, error::UseCaseError, pokemon::duplicates::counts};
+use crate::{App, error::UseCaseError};
 
 mod check;
+mod find;
 mod propose;
 #[cfg(test)]
 mod tests;
 
+pub use find::{Found, find_items, find_species, individuals};
 pub use propose::{Proposed, propose};
 
 /// Un brouillon relu.
@@ -337,108 +337,6 @@ pub async fn cancel(app: &App, user: i64, id: i64) -> Result<(), UseCaseError> {
     store::delete(&mut tx, id).await?;
     tx.commit().await.map_err(DbError::from)?;
     Ok(())
-}
-
-/// Un résultat de recherche : son libellé et sa valeur (numéro d'espèce, clé d'objet).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Found {
-    pub label: String,
-    pub value: String,
-}
-
-/// Les espèces qu'un côté peut contenir : ce que le dresseur a en trop (jamais le dernier ni un
-/// verrouillé), ou tout le Pokédex ouvert quand personne n'est désigné.
-pub async fn find_species(
-    app: &App,
-    user: i64,
-    id: i64,
-    which: Which,
-    needle: &str,
-) -> Result<Vec<Found>, UseCaseError> {
-    let config = app.game_config();
-    let generation = super::super::generation(app);
-    let now_ms = app.clock.now().as_millisecond();
-    let needle = search_key(needle);
-    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
-    let draft = load(&mut conn, user, id, now_ms).await?;
-    let Some(owner) = draft.parties(which).owner else {
-        return Ok(species::search(&needle, generation)
-            .map(|species| Found {
-                label: species.name.to_owned(),
-                value: species.id.to_string(),
-            })
-            .collect());
-    };
-    let rows = owned::of_user(&mut conn, owner).await?;
-    Ok(counts(&rows)
-        .into_iter()
-        .filter_map(|(id, count)| {
-            let species = species::available(id, generation)?;
-            let evolved = lineage::trade_evolution_target(species, generation, &config.pokemon);
-            // Le filtre porte sur le libellé : taper « mackogneur » remonte le Machopeur qui y mène.
-            let label = rules::species_choice(species, count.spare, evolved);
-            (count.spare >= 1 && search_key(&label).contains(&needle)).then(|| Found {
-                label,
-                value: species.id.to_string(),
-            })
-        })
-        .collect())
-}
-
-/// Les objets qu'un côté peut contenir, à `quantity` chacun : ceux du dresseur qui s'échangent, ou
-/// tout le catalogue ouvert quand personne n'est désigné.
-pub async fn find_items(
-    app: &App,
-    user: i64,
-    id: i64,
-    which: Which,
-    needle: &str,
-    quantity: i64,
-) -> Result<Vec<Found>, UseCaseError> {
-    let config = app.game_config();
-    let generation = super::super::generation(app);
-    let now_ms = app.clock.now().as_millisecond();
-    let needle = search_key(needle);
-    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
-    let draft = load(&mut conn, user, id, now_ms).await?;
-    let matches = |label: &str| search_key(label).contains(&needle);
-    let Some(owner) = draft.parties(which).owner else {
-        return Ok(items::all(&config.pokemon)
-            .filter(|item| {
-                item.is_tradable()
-                    && item.open_in(&config.pokemon, generation)
-                    && matches(item.label)
-            })
-            .map(|item| Found {
-                label: rules::item_choice(item.label, quantity, None),
-                value: item.key.to_owned(),
-            })
-            .collect());
-    };
-    Ok(inventory::inventory(&mut conn, owner)
-        .await?
-        .into_iter()
-        .filter_map(|(key, held)| {
-            let item = items::get(&config.pokemon, &key)?;
-            (item.is_tradable() && matches(item.label)).then(|| Found {
-                label: rules::item_choice(item.label, quantity, Some(held)),
-                value: item.key.to_owned(),
-            })
-        })
-        .collect())
-}
-
-/// Les individus de l'espèce qu'on donne, libres de partir, les plus récents d'abord.
-pub async fn individuals(app: &App, user: i64, id: i64) -> Result<Vec<Creature>, UseCaseError> {
-    const MENU: i64 = 24;
-    let now_ms = app.clock.now().as_millisecond();
-    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
-    let draft = load(&mut conn, user, id, now_ms).await?;
-    let Some(Choice::Pokemon { species, .. }) = draft.give else {
-        return Ok(Vec::new());
-    };
-    let rows = offers::candidates(&mut conn, user, i64::from(species), MENU).await?;
-    Ok(rows.iter().filter_map(creature_of).collect())
 }
 
 /// Ce que l'offre `trade` dit encore à qui la contre : ouverte à tous, échue…
