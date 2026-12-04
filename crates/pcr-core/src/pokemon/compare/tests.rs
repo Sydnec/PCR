@@ -228,6 +228,12 @@ fn every_button_reads_back_as_written() {
             nav: Nav::Previous,
         },
         Button::Pick { keep: false },
+        Button::Propose {
+            partner: 9,
+            give: 16,
+            get: 19,
+            keep: true,
+        },
         Button::Needers {
             species: 25,
             keep: true,
