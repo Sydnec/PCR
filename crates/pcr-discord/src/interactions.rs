@@ -13,7 +13,10 @@ use twilight_model::{
         },
     },
     channel::message::{AllowedMentions, Component, MessageFlags},
-    http::interaction::{InteractionResponse, InteractionResponseData, InteractionResponseType},
+    http::{
+        attachment::Attachment,
+        interaction::{InteractionResponse, InteractionResponseData, InteractionResponseType},
+    },
 };
 use twilight_util::builder::message::TextDisplayBuilder;
 
@@ -22,6 +25,7 @@ use crate::{
     commands::{
         admin, bet, betstats, birthday, classement, color, cotd, ecaflip, edit, estimate, help,
         join, mesrappels, pokedex, poll, randomizabaise, rappel, safe_place, solde, version, week,
+        zarbi,
     },
     links, pokemon, reminders, ui,
 };
@@ -102,6 +106,16 @@ pub enum Edit {
     /// Plusieurs panneaux, quand un message n'y suffit pas (`/admin poids`) : le premier remplace
     /// la réponse, les suivants partent à sa suite, avec la même visibilité.
     Panels(Vec<Vec<Component>>),
+    /// Une image jointe (`name`, à citer par `attachment://name`), sous un panneau v2 qui la montre, ou
+    /// seule si `components` est vide (`/zarbi`).
+    Image {
+        components: Vec<Component>,
+        name: String,
+        png: Vec<u8>,
+    },
+    /// La réponse publique s'efface, et un refus privé part à sa place (`/zarbi` sans image : on
+    /// n'annonce pas une panne à tout le salon).
+    Withdraw(String),
 }
 
 pub async fn handle(ctx: Ctx, interaction: Interaction) {
@@ -218,10 +232,45 @@ async fn complete(
     } else {
         MessageFlags::empty()
     };
+    let sent = write(client, interaction, &edit, update, visibility).await;
+    if let Err(error) = sent {
+        tracing::warn!(?error, "could not complete deferred interaction");
+        return;
+    }
+    let Edit::Panels(panels) = &edit else {
+        return;
+    };
+    let flags = visibility | MessageFlags::IS_COMPONENTS_V2;
+    for components in panels.iter().skip(1) {
+        let sent = client
+            .create_followup(&interaction.token)
+            .allowed_mentions(Some(&silent))
+            .components(components)
+            .flags(flags)
+            .await;
+        // Une suite perdue rendrait les suivantes hors de leur ordre : on s'arrête là.
+        if let Err(error) = sent {
+            tracing::warn!(?error, "could not send a follow-up panel");
+            return;
+        }
+    }
+}
+
+/// Écrit la réponse différée (ou sa suite, pour un avis) selon `edit`.
+async fn write(
+    client: &InteractionClient<'_>,
+    interaction: &Interaction,
+    edit: &Edit,
+    update: bool,
+    visibility: MessageFlags,
+) -> Result<twilight_http::Response<twilight_model::channel::Message>, twilight_http::Error> {
+    // Personne n'est notifié par une réponse : un classement ou un récapitulatif cite des
+    // membres sans les appeler.
+    let silent = AllowedMentions::default();
     let request = client
         .update_response(&interaction.token)
         .allowed_mentions(Some(&silent));
-    let sent = match &edit {
+    match edit {
         // Le message du composant reste tel quel : l'avis part à sa suite.
         Edit::Notice(text) => {
             client
@@ -243,6 +292,15 @@ async fn complete(
                 .components(Some(components))
                 .await
         }
+        // Un panneau qui en remplace un autre efface l'image jointe de l'ancien (une vitrine) : sans
+        // composant qui la cite, elle resterait collée au message.
+        Edit::Panel(components) if update => {
+            request
+                .components(Some(components))
+                .attachments(&[])
+                .flags(MessageFlags::IS_COMPONENTS_V2)
+                .await
+        }
         Edit::Panel(components) => {
             request
                 .components(Some(components))
@@ -255,26 +313,32 @@ async fn complete(
                 .flags(MessageFlags::IS_COMPONENTS_V2)
                 .await
         }
-    };
-    if let Err(error) = sent {
-        tracing::warn!(?error, "could not complete deferred interaction");
-        return;
-    }
-    let Edit::Panels(panels) = &edit else {
-        return;
-    };
-    let flags = visibility | MessageFlags::IS_COMPONENTS_V2;
-    for components in panels.iter().skip(1) {
-        let sent = client
-            .create_followup(&interaction.token)
-            .allowed_mentions(Some(&silent))
-            .components(components)
-            .flags(flags)
-            .await;
-        // Une suite perdue rendrait les suivantes hors de leur ordre : on s'arrête là.
-        if let Err(error) = sent {
-            tracing::warn!(?error, "could not send a follow-up panel");
-            return;
+        Edit::Image {
+            components,
+            name,
+            png,
+        } => {
+            let file = [Attachment::from_bytes(name.clone(), png.clone(), 0)];
+            let request = request.attachments(&file);
+            if components.is_empty() {
+                request.await
+            } else {
+                request
+                    .components(Some(components))
+                    .flags(MessageFlags::IS_COMPONENTS_V2)
+                    .await
+            }
+        }
+        Edit::Withdraw(text) => {
+            if let Err(error) = client.delete_response(&interaction.token).await {
+                tracing::warn!(?error, "could not withdraw a public answer");
+            }
+            client
+                .create_followup(&interaction.token)
+                .allowed_mentions(Some(&silent))
+                .content(text)
+                .flags(MessageFlags::EPHEMERAL)
+                .await
         }
     }
 }
@@ -346,6 +410,9 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
                 crate::pokemon::trades::USER_COMMAND => {
                     crate::pokemon::trades::user(ctx, interaction, command)
                 }
+                crate::pokemon::showcase::USER_COMMAND => {
+                    crate::pokemon::showcase::user(ctx, interaction, command)
+                }
                 name => {
                     tracing::warn!(name, "unknown user command");
                     ui::ephemeral_text(EXPIRED).into()
@@ -373,6 +440,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "rappel" => rappel::run(ctx, interaction, command),
             "safe-place" => safe_place::run(ctx, command),
             "week" => week::run(ctx, interaction, command),
+            "zarbi" => zarbi::run(ctx, interaction, command).await,
             "solde" => solde::run(ctx, interaction, command).await,
             "version" => ui::ephemeral_panel(version::panel(ctx).await).into(),
             name => {

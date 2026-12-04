@@ -46,6 +46,14 @@ pub trait Web: Send + Sync + std::fmt::Debug {
         user_agent: &'a str,
         timeout: Duration,
     ) -> OutboxFuture<'a, Page>;
+    /// Les octets d'une réponse réussie (une illustration) ; une erreur si rien d'utilisable n'est
+    /// venu dans `timeout`.
+    fn bytes<'a>(
+        &'a self,
+        url: &'a str,
+        user_agent: &'a str,
+        timeout: Duration,
+    ) -> OutboxFuture<'a, Vec<u8>>;
 }
 
 impl Web for Http {
@@ -56,6 +64,15 @@ impl Web for Http {
         timeout: Duration,
     ) -> OutboxFuture<'a, Page> {
         Box::pin(Http::get(self, url, user_agent, timeout))
+    }
+
+    fn bytes<'a>(
+        &'a self,
+        url: &'a str,
+        user_agent: &'a str,
+        timeout: Duration,
+    ) -> OutboxFuture<'a, Vec<u8>> {
+        Box::pin(Http::bytes(self, url, user_agent, timeout))
     }
 }
 
@@ -70,6 +87,15 @@ impl Web for Offline {
         _user_agent: &'a str,
         _timeout: Duration,
     ) -> OutboxFuture<'a, Page> {
+        Box::pin(async move { Err(self.0.clone()) })
+    }
+
+    fn bytes<'a>(
+        &'a self,
+        _url: &'a str,
+        _user_agent: &'a str,
+        _timeout: Duration,
+    ) -> OutboxFuture<'a, Vec<u8>> {
         Box::pin(async move { Err(self.0.clone()) })
     }
 }

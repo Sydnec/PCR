@@ -36,6 +36,8 @@ rustls = { version = "0.23.46", default-features = false, features = ["ring", "s
 serde = { version = "1.0.229", features = ["derive"] }
 # Le hasard du jeu passe par un RNG injecté : StdRng à graine fixe dans les tests, tiré du système en service.
 rand = { version = "0.10.4", default-features = false, features = ["std", "std_rng"] }
+# Les images que dessine le bot (vitrine, /zarbi) : lire les illustrations, écrire la grille.
+png = "0.18.0"
 regex = "1.13.2"
 # preserve_order : les réglages de jeu se listent dans leur ordre de déclaration, comme en v1.
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
@@ -47,6 +49,9 @@ toml = "1.2.3"
 url = "2.5.9"
 # Attendre plusieurs lectures ensemble (déjà tirée par sqlx et axum).
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+# `/zarbi` : « é » s'écrit avec le Zarbi E (décomposition de compatibilité, comme `normalize("NFKD")`
+# en v1 ; déjà tirée par url).
+unicode-normalization = "0.1.26"
 tower-http = { version = "0.7.1", features = ["trace", "timeout"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }

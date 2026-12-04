@@ -90,11 +90,11 @@ pub(crate) fn component(ctx: &Ctx, interaction: &Interaction, button: Button) ->
             TextDisplayBuilder::new(text::CANCELLED).build().into(),
         ])
         .into(),
-        Button::Share { session } => match posting_problem(interaction) {
+        Button::Share { session } => match posting_problem(interaction, Permissions::empty()) {
             Some(problem) => ui::ephemeral_text(problem).into(),
             None => publish(ctx, interaction, user, session, signature, false),
         },
-        Button::Live { session } => match posting_problem(interaction) {
+        Button::Live { session } => match posting_problem(interaction, Permissions::empty()) {
             Some(problem) => ui::ephemeral_text(problem).into(),
             None => publish(ctx, interaction, user, session, signature, true),
         },
@@ -108,7 +108,7 @@ pub(crate) fn component(ctx: &Ctx, interaction: &Interaction, button: Button) ->
 /// Le bot doit pouvoir publier dans le salon du clic : c'est lui qui poste. Exiger la même chose du
 /// dresseur reviendrait à lui refuser un bouton qu'on lui a mis sous les yeux. Rien n'est consommé
 /// avant cette garde.
-fn posting_problem(interaction: &Interaction) -> Option<String> {
+pub(crate) fn posting_problem(interaction: &Interaction, extra: Permissions) -> Option<String> {
     let Some(channel) = interaction.channel.as_ref() else {
         return Some(text::NO_CHANNEL.to_owned());
     };
@@ -120,7 +120,7 @@ fn posting_problem(interaction: &Interaction) -> Option<String> {
     } else {
         Permissions::SEND_MESSAGES
     };
-    let needed = Permissions::VIEW_CHANNEL | send;
+    let needed = Permissions::VIEW_CHANNEL | send | extra;
     let allowed = interaction
         .app_permissions
         .is_some_and(|permissions| permissions.contains(needed));

@@ -34,8 +34,12 @@ pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
             Edit::Text(text)
             | Edit::Content(text)
             | Edit::Notice(text)
+            | Edit::Withdraw(text)
             | Edit::Classic { content: text, .. } => ui::ephemeral_text(text).into(),
-            Edit::Panel(panel) => ui::ephemeral_panel(panel).into(),
+            Edit::Panel(panel)
+            | Edit::Image {
+                components: panel, ..
+            } => ui::ephemeral_panel(panel).into(),
             Edit::Panels(panels) => ui::ephemeral_panel(panels.concat()).into(),
         };
     }

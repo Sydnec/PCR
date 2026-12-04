@@ -16,6 +16,7 @@ pub mod duplicates;
 pub mod eggs;
 pub mod evolution;
 pub mod fishing;
+pub mod images;
 pub mod items;
 pub mod lottery;
 pub mod pc;
@@ -23,10 +24,12 @@ pub mod safari;
 pub mod sell;
 pub mod sheet;
 pub mod shop;
+pub mod showcase;
 pub mod spawn;
 pub mod starter;
 pub mod throw;
 pub mod trades;
+pub mod unown;
 
 use pcr_core::pokemon::{
     generation,

@@ -22,6 +22,7 @@ pub(crate) mod safari;
 pub(crate) mod sell;
 pub(crate) mod sheet;
 pub(crate) mod shop;
+pub(crate) mod showcase;
 pub(crate) mod spawn;
 pub(crate) mod starter;
 pub(crate) mod throw;
@@ -74,6 +75,11 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
         return safari::component(ctx, interaction, button);
     }
     let user = crate::id(user.get());
+    if pcr_core::pokemon::showcase::Button::parse(custom_id)
+        == Some(pcr_core::pokemon::showcase::Button::Share)
+    {
+        return showcase::share(ctx, interaction, user).await;
+    }
     if let Some(button) = pcr_core::pokemon::trades::Button::parse(custom_id) {
         let values = match &interaction.data {
             Some(InteractionData::MessageComponent(data)) => data.values.as_slice(),
@@ -172,7 +178,6 @@ pub async fn panel(
             Adventure::Pokedex { user } => dex::open(ctx, user),
         };
     }
-    let from = |species, page| pc::individual::From { species, page };
     if let Some(button) = Sell::parse(id) {
         return sell::component(ctx, viewer, button, &component.values);
     }
@@ -201,12 +206,26 @@ pub async fn panel(
             Starter::Confirm { species } => starter::confirm(ctx, viewer, species),
         };
     }
+    if let Some(button) = pcr_core::pokemon::showcase::Button::parse(id) {
+        return showcase::component(ctx, viewer, button, &component.values);
+    }
     if let Some(button) = Shop::parse(id) {
         return match button {
             Shop::Buy { ball } => shop::buy_form(ball),
             Shop::BuyForm { .. } => ui::ephemeral_text(EXPIRED).into(),
         };
     }
+    box_component(ctx, viewer, component).await
+}
+
+/// Un bouton ou un menu de la boîte et de la fiche d'un individu (`pk:box…`, `pk:lock`, `pk:nick`).
+async fn box_component(
+    ctx: &Ctx,
+    viewer: i64,
+    component: &MessageComponentInteractionData,
+) -> Reply {
+    let id = component.custom_id.as_str();
+    let from = |species, page| pc::individual::From { species, page };
     match Pc::parse(id) {
         Some(Pc::Page {
             user,

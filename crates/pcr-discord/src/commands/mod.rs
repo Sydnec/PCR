@@ -23,6 +23,7 @@ pub mod safe_place;
 pub mod solde;
 pub mod version;
 pub mod week;
+pub mod zarbi;
 
 use twilight_interactions::command::CreateCommand as _;
 use twilight_model::application::command::Command;
@@ -48,6 +49,7 @@ pub fn all() -> Vec<Command> {
         pokemon::user_command(),
         crate::pokemon::compare::user_command(),
         crate::pokemon::trades::user_command(),
+        crate::pokemon::showcase::user_command(),
         poll::PollCommand::create_command().into(),
         randomizabaise::RandomizabaiseCommand::create_command().into(),
         rappel::RappelCommand::create_command().into(),
@@ -55,5 +57,6 @@ pub fn all() -> Vec<Command> {
         solde::SoldeCommand::create_command().into(),
         week::WeekCommand::create_command().into(),
         version::VersionCommand::create_command().into(),
+        zarbi::ZarbiCommand::create_command().into(),
     ]
 }

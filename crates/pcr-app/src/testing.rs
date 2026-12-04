@@ -184,6 +184,15 @@ impl crate::outbox::Web for FakeWeb {
                 .ok_or_else(|| format!("{url}: unreachable"))
         })
     }
+
+    fn bytes<'a>(
+        &'a self,
+        url: &'a str,
+        _user_agent: &'a str,
+        _timeout: std::time::Duration,
+    ) -> crate::outbox::OutboxFuture<'a, Vec<u8>> {
+        Box::pin(async move { Err(format!("{url}: unreachable")) })
+    }
 }
 
 impl TestApp {
