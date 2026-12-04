@@ -29,6 +29,7 @@ pub mod species;
 pub mod starter;
 pub mod tables;
 pub mod throw;
+pub mod trades;
 pub mod weights;
 
 use crate::config::Pokemon;
