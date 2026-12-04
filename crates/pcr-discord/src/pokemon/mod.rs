@@ -40,6 +40,7 @@ use pcr_core::pokemon::{
     spawn::Button,
     starter::Button as Starter,
     throw::{Button as Panel, Promise},
+    trades::draft::Button as Draft,
 };
 use twilight_model::application::interaction::{
     Interaction, InteractionData, message_component::MessageComponentInteractionData,
@@ -73,7 +74,11 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
             Some(InteractionData::MessageComponent(data)) => data.values.as_slice(),
             _ => &[],
         };
-        return trades::component(ctx, user, button, values).await;
+        let channel = interaction
+            .channel
+            .as_ref()
+            .map(|channel| crate::id(channel.id.get()));
+        return trades::component(ctx, user, button, values, channel).await;
     }
     if let Some(button) = pcr_core::pokemon::drop::Button::parse(custom_id) {
         return drop::pick(ctx, user, button.drop).await;
@@ -148,8 +153,12 @@ pub async fn panel(
         return ui::ephemeral_text(EXPIRED).into();
     };
     let viewer = crate::id(viewer.get());
+    let channel = channel_of(interaction);
     if let Some(button) = Center::parse(id) {
-        return center::component(ctx, viewer, button);
+        return center::component(ctx, viewer, button, channel);
+    }
+    if let Some(button) = Draft::parse(id) {
+        return trades::draft_component(ctx, viewer, button, component, channel);
     }
     if let Some(button) = Adventure::parse(id) {
         return match button {
@@ -166,10 +175,6 @@ pub async fn panel(
         return evolution::component(ctx, viewer, button);
     }
     if let Some(button) = Compare::parse(id) {
-        let channel = interaction
-            .channel
-            .as_ref()
-            .map(|channel| crate::id(channel.id.get()));
         return compare::component(ctx, viewer, button, &component.values, channel);
     }
     if let Some(button) = Duplicates::parse(id) {
@@ -240,6 +245,14 @@ pub async fn panel(
     }
 }
 
+/// Le salon du clic : là où une offre d'échange sera publiée.
+fn channel_of(interaction: &Interaction) -> Option<i64> {
+    interaction
+        .channel
+        .as_ref()
+        .map(|channel| crate::id(channel.id.get()))
+}
+
 /// Une modale d'un panneau du jeu envoyée : l'espèce qui filtre une boîte, un surnom, la quantité
 /// d'un objet à revendre ou de balls à acheter.
 pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) -> Reply {
@@ -258,6 +271,9 @@ pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) 
     }) = Duplicates::parse(&data.custom_id)
     {
         return duplicates::lot_sold(ctx, viewer, species, page, keep, &quantity());
+    }
+    if let Some(button) = Draft::parse(&data.custom_id) {
+        return trades::draft_modal(ctx, viewer, button, data);
     }
     if let Some(Shop::BuyForm { ball }) = Shop::parse(&data.custom_id) {
         return shop::bought(ctx, viewer, ball.to_owned(), &quantity());

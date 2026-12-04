@@ -343,6 +343,9 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
                 crate::commands::pokemon::USER_COMMAND => {
                     crate::commands::pokemon::user(ctx, interaction, command)
                 }
+                crate::pokemon::trades::USER_COMMAND => {
+                    crate::pokemon::trades::user(ctx, interaction, command)
+                }
                 name => {
                     tracing::warn!(name, "unknown user command");
                     ui::ephemeral_text(EXPIRED).into()

@@ -180,6 +180,35 @@ pub async fn open(
     insert(app, user, to, channel, None, give, Some(get)).await
 }
 
+/// Un brouillon ouvert à tous qui donne le Pokémon `pokemon` de `user` (sa fiche › Échanger) ; un
+/// refus du côté (verrouillé, dernier) s'affiche sur l'écran.
+pub async fn open_giving(
+    app: &App,
+    user: i64,
+    pokemon: i64,
+    channel: Option<i64>,
+) -> Result<View, UseCaseError> {
+    enabled(app)?;
+    let species = {
+        let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
+        boxes::get(&mut conn, pokemon)
+            .await?
+            .filter(|found| found.user == user)
+            .and_then(|found| u16::try_from(found.species).ok())
+    };
+    let Some(species) = species else {
+        return Err(UseCaseError::refused(pcr_core::pokemon::pc::not_in_box(
+            pokemon,
+        )));
+    };
+    let opened = open(app, user, None, channel, None).await?;
+    let give = Choice::Pokemon {
+        species,
+        individual: Some(pokemon),
+    };
+    choose(app, user, opened.draft.id, Which::Give, give).await
+}
+
 #[allow(clippy::too_many_arguments)] // Les colonnes d'un brouillon, chacune nommée.
 async fn insert(
     app: &App,
