@@ -51,6 +51,7 @@ pub const BAD_AMOUNT: &str = "❌ Tape un nombre de points, par exemple 3000.";
 pub const BAD_QUANTITY: &str = "❌ La quantité doit être d'au moins 1.";
 pub const NO_ITEM: &str = "❌ Aucun objet de ce nom à échanger.";
 pub const PUBLISHED_ANYONE: &str = "✅ Offre publiée, ouverte à tous.";
+pub const NO_CHANNEL: &str = "❌ Je ne peux pas publier l'offre dans ce salon.";
 pub const BOT: &str = "❌ Les bots ne collectionnent pas les Pokémon.";
 
 pub const OPEN_GIVE: &str =
