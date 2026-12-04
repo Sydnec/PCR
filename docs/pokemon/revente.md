@@ -13,8 +13,9 @@ objet depuis le Sac, qui affiche son prix à l'unité : les mêmes règles, la m
 - **L'entrée de Pokédex est intouchable.** On ne vend que des doublons : il reste toujours au moins
   un exemplaire de chaque espèce, shiny ou non (voir [Individus](individus.md)), et une seule
   instruction compte et retire, donc six ventes simultanées sur trois doublons en laissent passer
-  exactement trois. La revente en lot (`quantite` normaux d'une espèce, les stériles d'abord, puis
-  les plus récents ; jamais un shiny) arrive avec les doublons.
+  exactement trois. La revente en lot se fait depuis Mon aventure › 🔁 Doublons : un menu des espèces
+  qui en ont en trop (avec leur nombre et le prix à l'unité), puis la quantité ; partent les normaux
+  les moins précieux (les stériles d'abord, puis les plus récents), jamais un shiny.
 - **Le barème suit la rareté** (`pokemon.sell.byRarity`) : **250** points pour un commun, **600**
   pour un peu commun, **1 500** pour un rare, **2 000** pour un très rare. La règle qui le gouverne : **aucun tarif ne doit
   dépasser le coût espéré d'une capture**, sans quoi la chasse devient une imprimerie à points. Ce

@@ -93,7 +93,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 
 - [x] `/pk pokedex [membre]` — Affiche la collection de Pokémon d'un dresseur → **/pokedex ; Centre › Pokédex ; clic droit › Pokédex** (P4e ; Centre › Pokédex, P4f)
 - [x] `/pk boite [pokemon] [membre]` — Tes Pokémon un par un : sexe, ball, date, fertilité → **Mon aventure › Boîte** (P4f ; `/pokemon membre:` ou clic droit › Aventure pour un autre dresseur)
-- [ ] `/pk doublons [membre] [pokemon] [evolutions]` — Les doublons d'un dresseur, ou qui a une espèce en double → **Mon aventure › Doublons**
+- [x] `/pk doublons [membre] [pokemon] [evolutions]` — Les doublons d'un dresseur, ou qui a une espèce en double → **Mon aventure › Doublons**
 - [x] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
 - [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
 - [x] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer** (P5c)
@@ -101,7 +101,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
 - [x] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
 - [x] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
-- [ ] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre** (P5a : un individu depuis sa fiche ; le lot arrive avec les doublons, P5e)
+- [x] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre** (P5a : un individu depuis sa fiche ; P5e : le lot depuis Doublons)
 - [x] `/pk revendre objet objet [quantite]` — Revend un objet de ton inventaire → **Sac › Revendre**
 - [x] `/pk verrou espece individu` — Verrouille ou déverrouille un de tes Pokémon : verrouillé, il ne part jamais → **Fiche individu › Verrouiller**
 - [x] `/pk renommer espece individu [surnom]` — Donne un surnom à un de tes Pokémon, ou retire-le → **Fiche individu › Renommer**
@@ -280,6 +280,15 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   possibles, groupés (espèce, variante, sexe), et le plus récent du groupe pond — plus de `#numéro` ;
 - le quota du jour repart à minuit heure de Paris, plus à minuit UTC ;
 - l'éclosion s'annonce en texte dans le salon des apparitions, sans l'image de l'embed v1.
+
+Écarts assumés des doublons (P5e, détail dans [pokemon/README.md](pokemon/README.md#commandes)) :
+
+- « qui a cette espèce en double » s'ouvre depuis la fiche de `/pokedex <espèce>` ; l'option
+  `membre` + `pokemon` (les doublons d'une espèce chez un seul dresseur) disparaît : sa liste de
+  doublons le dit ;
+- la réserve d'évolution se bascule d'un bouton, sur la liste ouverte ;
+- la revente en lot choisit l'espèce dans un menu de ses doublons revendables, et la quantité dans
+  une fenêtre.
 
 ## 3. Administration (`/admin`)
 
