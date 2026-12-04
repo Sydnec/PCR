@@ -181,6 +181,27 @@ pub async fn resolve(
     Ok(done.rows_affected() == 1)
 }
 
+/// L'offre adressée à `by` est contrée par lui : elle se ferme, une seule fois, si elle n'est pas
+/// échue ; `false` : déjà close, échue, ou pas à lui.
+pub async fn counter(
+    conn: &mut SqliteConnection,
+    id: i64,
+    by: i64,
+    now_ms: i64,
+) -> Result<bool, DbError> {
+    let done = sqlx::query!(
+        "UPDATE pokemon_trades SET status = 'COUNTERED', resolved_at = ?
+          WHERE id = ? AND status = 'PENDING' AND to_user_id = ? AND expires_at > ?",
+        now_ms,
+        id,
+        by,
+        now_ms
+    )
+    .execute(conn)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
 /// Une offre ouverte dont l'échéance est passée devient expirée ; `false` : elle n'était plus
 /// ouverte, ou pas encore échue.
 pub async fn expire(conn: &mut SqliteConnection, id: i64, now_ms: i64) -> Result<bool, DbError> {
