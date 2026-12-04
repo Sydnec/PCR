@@ -30,6 +30,11 @@ pub trait Outbox: Send + Sync + std::fmt::Debug {
     fn display_name(&self, user: i64) -> OutboxFuture<'_, Option<String>>;
     /// Un rappel échu, en MP à son auteur.
     fn remind<'a>(&'a self, reminder: &'a Reminder) -> OutboxFuture<'a, Delivery>;
+    /// Les rôles d'un membre du serveur ; `None` s'il n'y est plus.
+    fn member_roles(&self, user: i64) -> OutboxFuture<'_, Option<Vec<i64>>>;
+    /// Donne (`give`) ou reprend `role` à un membre, `reason` au journal d'audit. Un membre parti
+    /// n'est pas une erreur : il n'y a plus de rôle à régler.
+    fn set_role(&self, user: i64, role: i64, give: bool, reason: String) -> OutboxFuture<'_, ()>;
 }
 
 /// Les pages que lit le bot (saints du jour, tweets) ; un faux dans les tests.

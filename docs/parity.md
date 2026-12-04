@@ -84,7 +84,8 @@ et [communaute.md](communaute.md)) :
   une session vocale à cheval sur le 1er janvier n'est pas mesurée (comme en v1) ;
 - les rôles d'arrivée lisent les invitations à chaque connexion ; le rôle des membres temporaires et
   son invitation passent dans `instance.toml` ; les rôles du Charme Chroma (`guildMemberUpdate`)
-  arrivent avec le jeu Pokémon (P5) ;
+  suivent le rôle Pokémon (P5h) : la gateway ne donnant que l'état nouveau, le bot garde en cache les
+  rôles surveillés de chacun, relus au démarrage ;
 - `/version` garde le texte de la v1 et ajoute le commit, l'environnement et l'état de la base.
 
 ## 2. Pokémon : actions v1 → emplacement v2
@@ -160,8 +161,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   v1 ;
 - les récompenses de starter qui suivaient chaque arrivée en boîte arrivent avec le starter (P5) ;
 - le Charme Chroma est donné et annoncé à la capture qui complète un Pokédex ; le rattrapage au
-  démarrage et les rôles du charme arrivent avec P5 (les autres portes : parc, œufs, échanges,
-  évolutions).
+  démarrage (une transaction par dresseur) et les rôles du charme suivent en P5h.
 
 Écarts assumés des objets (P4d, détail dans [pokemon/objets.md](pokemon/objets.md)) :
 

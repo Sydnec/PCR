@@ -24,6 +24,26 @@ pub async fn inventory(
         .collect())
 }
 
+/// Qui a en poche l'un des objets `keys` (dresseur, clé), épuisés exclus.
+pub async fn holders(
+    conn: &mut SqliteConnection,
+    keys: &[&str],
+) -> Result<Vec<(i64, String)>, DbError> {
+    let keys = serde_json::to_string(keys).unwrap_or_else(|_| "[]".to_owned());
+    let rows = sqlx::query!(
+        "SELECT user_id, item_key FROM pokemon_inventory
+          WHERE count > 0 AND item_key IN (SELECT value FROM json_each(?))
+          ORDER BY user_id, item_key",
+        keys
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| (row.user_id, row.item_key))
+        .collect())
+}
+
 /// Combien de `key` a `user`.
 pub async fn count(conn: &mut SqliteConnection, user: i64, key: &str) -> Result<i64, DbError> {
     Ok(sqlx::query_scalar!(

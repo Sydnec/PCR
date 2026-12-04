@@ -125,6 +125,15 @@ pub async fn species(conn: &mut SqliteConnection, user: i64) -> Result<Vec<i64>,
     .await?)
 }
 
+/// Les dresseurs qui ont au moins un Pokémon (le rattrapage du Charme Chroma les parcourt).
+pub async fn trainers(conn: &mut SqliteConnection) -> Result<Vec<i64>, DbError> {
+    Ok(
+        sqlx::query_scalar!("SELECT DISTINCT user_id FROM pokemon_owned ORDER BY user_id")
+            .fetch_all(conn)
+            .await?,
+    )
+}
+
 /// Un dresseur au classement du Pokédex.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ranked {

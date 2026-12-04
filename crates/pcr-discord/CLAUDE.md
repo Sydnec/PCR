@@ -45,7 +45,8 @@
   parc safari : `pokemon/safari.rs` (`poke_safari_*`, Centre › 🏕️ Parc safari, garde des droits du
   bot via `app_permissions`), `safari/screens.rs` (visite, choix des générations, offre),
   `safari/public.rs` (rendus `safari_park` et `safari_live`) ; `/admin safarispawn` ; boucle lancée
-  dans `lib.rs`.
+  dans `lib.rs`. Charme Chroma : `pokemon/charms.rs` (rattrapage au premier READY, rôles qui suivent
+  `MEMBER_UPDATE`, `Ctx::charm_roles` : les rôles surveillés de chacun, en cache).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

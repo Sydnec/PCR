@@ -69,6 +69,8 @@ pub(crate) struct Ctx {
     /// Le panneau de lancer ouvert par chaque dresseur : un cache d'interface, pour qu'il n'en ait
     /// qu'un à la fois (perdu au redémarrage : au pire un panneau de trop survit).
     pub panels: pokemon::throw::Panels,
+    /// Les rôles Pokémon et de charme de chaque membre (un cache de Discord, `pokemon::charms`).
+    pub charm_roles: pokemon::charms::Watched,
 }
 
 /// Un identifiant Discord tel qu'il vit en base.
@@ -120,6 +122,7 @@ pub async fn run(
         voice: voice_tx,
         outbox: Arc::clone(&outbox),
         panels: Arc::default(),
+        charm_roles: Arc::default(),
     };
     // Le worker vit avec la connexion Discord : sans elle, il n'aurait rien à écrire. Il est attendu
     // avant de rendre la main, donc avant la fermeture de la base : un message posté est toujours noté.
@@ -322,6 +325,7 @@ fn handle_event(ctx: &Ctx, event: Event) {
                 tokio::spawn(roles::sync_message(ctx.clone()));
                 tokio::spawn(pokemon_center(ctx.clone()));
                 tokio::spawn(pokemon::starter::repair(ctx.clone()));
+                tokio::spawn(pokemon::charms::repair(ctx.clone()));
             }
         }
         // Le serveur au complet, à chaque connexion : qui est en vocal, et les invitations.
@@ -349,7 +353,12 @@ fn handle_event(ctx: &Ctx, event: Event) {
             let _ = ctx.voice.send(update.0.into());
         }
         Event::MemberAdd(member) => {
+            pokemon::charms::forget(ctx, id(member.user.id.get()));
             tokio::spawn(arrivals::member_added(ctx.clone(), *member));
+        }
+        Event::MemberRemove(member) => pokemon::charms::forget(ctx, id(member.user.id.get())),
+        Event::MemberUpdate(update) => {
+            tokio::spawn(pokemon::charms::member_updated(ctx.clone(), *update));
         }
         Event::InviteCreate(invite) => arrivals::invite_created(ctx, &invite),
         Event::Resumed => ctx.app.health.set_discord_ready(true),
