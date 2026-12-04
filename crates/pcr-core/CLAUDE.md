@@ -49,7 +49,10 @@
   aventure et du Centre Pokémon.
 - `pokemon::sell` (prix d'un Pokémon par rareté, refus v1, boutons `pk:sell…`), `pokemon::lottery`
   (jour de Paris, porte, lot géométrique, chaînes d'amélioration pleines écartées, textes),
-  `pokemon::shop` (effet d'une ball spéciale, refus de l'achat, boutons `pk:shop…`). Une quantité
+  `pokemon::shop` (effet d'une ball spéciale, refus de l'achat, boutons `pk:shop…`), `pokemon::fishing`
+  (cannes, table d'une canne et sa touche `pick_at`, échéance, textes, boutons `pk:fishc`/`pk:fishr`),
+  `pokemon::starter` (paliers nettoyés, starters proposés, lignée, `Progress`, paliers dus, textes,
+  boutons `pk:st…`). Une quantité
   saisie se lit avec `bets::whole_number`.
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de
