@@ -43,6 +43,10 @@ fn profiles(app: &App, rows: Vec<Row>, keep: bool) -> BTreeMap<i64, Profile> {
 
 /// Ce que `user` et `partner` peuvent s'échanger.
 pub async fn matches(app: &App, user: i64, partner: i64, keep: bool) -> Result<Match, DbError> {
+    // Se comparer à soi n'a pas de sens, et lirait deux fois la même boîte.
+    if user == partner {
+        return Ok(Match::default());
+    }
     let rows = {
         let mut conn = app.db.reader().acquire().await?;
         let mut rows = store::of_user(&mut conn, user).await?;

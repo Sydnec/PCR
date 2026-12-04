@@ -58,19 +58,16 @@ pub fn user(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
     let (Some(viewer), Some(target)) = (interaction.author_id(), data.target_id) else {
         return ui::ephemeral_text(EXPIRED).into();
     };
-    if viewer.get() == target.get() {
-        return ui::ephemeral_text(rules::SELF).into();
-    }
     let bot = data
         .resolved
         .as_ref()
         .and_then(|resolved| resolved.users.get(&target.cast()))
         .is_some_and(|user| user.bot);
-    if bot {
-        return ui::ephemeral_text(rules::BOT).into();
+    let (viewer, partner) = (crate::id(viewer.get()), crate::id(target.get()));
+    if let Some(refusal) = rules::refusal(viewer, partner, bot) {
+        return ui::ephemeral_text(refusal).into();
     }
     let ctx = ctx.clone();
-    let (viewer, partner) = (crate::id(viewer.get()), crate::id(target.get()));
     Reply::later(true, async move {
         Ok(view(&ctx, viewer, partner, Choice::default(), true, 0).await)
     })

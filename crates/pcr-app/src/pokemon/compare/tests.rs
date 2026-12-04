@@ -30,6 +30,10 @@ async fn read_from_the_base_the_comparison_matches_the_rules() {
     give(&t, 3, ROUCOOL, 1).await;
     let found = matches(&t.app, 1, 2, false).await.expect("matches");
     assert_eq!((found.give.len(), found.get.len(), found.swaps), (1, 1, 1));
+    assert_eq!(
+        matches(&t.app, 1, 1, false).await.expect("self"),
+        Match::default()
+    );
     let found = partners(&t.app, 1, false).await.expect("partners");
     assert_eq!(found.offers, 1);
     let users: Vec<i64> = found.list.iter().map(|p| p.user).collect();

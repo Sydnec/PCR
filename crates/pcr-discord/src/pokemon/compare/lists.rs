@@ -17,7 +17,7 @@ use super::{BLUE, MENU_OPTIONS, paging, read_failed};
 use crate::{
     Ctx,
     interactions::{EXPIRED, Edit, Reply},
-    pokemon::{dex::trainer_name, pc::thumbnail},
+    pokemon::{dex::trainer_label, pc::thumbnail},
 };
 
 /// Le bouton des doublons : avec qui échanger, dans un nouveau panneau.
@@ -142,10 +142,17 @@ async fn partners(ctx: &Ctx, viewer: i64, keep: bool, page: usize) -> Edit {
     if !shown.is_empty() {
         let mut menu = SelectMenuBuilder::new(Button::Pick { keep }.encode(), SelectMenuType::Text)
             .placeholder("Comparer avec…");
-        for partner in shown.iter().take(MENU_OPTIONS) {
-            let name = trainer_name(ctx, partner.user).await;
-            menu =
-                menu.option(SelectMenuOptionBuilder::new(name, partner.user.to_string()).build());
+        // Les pseudos se lisent ensemble : un par un, une page attendrait autant d'allers-retours.
+        let mut names = tokio::task::JoinSet::new();
+        for (index, partner) in shown.iter().take(MENU_OPTIONS).enumerate() {
+            let ctx = ctx.clone();
+            let user = partner.user;
+            names.spawn(async move { (index, user, trainer_label(&ctx, user).await) });
+        }
+        let mut found: Vec<(usize, i64, String)> = names.join_all().await;
+        found.sort_by_key(|(index, _, _)| *index);
+        for (_, user, name) in found {
+            menu = menu.option(SelectMenuOptionBuilder::new(name, user.to_string()).build());
         }
         container = container.component(ActionRowBuilder::new().component(menu.build()).build());
     }
@@ -155,7 +162,9 @@ async fn partners(ctx: &Ctx, viewer: i64, keep: bool, page: usize) -> Edit {
 }
 
 async fn needers(ctx: &Ctx, viewer: i64, species: u16, keep: bool, page: usize) -> Edit {
-    let Some(species) = species::get(species) else {
+    // Un bouton d'une espèce encore fermée (ancien ou forgé) ne montre rien.
+    let generation = pcr_app::pokemon::generation(&ctx.app);
+    let Some(species) = species::available(species, generation) else {
         return Edit::Notice(EXPIRED.to_owned());
     };
     let found = match cases::needers(&ctx.app, viewer, species, keep).await {

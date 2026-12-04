@@ -19,6 +19,17 @@ pub use text::*;
 #[cfg(test)]
 mod tests;
 
+/// Le refus d'une comparaison avec `target` : soi-même ou un bot.
+pub fn refusal(viewer: i64, target: i64, bot: bool) -> Option<&'static str> {
+    if viewer == target {
+        Some(SELF)
+    } else if bot {
+        Some(BOT)
+    } else {
+        None
+    }
+}
+
 /// Ce que la comparaison lit d'un dresseur : les espèces de son Pokédex et ce qu'il peut offrir,
 /// dans l'ordre du Pokédex. Seules les espèces jouables s'offrent : on ne propose pas ce que le
 /// Pokédex ne montre pas encore.

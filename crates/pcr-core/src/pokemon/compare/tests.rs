@@ -193,6 +193,13 @@ fn needers_trade_before_gift() {
 }
 
 #[test]
+fn neither_oneself_nor_a_bot_is_compared() {
+    assert_eq!(refusal(1, 1, false), Some(SELF));
+    assert_eq!(refusal(1, 2, true), Some(BOT));
+    assert_eq!(refusal(1, 2, false), None);
+}
+
+#[test]
 fn every_button_reads_back_as_written() {
     for button in [
         Button::View {
