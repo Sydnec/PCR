@@ -1,6 +1,6 @@
 //! Les boutons de l'évolution (`pk:evo…`). Ils portent l'individu, son espèce attendue (un second clic
-//! sur un Pokémon qui vient d'évoluer est refusé au lieu de le faire évoluer une seconde fois) et la
-//! page de la boîte d'où vient la fiche, pour y revenir.
+//! sur un Pokémon qui vient d'évoluer est refusé au lieu de le faire évoluer une seconde fois), puis
+//! l'espèce qui filtrait la boîte (0 : toutes) et sa page, pour revenir à la fiche puis à la boîte.
 
 use crate::ids;
 
@@ -69,26 +69,29 @@ impl<'a> Path<'a> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Button<'a> {
-    /// `pk:evo|<pokémon>|<espèce>|<page>` : l'écran de l'évolution, depuis la fiche.
+    /// `pk:evo|<pokémon>|<espèce>|<filtre>|<page>` : l'écran de l'évolution, depuis la fiche.
     Open {
         pokemon: i64,
         species: u16,
+        filter: u16,
         page: usize,
     },
-    /// `pk:evox|<pokémon>|<espèce>|<page>|<forme>|<aide>|<confirmé>` : l'évolution, ou l'écran du
+    /// `pk:evox|<pokémon>|<espèce>|<filtre>|<page>|<forme>|<aide>|<confirmé>` : l'évolution, ou l'écran du
     /// choix de la forme ; `confirmed` : un verrouillé a été confirmé.
     Run {
         pokemon: i64,
         species: u16,
+        filter: u16,
         page: usize,
         target: Target,
         path: Path<'a>,
         confirmed: bool,
     },
-    /// `pk:evon|<pokémon>|<espèce>|<page>` : la confirmation d'un verrouillé, refusée.
+    /// `pk:evon|<pokémon>|<espèce>|<filtre>|<page>` : la confirmation d'un verrouillé, refusée.
     Cancel {
         pokemon: i64,
         species: u16,
+        filter: u16,
         page: usize,
     },
 }
@@ -98,24 +101,28 @@ impl<'a> Button<'a> {
         let parsed = ids::Parsed::new(custom_id);
         let pokemon = parsed.id(0)?;
         let species = parsed.arg(1)?.parse().ok()?;
-        let page = parsed.arg(2)?.parse().ok()?;
+        let filter = parsed.arg(2)?.parse().ok()?;
+        let page = parsed.arg(3)?.parse().ok()?;
         Some(match parsed.action {
             "pk:evo" => Self::Open {
                 pokemon,
                 species,
+                filter,
                 page,
             },
             "pk:evox" => Self::Run {
                 pokemon,
                 species,
+                filter,
                 page,
-                target: Target::from_code(parsed.arg(3)?)?,
-                path: Path::from_code(parsed.arg(4)?),
-                confirmed: parsed.arg(5)? == "1",
+                target: Target::from_code(parsed.arg(4)?)?,
+                path: Path::from_code(parsed.arg(5)?),
+                confirmed: parsed.arg(6)? == "1",
             },
             "pk:evon" => Self::Cancel {
                 pokemon,
                 species,
+                filter,
                 page,
             },
             _ => return None,
@@ -127,11 +134,13 @@ impl<'a> Button<'a> {
             Self::Open {
                 pokemon,
                 species,
+                filter,
                 page,
-            } => ids::encode("pk:evo", &[&pokemon, &species, &page]),
+            } => ids::encode("pk:evo", &[&pokemon, &species, &filter, &page]),
             Self::Run {
                 pokemon,
                 species,
+                filter,
                 page,
                 target,
                 path,
@@ -141,6 +150,7 @@ impl<'a> Button<'a> {
                 &[
                     &pokemon,
                     &species,
+                    &filter,
                     &page,
                     &target.code(),
                     &path.code(),
@@ -150,8 +160,9 @@ impl<'a> Button<'a> {
             Self::Cancel {
                 pokemon,
                 species,
+                filter,
                 page,
-            } => ids::encode("pk:evon", &[&pokemon, &species, &page]),
+            } => ids::encode("pk:evon", &[&pokemon, &species, &filter, &page]),
         }
     }
 }

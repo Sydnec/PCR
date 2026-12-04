@@ -3,13 +3,14 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! et le starter de génération (`starter`).
+//! le starter de génération (`starter`) et l'évolution (`evolution`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
 pub(crate) mod center;
 pub(crate) mod dex;
 pub(crate) mod drop;
+pub(crate) mod evolution;
 pub(crate) mod fishing;
 pub(crate) mod lottery;
 pub(crate) mod pc;
@@ -24,6 +25,7 @@ use pcr_app::{error::UseCaseError, pokemon::sheet as sheets};
 use pcr_core::pokemon::{
     adventure::Button as Adventure,
     center::Button as Center,
+    evolution::Button as Evolution,
     fishing::Button as Fishing,
     pc::Button as Pc,
     sell::Button as Sell,
@@ -143,23 +145,10 @@ pub async fn panel(
     }
     let from = |species, page| pc::individual::From { species, page };
     if let Some(button) = Sell::parse(id) {
-        return match button {
-            Sell::Ask {
-                pokemon,
-                species,
-                page,
-            } => sell::ask(ctx, viewer, pokemon, from(species, page)),
-            Sell::Confirm {
-                pokemon,
-                species,
-                page,
-            } => sell::confirm(ctx, viewer, pokemon, from(species, page)),
-            Sell::Item { .. } => match component.values.first() {
-                Some(key) => sell::item_form(key),
-                None => ui::ephemeral_text(EXPIRED).into(),
-            },
-            Sell::ItemForm { .. } => ui::ephemeral_text(EXPIRED).into(),
-        };
+        return sell::component(ctx, viewer, button, &component.values);
+    }
+    if let Some(button) = Evolution::parse(id) {
+        return evolution::component(ctx, viewer, button);
     }
     if let Some(button) = Fishing::parse(id) {
         return match button {

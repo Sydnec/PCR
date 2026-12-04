@@ -382,16 +382,19 @@ fn buttons_round_trip() {
         Button::Open {
             pokemon: 12,
             species: 19,
+            filter: 0,
             page: 2,
         },
         Button::Cancel {
             pokemon: 12,
             species: 19,
+            filter: 0,
             page: 0,
         },
         Button::Run {
             pokemon: 12,
             species: 133,
+            filter: 0,
             page: 1,
             target: Target::Choose,
             path: Path::Item("evolyte"),
@@ -400,6 +403,7 @@ fn buttons_round_trip() {
         Button::Run {
             pokemon: 12,
             species: 133,
+            filter: 0,
             page: 1,
             target: Target::Form(135),
             path: Path::Ditto,
@@ -408,6 +412,7 @@ fn buttons_round_trip() {
         Button::Run {
             pokemon: 12,
             species: 19,
+            filter: 0,
             page: 0,
             target: Target::Random,
             path: Path::Plain,
@@ -416,5 +421,5 @@ fn buttons_round_trip() {
     ] {
         assert_eq!(Button::parse(&button.encode()), Some(button));
     }
-    assert_eq!(Button::parse("pk:evo|0|19|0"), None);
+    assert_eq!(Button::parse("pk:evo|0|19|0|0"), None);
 }

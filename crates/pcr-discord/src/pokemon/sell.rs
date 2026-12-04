@@ -66,6 +66,28 @@ pub(super) fn sheet_button(
     })
 }
 
+/// Un bouton ou un menu `pk:sell…` ; `values` : le choix d'un menu.
+pub(crate) fn component(ctx: &Ctx, user: i64, button: Button<'_>, values: &[String]) -> Reply {
+    let from = |species, page| pc::individual::From { species, page };
+    match button {
+        Button::Ask {
+            pokemon,
+            species,
+            page,
+        } => ask(ctx, user, pokemon, from(species, page)),
+        Button::Confirm {
+            pokemon,
+            species,
+            page,
+        } => confirm(ctx, user, pokemon, from(species, page)),
+        Button::Item { .. } => match values.first() {
+            Some(key) => item_form(key),
+            None => ui::ephemeral_text(super::EXPIRED).into(),
+        },
+        Button::ItemForm { .. } => ui::ephemeral_text(super::EXPIRED).into(),
+    }
+}
+
 /// La confirmation, à la place de la fiche : ce qu'il rapporte, et qu'il ne reviendra pas.
 pub(crate) fn ask(ctx: &Ctx, user: i64, pokemon: i64, from: pc::individual::From) -> Reply {
     let ctx = ctx.clone();
