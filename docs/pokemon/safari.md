@@ -48,32 +48,33 @@ visite. C'est le seul contenu Pokémon où les actions ne coûtent rien.
   plancher d'une heure pour qui entre juste avant — 25 actions ne se jouent pas en dix minutes.
 - **La visite se reprend** : l'éphémère se ferme d'un geste et personne ne peut le rouvrir à la
   place de son destinataire. Le bouton *« Entrer dans le parc »* le refait donc, avec la partie là
-  où elle en était, et `/pk safari` fait de même — y compris une fois le parc fermé, quand son message
+  où elle en était, et le bouton **🏕️ Parc safari** du Centre Pokémon fait de même — y compris une fois le parc fermé, quand son message
   n'a plus de bouton mais que la session court encore. Aucune action perdue, aucun point débité.
-- **Entrée payante** : `/pk safari` ouvre une visite hors événement pour **5 000 points**, avec un
-  cooldown de 12 h. **La commande ne débite jamais : elle demande confirmation**, en disant ce que
+- **Entrée payante** : le bouton **🏕️ Parc safari** du Centre Pokémon (l'ancienne `/pk safari`) ouvre
+  une visite hors événement pour **5 000 points**, avec un cooldown de 12 h. **Le bouton ne débite
+  jamais : il demande confirmation**, en disant ce que
   l'entrée consomme — un Ticket Safari s'il en reste (aucun point), sinon le prix et le solde qu'il
   restera — avec les boutons *« Payer … et entrer »* et *« Annuler »*. Dès la 2ᵉ génération, le
   bouton du choix des générations est cette confirmation. Un refus prévisible (solde insuffisant,
   cooldown) se dit tout de suite, avec les chiffres et sans bouton. Si un parc gratuit attend le
-  dresseur, la commande le lui dit au lieu de proposer de payer. Sans parc derrière elle, cette
+  dresseur, le Centre le lui dit au lieu de proposer de payer. Le débit et la visite se font
+  ensemble : une entrée qui échoue ne débite rien, il n'y a donc jamais rien à rembourser. Sans parc derrière elle, cette
   visite-là dure le plancher : une heure.
 - **Partage du bilan** : la visite est privée de bout en bout, donc son bilan aussi. Un bouton
-  **« 📤 Partager mon bilan »** le publie dans le salon courant, signé du dresseur et de son avatar.
+  **« 📤 Partager mon bilan »** le publie dans le salon courant, signé du dresseur (son nom
+  d'affichage) et de son avatar.
   Une fois par visite — le verrou est en base, pas dans la disparition du bouton — et à la seule
   condition que **le bot** puisse y publier un embed : c'est lui qui poste, et exiger la même chose
-  du dresseur revenait à lui refuser un bouton qu'on lui avait mis sous les yeux. Un envoi qui
-  échoue rend le droit de réessayer. Une visite finie **sur le site** se partage aussi, au clic,
+  du dresseur revenait à lui refuser un bouton qu'on lui avait mis sous les yeux. Un message qui
+  disparaît (supprimé, salon perdu) rend le droit de le publier à nouveau, là où l'on clique. Une visite finie **sur le site** se partage aussi, au clic,
   dans le salon des apparitions (voir [le site](../site.md#parc-safari)) — avec le même verrou.
 - **Partage en direct** : pendant la visite, le bouton **« 📡 Partager en direct »** publie la
   partie dans le salon courant, signée du dresseur, en version compacte : le Pokémon en cours en
   vignette, sa lignée sur une ligne avec ce que le dresseur en possède déjà, les 5 dernières
   actions, les actions restantes et les prises. Type, rareté, chances et risque de fuite restent
   dans la vue du dresseur : ils ne servent qu'à qui lance. Le message se réécrit à chaque action, depuis Discord comme depuis le
-  site — tout de suite, puis au plus une fois par seconde pendant une salve de clics
-  (`safari.liveRefreshMs`, sous la limite de Discord de 5 éditions par 5 secondes), et encore une
-  fois d'elle-même quelques secondes après la dernière (`safari.liveSettleMs`), pour rattraper des
-  actions enchaînées trop vite —, puis devient le **bilan public** à la fin — y compris quand la visite expire avant, avec
+  site — tout de suite, une salve de clics se fondant en une seule réécriture, et sans rien perdre à
+  un redémarrage du bot —, puis devient le **bilan public** à la fin — y compris quand la visite expire avant, avec
   le nombre d'actions jamais jouées. Un direct ne s'arrête pas, et il tient lieu de partage du
   bilan : même verrou, donc plus de bouton « Partager mon bilan » ensuite. Impossible en message
   privé, et refusé sans rien consommer si le bot ne peut pas publier dans le salon.

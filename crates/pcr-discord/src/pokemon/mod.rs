@@ -3,7 +3,7 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les doublons (`duplicates`), la comparaison (`compare`) et les offres d'échange (`trades`).
+//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les doublons (`duplicates`), la comparaison (`compare`), les offres d'échange (`trades`) et le parc safari (`safari`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
@@ -17,6 +17,7 @@ pub(crate) mod evolution;
 pub(crate) mod fishing;
 pub(crate) mod lottery;
 pub(crate) mod pc;
+pub(crate) mod safari;
 pub(crate) mod sell;
 pub(crate) mod sheet;
 pub(crate) mod shop;
@@ -68,6 +69,9 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
     let Some(user) = interaction.author_id() else {
         return ui::ephemeral_text(EXPIRED).into();
     };
+    if let Some(button) = pcr_core::pokemon::safari::Button::parse(custom_id) {
+        return safari::component(ctx, interaction, button);
+    }
     let user = crate::id(user.get());
     if let Some(button) = pcr_core::pokemon::trades::Button::parse(custom_id) {
         let values = match &interaction.data {

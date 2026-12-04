@@ -138,7 +138,7 @@ fn gender(sheet: &Sheet, whose: Owner<'_>) -> String {
 
 /// Un bloc par stade, qui se lit comme la lignée : un embranchement (Évoli) empile ses cibles sous
 /// son stade. Sans lignée, le bloc ne parle plus que de la collection.
-fn lineage(sheet: &Sheet, owner: Owner<'_>) -> Vec<String> {
+pub(crate) fn lineage(sheet: &Sheet, owner: Owner<'_>) -> Vec<String> {
     let mut stages: Vec<(u8, Vec<String>)> = Vec::new();
     for link in &sheet.chain {
         let line = chain_line(sheet, link);
@@ -220,7 +220,7 @@ fn chain_line(sheet: &Sheet, link: &Link) -> String {
 
 /// Les lettres de Zarbi : combien il en a sur celles que la génération connaît, lesquelles, et
 /// d'abord si la lettre de l'individu d'où vient le clic est déjà dans sa boîte.
-fn forms(sheet: &Sheet) -> Option<String> {
+pub(crate) fn forms(sheet: &Sheet) -> Option<String> {
     let owned = sheet.forms.as_ref()?;
     let species = sheet.species;
     let known: Vec<_> = species.forms_in(sheet.generation).collect();
@@ -252,7 +252,7 @@ fn forms(sheet: &Sheet) -> Option<String> {
 }
 
 /// Ce que signifient 🔒 et 🥚 : sans légende, elles ne disent rien à qui les découvre.
-fn legend(chain: &[Link]) -> Vec<&'static str> {
+pub(crate) fn legend(chain: &[Link]) -> Vec<&'static str> {
     let has = |obtention| chain.iter().any(|link| link.obtention == obtention);
     let mut legend = Vec::new();
     if has(Obtention::Evolution) {

@@ -65,7 +65,10 @@
   les 5 min, lancé par `pcr-discord`), `announce`. `pokemon::trades::draft` : brouillon (`open`,
   `open_giving`, `open_counter`, `show`, `choose` après `draft/check.rs`, `retarget`, `cancel`,
   recherches de `draft/find.rs`) et `propose` (`draft/propose.rs` : contre-offre et nouvelle offre
-  dans la même transaction).
+  dans la même transaction). `pokemon::safari` : `open` (tirage horaire de `run`, revendiqué par heure
+  dans `job_runs`, et `/admin safarispawn`), `sweep`, `offer`/`enter_park`/`buy` (débit et visite en
+  une transaction, `safari/entry.rs`), `play` (`safari/play.rs`), `share`/`go_live` (message
+  `safari_live`, republiable s'il a disparu), `visit`/`published`/`park` pour les rendus.
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

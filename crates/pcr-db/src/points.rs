@@ -36,6 +36,8 @@ pub enum Source {
     Evolution,
     /// Points d'un côté d'échange.
     Trade,
+    /// Entrée payante du parc safari.
+    Safari,
 }
 
 impl Source {
@@ -52,6 +54,7 @@ impl Source {
             Self::Fishing => "fishing",
             Self::Evolution => "evolution",
             Self::Trade => "trade",
+            Self::Safari => "safari",
         }
     }
 }

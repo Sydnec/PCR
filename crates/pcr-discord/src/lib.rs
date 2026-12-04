@@ -166,6 +166,11 @@ pub async fn run(
         ctx.app.clone(),
         shutdown.clone(),
     ));
+    // Le parc safari : balayage de ce qui a expiré et tirage horaire d'un parc public.
+    let safari = tokio::spawn(pcr_app::pokemon::safari::run(
+        ctx.app.clone(),
+        shutdown.clone(),
+    ));
     // La fuite des Pokémon réécrit leur message : elle vit avec le worker, donc avec la connexion.
     let flee = tokio::spawn(pcr_app::pokemon::spawn::run(
         ctx.app.clone(),
@@ -183,6 +188,7 @@ pub async fn run(
         ("pokemon flee loop", flee),
         ("pokemon eggs loop", eggs),
         ("pokemon trades loop", trades),
+        ("pokemon safari loop", safari),
     ] {
         if let Err(error) = task.await {
             tracing::error!(?error, task = name, "background task panicked");

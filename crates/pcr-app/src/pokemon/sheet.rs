@@ -111,7 +111,7 @@ pub async fn for_species(app: &App, user: i64, query: &str) -> Result<Sheet, Use
 }
 
 /// Lit la fiche : chaque lecture de la collection qui échoue laisse sa partie vide.
-async fn read(
+pub(crate) async fn read(
     app: &App,
     conn: &mut Conn,
     user: i64,

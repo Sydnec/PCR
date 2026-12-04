@@ -84,6 +84,23 @@ pub async fn channel(
     .await?)
 }
 
+/// Le message d'une entité a disparu de Discord (supprimé, salon perdu) : il ne se réécrira plus.
+pub async fn vanished(
+    conn: &mut SqliteConnection,
+    kind: &str,
+    entity_id: i64,
+) -> Result<bool, DbError> {
+    Ok(sqlx::query_scalar!(
+        "SELECT 1 AS gone FROM public_messages
+          WHERE kind = ? AND entity_id = ? AND gone_at IS NOT NULL",
+        kind,
+        entity_id
+    )
+    .fetch_optional(conn)
+    .await?
+    .is_some())
+}
+
 /// L'entité a changé : son message est à réécrire (dans la transaction du changement). Sans effet
 /// pour une entité sans message public, ou dont le message a disparu.
 pub async fn touch(

@@ -207,7 +207,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   - Dans les trois cas, la réserve d'évolution 🧬 (active d'office, un bouton la retire) met de
     côté, de chaque côté, ce qu'il faut pour les évolutions qui manquent au Pokédex (voir
     🔁 Doublons). Ces Pokémon restent échangeables.
-- `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
+- Centre › **🏕️ Parc safari** (l'ancienne `/pk safari`) : reprend ta visite, ou paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
 - **🎰 Loterie** (Centre Pokémon, ou Mon aventure) : un tirage par jour et par dresseur (voir
   [Loterie](loterie.md)). Réponse privée ; `/solde` rappelle un tirage qui attend.
 - **🎣 Pêcher** (Centre Pokémon) : tes [cannes](peche.md) et un bouton par canne que tu as (100

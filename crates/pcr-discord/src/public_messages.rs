@@ -73,6 +73,8 @@ fn renderer(kind: &str) -> Option<Render> {
         pokemon::drops::MESSAGE => Some(crate::pokemon::drop::render),
         pokemon::center::MESSAGE => Some(crate::pokemon::center::render),
         pokemon::trades::MESSAGE => Some(crate::pokemon::trades::render),
+        pokemon::safari::PARK_MESSAGE => Some(crate::pokemon::safari::render_park),
+        pokemon::safari::LIVE_MESSAGE => Some(crate::pokemon::safari::render_live),
         _ => None,
     }
 }
