@@ -51,7 +51,10 @@
   `pokemon::lottery` (`play`, `pending`), `pokemon::shop` (`view`, `buy`), `pokemon::fishing` (`view`,
   `touch`, `cast`) : une transaction chacun, sans compensation après coup. `pokemon::starter` : `view`,
   `ask`, `choose` (une transaction), `check` (dans la transaction de toute arrivée en boîte, avant
-  `charms::check`), `repair` (démarrage), `announce` (port `Outbox`).
+  `charms::check`), `repair` (démarrage), `announce` (port `Outbox`). `pokemon::evolution` : `view` (l'individu,
+  ses exemplaires et ses Métamorph, les objets du sac assez nombreux), `evolve` (une transaction :
+  l'individu change d'espèce avant les sacrifices, puis Métamorph, objet, points, journal, starter et
+  charme ; `evolution/pay.rs`).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

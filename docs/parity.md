@@ -96,7 +96,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [ ] `/pk doublons [membre] [pokemon] [evolutions]` — Les doublons d'un dresseur, ou qui a une espèce en double → **Mon aventure › Doublons**
 - [x] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
 - [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
-- [ ] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer**
+- [x] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer** (P5c)
 - [ ] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
 - [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
 - [ ] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
@@ -257,6 +257,21 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   revient au panneau ;
 - les points d'un lancer de ligne entrent au journal sous la source `fishing`.
 
+Écarts assumés de l'évolution (P5c, détail dans [pokemon/README.md](pokemon/README.md#commandes)) :
+
+- une transaction par évolution : l'individu change d'espèce, puis sacrifices, Métamorph, objet,
+  points, journal, paliers de starter et Charme Chroma ; un refus ou une panne n'écrit rien (la v1
+  réservait puis rendait chaque étape) ;
+- l'évolution part toujours d'un individu désigné, depuis sa fiche : plus de choix par le bot de
+  celui qui évolue (ni « le moins précieux », ni « un reçu en échange d'abord ») ; les sacrifices,
+  eux, restent choisis par le bot dans le même ordre ;
+- l'écran remplace la fiche, avec un retour ; le choix de la forme et la confirmation d'un verrouillé
+  le remplacent à leur tour, et la réussite redessine la fiche sous sa nouvelle forme, suivie du
+  message de la v1 ;
+- une évolution peut compléter un palier de starter ou un Charme Chroma, annoncés après le commit ;
+- les points d'une évolution entrent au journal sous la source `evolution`, et les compteurs de
+  l'année (`evolutions`, `duplicates_spent`, `evolution_points`) sont tenus.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -289,8 +304,9 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_drop` (`poke_drop|<objet>`, P4d ; `pcr_core::pokemon::drop::Button`)
 - [x] `poke_dex` · `poke_dexf` · `poke_dexs` · `poke_dext` (panneaux éphémères du Pokédex, remplacés par `pk:dex` · `pk:dext` · `pk:dexs`, plus `pk:dexr` pour le classement et `pk:dexz` pour les lettres de Zarbi, `pcr_core::pokemon::dex::Button`, P4e ; les panneaux v1 répondent « panneau expiré »)
 - [x] `poke_box` (boîte éphémère, remplacée par `pk:box` · `pk:boxi` · `pk:boxf`, la fiche d'un Pokémon par `pk:lock` · `pk:nick`, Mon aventure par `pk:adv` · `pk:bag` · `pk:advd`, le Centre par `pk:hub`, P4f ; les panneaux v1 répondent « panneau expiré »)
+- [x] `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` (réponses éphémères de `/pk evolution`, remplacées par `pk:evo` · `pk:evox` · `pk:evon` depuis la fiche, P5c)
 - [x] `poke_starter_ok` · `poke_starter_no` (confirmation éphémère du starter, remplacée par `pk:st` · `pk:stp` · `pk:sto`, P5b ; la pêche ouvre ses panneaux par `pk:hub|fish`, `pk:fishc` · `pk:fishr`)
-- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
+- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_accept` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_decline` · `poke_trade_pick`
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 

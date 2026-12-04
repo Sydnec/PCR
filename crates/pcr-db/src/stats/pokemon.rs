@@ -40,6 +40,10 @@ pub enum UserColumn {
     LegendaryCatches,
     /// Le plus de lancers d'un dresseur sur une même apparition : un record.
     MostThrowsOnOneSpawn,
+    Evolutions,
+    /// Les exemplaires sacrifiés à ses évolutions.
+    DuplicatesSpent,
+    EvolutionPoints,
 }
 
 /// Une colonne de `pokemon_ball_stats` (les balls d'un dresseur).
@@ -115,34 +119,7 @@ pub(super) async fn add(
             .execute(conn)
             .await?;
         }
-        Counter::PokemonUser { user, column } => {
-            let d: [i64; 7] = spread(*column as usize, delta);
-            sqlx::query!(
-                "INSERT INTO pokemon_stats
-                        (user_id, throws, catches, points_spent, points_burned, shiny_catches,
-                         legendary_catches, most_throws_on_one_spawn)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                 ON CONFLICT (user_id) DO UPDATE SET
-                   throws = throws + excluded.throws,
-                   catches = catches + excluded.catches,
-                   points_spent = points_spent + excluded.points_spent,
-                   points_burned = points_burned + excluded.points_burned,
-                   shiny_catches = shiny_catches + excluded.shiny_catches,
-                   legendary_catches = legendary_catches + excluded.legendary_catches,
-                   most_throws_on_one_spawn =
-                     MAX(most_throws_on_one_spawn, excluded.most_throws_on_one_spawn)",
-                user,
-                d[0],
-                d[1],
-                d[2],
-                d[3],
-                d[4],
-                d[5],
-                d[6]
-            )
-            .execute(conn)
-            .await?;
-        }
+        Counter::PokemonUser { user, column } => add_user(conn, *user, *column, delta).await?,
         Counter::PokemonBall { user, ball, column } => {
             let d: [i64; 2] = spread(*column as usize, delta);
             sqlx::query!(
@@ -159,6 +136,49 @@ pub(super) async fn add(
         }
         _ => {}
     }
+    Ok(())
+}
+
+/// Une colonne de `pokemon_stats` : à part, la requête a autant de colonnes que la table.
+async fn add_user(
+    conn: &mut SqliteConnection,
+    user: i64,
+    column: UserColumn,
+    delta: i64,
+) -> Result<(), DbError> {
+    let d: [i64; 10] = spread(column as usize, delta);
+    sqlx::query!(
+        "INSERT INTO pokemon_stats
+                        (user_id, throws, catches, points_spent, points_burned, shiny_catches,
+                         legendary_catches, most_throws_on_one_spawn, evolutions, duplicates_spent,
+                         evolution_points)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 ON CONFLICT (user_id) DO UPDATE SET
+                   throws = throws + excluded.throws,
+                   catches = catches + excluded.catches,
+                   points_spent = points_spent + excluded.points_spent,
+                   points_burned = points_burned + excluded.points_burned,
+                   shiny_catches = shiny_catches + excluded.shiny_catches,
+                   legendary_catches = legendary_catches + excluded.legendary_catches,
+                   most_throws_on_one_spawn =
+                     MAX(most_throws_on_one_spawn, excluded.most_throws_on_one_spawn),
+                   evolutions = evolutions + excluded.evolutions,
+                   duplicates_spent = duplicates_spent + excluded.duplicates_spent,
+                   evolution_points = evolution_points + excluded.evolution_points",
+        user,
+        d[0],
+        d[1],
+        d[2],
+        d[3],
+        d[4],
+        d[5],
+        d[6],
+        d[7],
+        d[8],
+        d[9]
+    )
+    .execute(conn)
+    .await?;
     Ok(())
 }
 

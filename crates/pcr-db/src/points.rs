@@ -32,6 +32,8 @@ pub enum Source {
     Shop,
     /// Lancer de ligne à la pêche.
     Fishing,
+    /// Prix d'une évolution.
+    Evolution,
 }
 
 impl Source {
@@ -46,6 +48,7 @@ impl Source {
             Self::Sell => "sell",
             Self::Shop => "shop",
             Self::Fishing => "fishing",
+            Self::Evolution => "evolution",
         }
     }
 }

@@ -102,19 +102,20 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   Réponses privées.
 - `/pk oeuf pondre <parent1> <parent2>` / `/pk oeuf voir` : faire pondre un couple d'une famille à bébé,
   suivre l'œuf (voir [Œufs](oeufs.md)).
-- `/pk evolution <espece> [individu]` : fait évoluer un Pokémon de l'espèce. L'individu est
-  facultatif : sans lui, le bot prend les sacrifices parmi les moins précieux — hors vitrine, les
-  normaux avant les shiny, puis les stériles, puis les plus récents —, fait évoluer le suivant, et ne touche
-  jamais à un verrouillé. Celui qui évolue reste lui-même : même numéro, même ball, même sexe,
-  même fertilité, shiny s'il l'était, et verrouillé s'il l'était — un verrouillé évolue après une
-  confirmation, s'il est choisi. Les autres Pokémon de l'évolution sont des **sacrifices** : des
-  exemplaires de l'espèce, shiny ou non (les normaux partent d'abord), jamais un verrouillé, et il
-  en reste toujours un. Avec un Salamèche et un Salamèche shiny, on peut faire évoluer le shiny
-  avec des bonbons ou des Métamorph : le normal garde l'entrée. Les lignées à embranchement (Évoli)
-  peuvent évoluer au hasard, ou vers une cible choisie pour plus cher — gratuitement avec une
-  Évolyte. Certaines formes ne s'obtiennent qu'avec leur objet : Joliflor, Tarpaud, Roigada,
-  Steelix… (voir [Objets](objets.md#objets-dévolution)). La commande ne propose que les chemins
-  réellement praticables, objets d'évolution compris.
+- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte) : fait évoluer ce Pokémon-là. L'écran dit
+  ce que coûte l'évolution et ne propose que les chemins réellement praticables, objets d'évolution
+  et Métamorph compris ; sans rien à proposer, il dit ce qui manque, avec les chiffres. Celui qui
+  évolue reste lui-même : même numéro, même ball, même sexe, même fertilité, shiny s'il l'était, et
+  verrouillé s'il l'était — un verrouillé évolue après une confirmation. Les autres Pokémon de
+  l'évolution sont des **sacrifices** choisis par le bot : des exemplaires de l'espèce, shiny ou non
+  (les moins précieux d'abord : hors vitrine, les normaux avant les shiny, puis les stériles, puis
+  les plus récents), jamais un verrouillé, et il en reste toujours un. Avec un Salamèche et un
+  Salamèche shiny, on peut faire évoluer le shiny avec des bonbons ou des Métamorph : le normal garde
+  l'entrée. Les lignées à embranchement (Évoli) peuvent évoluer au hasard, ou vers une cible choisie
+  pour plus cher — gratuitement avec une Évolyte. Certaines formes ne s'obtiennent qu'avec leur
+  objet : Joliflor, Tarpaud, Roigada, Steelix… (voir [Objets](objets.md#objets-dévolution)).
+  Sacrifices, objet, points et journal tiennent dans une seule transaction : un refus ou une panne
+  en chemin ne prend rien. Réponse privée.
   **Métamorph sert de joker** : quand il manque des sacrifices, un bouton propose de les remplacer
   par des Métamorph, shiny ou non (les normaux d'abord), un par sacrifice
   (`pokemon.evolution.dittosPerCopy`). Les exemplaires de l'espèce partent d'abord, et il reste
@@ -180,10 +181,9 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   ce qu'on a en trop — `/pk doublons membre` le montre avant de proposer, et `/pk comparer`
   cherche les échanges qui servent aux deux.
   **Kadabra, Machopeur, Gravalanch et Spectrum** arrivent tels quels : l'échange ne les fait plus
-  évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** avec `/pk evolution` — ni points ni
-  sacrifice, à condition qu'il en reste un derrière lui, comme pour toute évolution : l'entrée du
-  Pokédex n'est jamais perdue. Sans individu choisi, `/pk evolution` prend d'abord un reçu en échange
-  (le moins précieux, jamais un verrouillé) : c'est lui qui évolue gratuitement. Le dresseur choisit
+  évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** depuis leur fiche (✨ Évoluer) — ni
+  points ni sacrifice, à condition qu'il en reste un derrière lui, comme pour toute évolution :
+  l'entrée du Pokédex n'est jamais perdue. Le dresseur choisit
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
   proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (`membre` : soi) :
   il revient « reçu en échange », sans l'aide d'un autre dresseur.
@@ -224,8 +224,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est
   **toujours** conservé.
 
-`/pk evolution` et `/pk echange` demandent l'espèce, puis l'individu parmi
-les siens — facultatif pour l'évolution et l'échange. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
+`/pk echange` demande l'espèce, puis l'individu parmi les siens — facultatif. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
 la boîte — pour désigner un Pokémon précis.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte

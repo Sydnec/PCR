@@ -31,7 +31,8 @@
   journal), `pokemon::shop` (quota du jour gardé, livraison, journal des achats), `pokemon::items` (sac :
   `credit` sous plafond, `consume` et `grant_once` écrivent `pokemon_item_log`), `pokemon::units` (balls
   de la boutique, datées), `pokemon::drops` (objets au sol, ramassage gardé, jamais le capteur), `pokemon::starter` (choix et
-  paliers revendiqués par `INSERT OR IGNORE`) ; les touches de pêche vivent dans `pokemon::spawn`
+  paliers revendiqués par `INSERT OR IGNORE`), `pokemon::evolution` (l'individu change d'espèce par un
+  `UPDATE` gardé sur l'espèce attendue, `stock` d'une espèce, journal `pokemon_evolutions`) ; les touches de pêche vivent dans `pokemon::spawn`
   (`insert_touch`, `touch`, `close_fled_touch`).
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des
   variantes est celui des colonnes ; records par `combine`), `record_highlight`, `record_expected_catch`

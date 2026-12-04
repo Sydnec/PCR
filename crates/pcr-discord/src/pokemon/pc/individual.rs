@@ -5,7 +5,10 @@
 
 use pcr_app::{
     error::UseCaseError,
-    pokemon::pc::{self as cases, Individual},
+    pokemon::{
+        generation,
+        pc::{self as cases, Individual},
+    },
 };
 use pcr_core::{
     config::GameConfig,
@@ -13,6 +16,7 @@ use pcr_core::{
     pokemon::{
         dex::Nav,
         display,
+        evolution::{self, Button as Evolution},
         pc::{self as rules, Button},
         sell, species,
     },
@@ -46,7 +50,14 @@ pub(crate) fn open(ctx: &Ctx, viewer: i64, owner: i64, pokemon: i64, from: From)
         Ok(match cases::individual(&ctx.app, owner, pokemon).await {
             Ok(found) => {
                 let config = ctx.app.game_config();
-                Edit::Panel(vec![panel(&config, &found, viewer == owner, from)])
+                let generation = generation(&ctx.app);
+                Edit::Panel(vec![panel(
+                    &config,
+                    generation,
+                    &found,
+                    viewer == owner,
+                    from,
+                )])
             }
             Err(error) => notice(error),
         })
@@ -64,7 +75,7 @@ pub(crate) fn lock(ctx: &Ctx, user: i64, pokemon: i64, from: From) -> Reply {
                 let label = rules::label(found.id, &name_of(&found));
                 let said = rules::lock_text(&label, found.locked);
                 Edit::Panels(vec![
-                    vec![panel(&config, &found, true, from)],
+                    vec![panel(&config, generation(&ctx.app), &found, true, from)],
                     vec![TextDisplayBuilder::new(said).build().into()],
                 ])
             }
@@ -131,13 +142,21 @@ pub(crate) fn renamed(ctx: &Ctx, user: i64, pokemon: i64, from: From, typed: Str
                     renamed.cut_at,
                 );
                 Edit::Panels(vec![
-                    vec![panel(&config, found, true, from)],
+                    vec![panel(&config, generation(&ctx.app), found, true, from)],
                     vec![TextDisplayBuilder::new(said).build().into()],
                 ])
             }
             Err(error) => notice(error),
         })
     })
+}
+
+/// La fiche du Pokémon `pokemon` de `owner`, vue par lui, redessinée après une action (une
+/// évolution) ; `None` : la relecture a échoué, l'appelant dit seulement ce qui s'est passé.
+pub(crate) async fn redraw(ctx: &Ctx, owner: i64, pokemon: i64, from: From) -> Option<Component> {
+    let found = cases::individual(&ctx.app, owner, pokemon).await.ok()?;
+    let config = ctx.app.game_config();
+    Some(panel(&config, generation(&ctx.app), &found, true, from))
 }
 
 /// Un refus ou une lecture ratée laisse le panneau en place, et se dit à sa suite.
@@ -152,7 +171,13 @@ fn notice(error: UseCaseError) -> Edit {
 }
 
 /// La fiche ; `mine` : celui qui la lit en est le propriétaire, et peut verrouiller ou renommer.
-fn panel(config: &GameConfig, individual: &Individual, mine: bool, from: From) -> Component {
+fn panel(
+    config: &GameConfig,
+    generation: u8,
+    individual: &Individual,
+    mine: bool,
+    from: From,
+) -> Component {
     let species = u16::try_from(individual.species)
         .ok()
         .and_then(species::get);
@@ -204,7 +229,7 @@ fn panel(config: &GameConfig, individual: &Individual, mine: bool, from: From) -
 
     let mut row = ActionRowBuilder::new();
     if mine {
-        for button in owner_buttons(config, individual, species, from) {
+        for button in owner_buttons(config, generation, individual, species, from) {
             row = row.component(button);
         }
     }
@@ -229,16 +254,19 @@ fn panel(config: &GameConfig, individual: &Individual, mine: bool, from: From) -
 #[cfg(test)]
 pub(super) fn tests_panel(
     config: &GameConfig,
+    generation: u8,
     individual: &Individual,
     mine: bool,
     from: From,
 ) -> Component {
-    panel(config, individual, mine, from)
+    panel(config, generation, individual, mine, from)
 }
 
-/// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, et la revente s'il en a une.
+/// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, la revente s'il en a une, et
+/// l'évolution si son espèce en a une.
 fn owner_buttons(
     config: &GameConfig,
+    generation: u8,
     individual: &Individual,
     species: Option<&'static species::Species>,
     from: From,
@@ -277,5 +305,21 @@ fn owner_buttons(
         sell::pokemon_price(&config.pokemon, species, individual.shiny)
     });
     buttons.extend(super::super::sell::sheet_button(price, individual.id, from));
+    if let Some(species) = species.filter(|species| evolution::evolves(generation, species)) {
+        buttons.push(
+            ButtonBuilder::new(ButtonStyle::Success)
+                .custom_id(
+                    Evolution::Open {
+                        pokemon: individual.id,
+                        species: species.id,
+                        filter: from.species,
+                        page: from.page,
+                    }
+                    .encode(),
+                )
+                .label("✨ Évoluer")
+                .build(),
+        );
+    }
     buttons
 }

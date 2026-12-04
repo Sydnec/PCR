@@ -121,7 +121,7 @@ fn an_individual_sheet_fits_and_shows_its_owner_s_buttons_only_to_him() {
     let ids_of = |mine| {
         let (mut count, mut text, mut ids) = (0, 0, Vec::new());
         walk(
-            &individual::tests_panel(&config, &individual, mine, from),
+            &individual::tests_panel(&config, 2, &individual, mine, from),
             &mut count,
             &mut text,
             &mut ids,
@@ -141,7 +141,7 @@ fn an_individual_sheet_fits_and_shows_its_owner_s_buttons_only_to_him() {
 }
 
 #[test]
-fn a_free_sellable_pokemon_offers_its_sale_to_its_owner_only() {
+fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     let config = GameConfig::default();
     let from = individual::From {
         species: 0,
@@ -158,7 +158,7 @@ fn a_free_sellable_pokemon_offers_its_sale_to_its_owner_only() {
     let actions = |individual: &Individual, mine| {
         let (mut count, mut text, mut ids) = (0, 0, Vec::new());
         walk(
-            &individual::tests_panel(&config, individual, mine, from),
+            &individual::tests_panel(&config, 1, individual, mine, from),
             &mut count,
             &mut text,
             &mut ids,
@@ -169,7 +169,7 @@ fn a_free_sellable_pokemon_offers_its_sale_to_its_owner_only() {
     };
     assert_eq!(
         actions(&pidgey, true),
-        ["pk:lock", "pk:nick", "pk:sell", "pk:box"]
+        ["pk:lock", "pk:nick", "pk:sell", "pk:evo", "pk:box"]
     );
     assert_eq!(actions(&pidgey, false), ["pk:box"]);
     // Verrouillé ou shiny : pas de revente proposée.
@@ -177,10 +177,25 @@ fn a_free_sellable_pokemon_offers_its_sale_to_its_owner_only() {
         locked: true,
         ..pidgey.clone()
     };
-    assert_eq!(actions(&locked, true), ["pk:lock", "pk:nick", "pk:box"]);
+    assert_eq!(
+        actions(&locked, true),
+        ["pk:lock", "pk:nick", "pk:evo", "pk:box"]
+    );
     let shiny = Individual {
         shiny: true,
+        ..pidgey.clone()
+    };
+    assert_eq!(
+        actions(&shiny, true),
+        ["pk:lock", "pk:nick", "pk:evo", "pk:box"]
+    );
+    // Sans évolution (Tauros), pas de bouton « Évoluer ».
+    let tauros = Individual {
+        species: 128,
         ..pidgey
     };
-    assert_eq!(actions(&shiny, true), ["pk:lock", "pk:nick", "pk:box"]);
+    assert_eq!(
+        actions(&tauros, true),
+        ["pk:lock", "pk:nick", "pk:sell", "pk:box"]
+    );
 }
