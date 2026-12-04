@@ -103,6 +103,7 @@ pub(crate) fn bet_message(view: &View, role: Option<u64>) -> Rendered {
     Rendered {
         components,
         ping_roles: role.and_then(Id::new_checked).into_iter().collect(),
+        ping_users: Vec::new(),
     }
 }
 
@@ -208,6 +209,7 @@ pub(crate) fn result_message(view: &View) -> Option<Rendered> {
     Some(Rendered {
         components,
         ping_roles: Vec::new(),
+        ping_users: Vec::new(),
     })
 }
 

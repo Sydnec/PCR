@@ -102,6 +102,7 @@ pub(super) fn ended(config: &GameConfig, view: &View, caught: bool) -> Rendered 
     Rendered {
         components: vec![container.build().into()],
         ping_roles: Vec::new(),
+        ping_users: Vec::new(),
     }
 }
 

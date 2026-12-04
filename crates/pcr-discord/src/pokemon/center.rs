@@ -87,6 +87,7 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
         Ok(Some(Rendered {
             components: vec![container.build().into()],
             ping_roles: Vec::new(),
+            ping_users: Vec::new(),
         }))
     })
 }

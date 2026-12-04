@@ -31,6 +31,7 @@ pub(crate) fn render(app: &App, id: i64) -> RenderFuture<'_> {
         Ok(drops::view(app, id).await?.map(|view| Rendered {
             components: components(id, &view),
             ping_roles: Vec::new(),
+            ping_users: Vec::new(),
         }))
     })
 }
