@@ -78,12 +78,14 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   comme sa lettre de base (« é » demande E), et les chiffres, la ponctuation, les emojis et les
   mentions ne demandent rien et ne se dessinent pas. Refus privé qui nomme les lettres manquantes.
   Au plus `pokemon.unownText.maxLetters` lettres.
-- `/pk doublons [membre] [pokemon] [evolutions]` : les espèces qu'un dresseur a en plusieurs
-  exemplaires, dans l'ordre du Pokédex, et combien peuvent s'échanger — tout sauf un par espèce,
-  hors verrouillés 🛡️. Avec une espèce, l'inverse : les dresseurs qui l'ont en double, ceux qui
-  peuvent en céder le plus d'abord. Dans les deux sens, un doublon dont tous les exemplaires en trop
-  sont verrouillés n'apparaît pas. Réponse privée, page par page.
-  - `evolutions` met de côté 🧬 ce qu'il faut pour les évolutions qui manquent au Pokédex du
+- **🔁 Doublons** (Mon aventure, la sienne ou celle d'un autre) : les espèces qu'un dresseur a en
+  plusieurs exemplaires, dans l'ordre du Pokédex, et combien peuvent s'échanger — tout sauf un par
+  espèce, hors verrouillés 🛡️. Chez soi, le menu **💰 Revendre en lot** revend les normaux d'une
+  espèce (les moins précieux d'abord, jamais un shiny ni le dernier), la quantité dans une fenêtre.
+  **🔁 Qui l'a en double**, sous la fiche de `/pokedex <espèce>` : l'inverse, les dresseurs qui l'ont
+  en double, ceux qui peuvent en céder le plus d'abord. Dans les deux sens, un doublon dont tous les
+  exemplaires en trop sont verrouillés n'apparaît pas. Réponse privée, page par page.
+  - **🧬 Garder de quoi évoluer** met de côté 🧬 ce qu'il faut pour les évolutions qui manquent au Pokédex du
     dresseur affiché, lignée entière : s'il manque Florizarre, assez d'Herbizarre pour le faire
     évoluer, et assez de Bulbizarre pour faire ces Herbizarre. Le compte suit le tarif des
     évolutions sans objet ni Métamorph — avec le sien pour une forme qui n'existe qu'avec un objet
