@@ -90,7 +90,7 @@ l'objet suit son capteur, ou part avec le fuyard.
 ## Objets d'évolution
 
 **Un objet d'évolution tient lieu d'un sacrifice**, et le prix en points reste celui du stade —
-sauf l'Évolyte, gratuite comme les pierres qu'elle remplace. `/pk evolution` propose un bouton par objet utilisable qu'on a
+sauf l'Évolyte, gratuite comme les pierres qu'elle remplace. L'écran ✨ Évoluer d'une fiche propose un bouton par objet utilisable qu'on a
 en poche, et le site une image à cliquer dans la bande d'évolution.
 
 - **L'Évolyte laisse choisir, et ne coûte aucun point** (`freePoints`). Sur Évoli, choisir sa forme

@@ -1,0 +1,4 @@
+type = "feature"
+name = "Évolution depuis la fiche"
+description = "Un Pokémon évolue depuis sa fiche (`/pokemon` › Boîte) : ✨ Évoluer montre ce que ça coûte, propose tes objets d'évolution et Métamorph quand ils aident, laisse choisir la forme d'Évoli, et redessine la fiche sous sa nouvelle forme. Plus besoin de `/pk evolution`."
+announce = true

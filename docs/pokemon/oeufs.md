@@ -13,7 +13,7 @@ génération 2 (voir [Générations](README.md#générations)).
   deux parents, quel que soit le sexe de l'autre** — jamais les deux. C'est la seule façon de faire
   pondre Kicklee, Tygnon et Kapoera (tous mâles), ou Lippoutou (toujours femelle). Une fois le
   premier parent choisi, l'autocomplétion ne propose que ses partenaires possibles. Métamorph sert
-  aussi de joker dans les évolutions (voir [`/pk evolution`](README.md#commandes)).
+  aussi de joker dans les évolutions (voir [✨ Évoluer](README.md#commandes)).
 - **Les parents restent**, mais **chacun ne pond qu'une fois dans sa vie** : il devient stérile.
 - **Un seul œuf à la fois** par dresseur, et **un œuf par jour** au plus (`eggs.perDay`), même si
   le précédent a éclos : le compteur repart à minuit UTC, comme la loterie.

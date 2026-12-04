@@ -31,9 +31,8 @@ d'une espèce ; son menu ouvre la fiche de chacun.
 ## Le numéro
 
 Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans la boîte et sur sa fiche. Il ne
-change jamais, même quand le Pokémon évolue ou change de dresseur. `/pk evolution` et `/pk echange`
-demandent l'espèce, puis l'individu parmi les siens, désigné par son
-numéro — facultatif pour l'évolution, où le bot choisit sinon. Un Pokémon se revend depuis sa fiche. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
+change jamais, même quand le Pokémon évolue ou change de dresseur. Un Pokémon évolue depuis sa fiche ; `/pk echange`
+demande l'espèce, puis l'individu parmi les siens, désigné par son numéro. Un Pokémon se revend depuis sa fiche. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
 qu'on tape `#`.
 
 Sur le [site](../site.md#boîte-pc), chacun range aussi ses Pokémon dans les boîtes de son PC et
@@ -65,9 +64,7 @@ verrouillé.
 
 - **Revente** : un individu précis, ou `quantite` normaux de l'espèce choisis par le bot. Un shiny
   se choisit, il ne part jamais dans le lot.
-- **Évolution** : on choisit l'individu qui **évolue**, ou on laisse le bot faire : il prend
-  d'abord les sacrifices, puis fait évoluer le suivant dans le même ordre, jamais un verrouillé.
-  Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
+- **Évolution** : on fait évoluer un individu depuis sa fiche (✨ Évoluer). Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
   n'importe quel sexe et de n'importe quelle variante, sont choisis par le bot et disparaissent.
 - **Échange** : ce qu'on donne se désigne (`mon_individu`), fertilité comprise — qui reçoit une
   femelle fertile doit pouvoir compter dessus : si elle pond ou est verrouillée entre-temps,
