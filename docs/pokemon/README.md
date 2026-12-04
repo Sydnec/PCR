@@ -19,8 +19,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
-  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique** et ses
-  **🎣 cannes**, et le
+  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique**, ses
+  **🎣 cannes**, un brouillon d'**🤝 Échanges**, et le
   **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
 - `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
@@ -39,6 +39,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     (`pokemon.lockByDefault`), y compris reçus en échange.
   - Sur sa fiche, **💰 Revendre** le vend à son prix (affiché sur le bouton), après une
     confirmation : jamais un verrouillé, un shiny ou un légendaire, ni le dernier de son espèce.
+  - Sur sa fiche, **🤝 Échanger** ouvre un brouillon d'échange qui le donne (pas un verrouillé).
   - Sur sa fiche aussi, **✏️ Renommer** lui donne un surnom, ou le retire (champ vide). Le même que
     sur le [site](../site.md), par la même fonction : limite `pokemon.pc.nicknameLength`, ancien
     surnom rappelé pour pouvoir le remettre. Il apparaît devant l'espèce dans la boîte et dans la
@@ -123,33 +124,33 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   (`pokemon.evolution.dittosPerCopy`). Les exemplaires de l'espèce partent d'abord, et il reste
   toujours un Métamorph. Il n'est jamais pris sans qu'on le demande, et le choix de la forme
   (Évoli) reste possible avec lui.
-- `/pk echange [membre]` + de quoi remplir **chaque côté** : un Pokémon, des points ou un objet.
-  - **Sans `membre`, l'offre est ouverte à tous** : publiée sans mention, sans bouton « Refuser ».
+- **Échanger** : un Pokémon, des points ou un objet de **chaque côté**, préparés dans un
+  **brouillon privé** qui s'ouvre de trois façons : **🤝 Échanges** au Centre Pokémon (ouvert à tous,
+  « à son choix » par défaut), **🤝 Échanger** sur la fiche d'un de ses Pokémon (déjà donné, ouvert à
+  tous) et le clic droit sur un membre › Applications › **Échanger** (vers lui, 0 point demandé par
+  défaut). Le menu du brouillon choisit ou retire le destinataire ; sans destinataire, l'offre est
+  ouverte à tous. « Ce que je donne » et « Ce que je demande » proposent un Pokémon, un objet, des
+  points, rien ou (pour ce qu'on demande) « à son choix », avec des menus et des fenêtres de saisie
+  (recherche d'une espèce ou d'un objet, montant, quantité, individu qu'on donne). Chaque côté se
+  contrôle dès qu'on le choisit, et de nouveau à « Proposer », qui publie l'offre dans le salon du
+  clic en mentionnant son destinataire. Le brouillon dure 15 minutes (`pokemon.trade.draftMinutes`).
+  Deux clics rapprochés sur « Proposer » ne publient qu'une offre.
+  - **Ouverte à tous**, l'offre est publiée sans mention, sans bouton « Refuser ».
     **Le premier qui accepte l'emporte** (deux clics simultanés, un seul échange), jamais son
     auteur. S'il lui manque ce qui est demandé, ou s'il dépasserait une limite (Master Ball,
     cannes), lui seul lit le refus et l'offre reste ouverte aux autres. Ce qu'on demande se
     choisit dans tout le Pokédex ouvert et les objets échangeables : c'est celui qui accepte qui
-    doit l'avoir. Sans `je_recois`, elle est **« à son choix »** : chacun fait sa proposition par
-    contre-offre ; `je_recois: 0` en fait un cadeau que le premier venu prend.
+    doit l'avoir. « À son choix », chacun fait sa proposition par contre-offre ; « Rien » demandé
+    en fait un cadeau que le premier venu prend.
   - **N'importe qui, sauf l'auteur, peut contre-proposer** à une offre ouverte : sa contre-offre
     part vers l'auteur seul, et l'offre ouverte **reste ouverte**. Acceptée directement, elle
     annule les contre-offres encore en attente ; une contre-offre acceptée (même après plusieurs
     allers-retours) la ferme en **« 🤝 Conclu par une contre-offre »**, avec le nom de l'autre
     dresseur, et annule les autres.
-  - **Sans autre option**, `/pk echange membre:@x` (ou `/pk echange` seul, ouvert à tous, « à son
-    choix » par défaut) ouvre un **brouillon privé** : « Ce que je donne »
-    et « Ce que je demande » proposent un Pokémon, un objet, des points ou rien, avec des menus et
-    des fenêtres de saisie (recherche d'une espèce ou d'un objet, montant, quantité, individu qu'on
-    donne). « Proposer » publie la même offre que la commande, après avoir revérifié les deux côtés.
-    Le brouillon est privé et dure 15 minutes (`pokemon.trade.draftMinutes`).
-  - Chaque côté tient en une seule option, `je_donne` / `je_recois`, qui accepte une espèce, un objet
-    ou des points. Un **nombre tapé** vaut des points : `je_donne: 3000`. Une quantité d'objet se
-    tape devant son nom : `je_donne: 3 bonbon` (1 par défaut quand on choisit l'objet dans la
-    liste). `mon_individu` désigne un individu précis de l'espèce que tu donnes. Pas de mélange
-    dans un côté. `0` (ou « Rien ») fait un cadeau : `je_donne: 0` pour demander sans rien donner,
-    `je_recois: 0` pour offrir sans rien demander. **Sans `je_recois`, l'offre demande 0 point**, et
-    « Ce que je demande » du brouillon part de 0 point.
-  - Sans `mon_individu`, c'est le moins précieux de l'espèce qui part, le plus récent à égalité.
+  - « Rien (0 point) » d'un côté fait un cadeau : rien donné pour demander, rien demandé pour
+    offrir. Deux côtés à 0 point, ou rien offert contre « à son choix », ne font pas d'offre.
+  - Sans individu choisi, c'est le moins précieux de l'espèce qui part, le plus récent à égalité,
+    désigné dès l'offre.
     Le Pokémon demandé ne se désigne que par son espèce : **le destinataire choisit lequel**,
     parmi ses Pokémon libres, dans un menu privé qui s'ouvre quand il clique sur « Accepter ».
   - Tous les objets s'échangent, sauf les charmes : ils se gagnent en complétant un Pokédex, et un
@@ -158,14 +159,14 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     Pokémon doivent toujours être là, sinon l'offre échoue en disant ce qui manque (« tu en as 1,
     il en faut 2 »), sans rien perdre ni créer.
   - **Contre-offre** : le destinataire d'une offre en cours peut cliquer sur **« Contre-offre »**.
-    Un brouillon privé s'ouvre avec les côtés inversés (il donne ce qu'on lui demandait, il demande
+    Le brouillon privé s'ouvre avec les côtés inversés (il donne ce qu'on lui demandait, il demande
     ce qu'on lui offrait), et il change ce qu'il veut des deux côtés avant d'envoyer. L'offre
     d'origine devient **« ↩️ Contre-offre »**, boutons retirés, et la nouvelle part dans l'autre sens,
     avec son échéance neuve, en mentionnant l'ancien auteur. Il peut accepter, refuser ou contrer à
     son tour, sans limite. Si l'offre d'origine a été acceptée, refusée, annulée ou a expiré entre-temps,
     la contre-offre est refusée et rien n'est créé.
-  - **« 🎁 À son choix »** : pour ce qu'on reçoit (`je_recois`, ou « Ce que je demande » du brouillon),
-    on peut ne rien préciser. L'offre se lit « @A propose X à @B, contre ce qu'il voudra » et ne
+  - **« 🎁 À son choix »** : pour ce qu'on reçoit (« Ce que je demande » du brouillon), on peut ne
+    rien préciser. L'offre se lit « @A propose X à @B, contre ce qu'il voudra » et ne
     s'accepte pas telle quelle : à la place d'« Accepter », le destinataire clique sur **« Faire une
     proposition »**, ce qui ouvre la même contre-offre, avec ce qu'on lui offrait déjà demandé et ce
     qu'il donne à choisir (Pokémon, objet ou points, avec les mêmes contrôles qu'un échange
@@ -180,15 +181,16 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   **Seuls les doublons s'échangent** : contrairement
   aux jeux, avoir capturé un Pokémon ne suffit pas à le garder au Pokédex, il faut le posséder. Il
   en reste toujours au moins un de chaque espèce, shiny ou non, et l'autocomplétion ne propose que
-  ce qu'on a en trop — 🔁 Doublons le montre avant de proposer, et clic droit › Comparer
+  ce qu'on a en trop — la recherche du brouillon ne propose que ça, 🔁 Doublons le montre avant de
+  proposer, et clic droit › Comparer
   cherche les échanges qui servent aux deux.
   **Kadabra, Machopeur, Gravalanch et Spectrum** arrivent tels quels : l'échange ne les fait plus
   évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** depuis leur fiche (✨ Évoluer) — ni
   points ni sacrifice, à condition qu'il en reste un derrière lui, comme pour toute évolution :
   l'entrée du Pokédex n'est jamais perdue. Le dresseur choisit
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
-  proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (`membre` : soi) :
-  il revient « reçu en échange », sans l'aide d'un autre dresseur.
+  proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (clic droit ›
+  Échanger sur soi) : il revient « reçu en échange », sans l'aide d'un autre dresseur.
 - **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
   contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
   l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
@@ -223,7 +225,6 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est
   **toujours** conservé.
 
-`/pk echange` demande l'espèce, puis l'individu parmi les siens — facultatif.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte
   d'annonce et mention de rôle.

@@ -21,14 +21,15 @@ use crate::{
 /// Le rouge du Pokédex : le Centre est la porte d'entrée du jeu.
 const RED: u32 = 0xcc_00_00;
 
-/// Un bouton du Centre, pour celui qui clique.
-pub(crate) fn component(ctx: &Ctx, user: i64, button: Button) -> Reply {
+/// Un bouton du Centre, pour celui qui clique ; `channel` : où un échange sera publié.
+pub(crate) fn component(ctx: &Ctx, user: i64, button: Button, channel: Option<i64>) -> Reply {
     match button {
         Button::Pokedex => dex::open(ctx, user),
         Button::Adventure => adventure::open(ctx, user, user),
         Button::Lottery => lottery::play(ctx, user),
         Button::Shop => shop::open(ctx, user),
         Button::Fishing => fishing::open(ctx, user),
+        Button::Trades => super::trades::open(ctx, user, None, channel),
     }
 }
 
@@ -51,7 +52,8 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
              🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom, \
              revente), ton sac, ton starter de génération.\n\
              🎰 **Loterie** : un tirage par jour, un lot ou rien.\n\
-             🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n",
+             🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n\
+             🤝 **Échanges** : prépare une offre, pour un dresseur ou ouverte à tous.\n",
         );
         let _ = write!(
             text,
@@ -72,18 +74,16 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
             .component(button(Button::Lottery, "🎰 Loterie"))
             .component(button(Button::Shop, "🛒 Boutique"))
             .component(button(Button::Fishing, "🎣 Pêcher"));
-        // Cinq boutons par rangée au plus : le lien du site passe à la suivante.
-        let site = view
-            .site
-            .as_ref()
-            .map(|site| ActionRowBuilder::new().component(adventure::site_button(site)));
-        let mut container = ContainerBuilder::new()
+        // Cinq boutons par rangée au plus : les échanges et le lien du site passent à la suivante.
+        let mut second = ActionRowBuilder::new().component(button(Button::Trades, "🤝 Échanges"));
+        if let Some(site) = &view.site {
+            second = second.component(adventure::site_button(site));
+        }
+        let container = ContainerBuilder::new()
             .accent_color(Some(RED))
             .component(TextDisplayBuilder::new(text).build())
-            .component(row.build());
-        if let Some(site) = site {
-            container = container.component(site.build());
-        }
+            .component(row.build())
+            .component(second.build());
         Ok(Some(Rendered {
             components: vec![container.build().into()],
             ping_roles: Vec::new(),

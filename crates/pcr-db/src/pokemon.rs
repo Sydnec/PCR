@@ -19,5 +19,6 @@ pub mod shop;
 pub mod spawn;
 pub mod starter;
 pub mod throws;
+pub mod trade_drafts;
 pub mod trades;
 pub mod units;

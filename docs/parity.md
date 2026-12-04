@@ -97,7 +97,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk info pokemon` — Fiche d'un Pokémon : type, rareté, difficulté, sexes et lignée évolutive → **/pokedex <espèce>**
 - [x] `/pk classement` — Classement des meilleurs dresseurs → **Centre › Pokédex › Classement** (bouton « 🏆 Classement » du Pokédex)
 - [x] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer** (P5c)
-- [ ] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
+- [x] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
 - [x] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
 - [x] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
 - [x] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
@@ -308,6 +308,16 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   ne peut pas écrire la laisse sans message jusqu'à son échéance ;
 - se comparer à soi n'est plus possible, donc ni s'échanger un Pokémon à soi-même par là.
 
+Écarts assumés des échanges, seconde partie (P5f) :
+
+- `/pk echange` et ses options disparaissent : le brouillon est la seule porte (Centre › 🤝 Échanges,
+  fiche › 🤝 Échanger, clic droit › Échanger, « Contre-offre ») ; son menu de membre choisit ou retire
+  le destinataire, au lieu de l'option `membre` ;
+- une recherche du brouillon filtre sans accents ni ponctuation, comme celle des espèces ;
+- « Proposer » fait tout dans une transaction : l'offre contrée se ferme avec la naissance de la
+  contre-offre, et un doublon laisse les deux intactes (la v1 rouvrait l'offre contrée après coup) ;
+- un individu désigné qui n'est pas (ou plus) chez son dresseur a son propre refus, avec son numéro.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -342,8 +352,10 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_box` (boîte éphémère, remplacée par `pk:box` · `pk:boxi` · `pk:boxf`, la fiche d'un Pokémon par `pk:lock` · `pk:nick`, Mon aventure par `pk:adv` · `pk:bag` · `pk:advd`, le Centre par `pk:hub`, P4f ; les panneaux v1 répondent « panneau expiré »)
 - [x] `poke_evo` · `poke_evo_cancel` · `poke_evo_pick` (réponses éphémères de `/pk evolution`, remplacées par `pk:evo` · `pk:evox` · `pk:evon` depuis la fiche, P5c)
 - [x] `poke_starter_ok` · `poke_starter_no` (confirmation éphémère du starter, remplacée par `pk:st` · `pk:stp` · `pk:sto`, P5b ; la pêche ouvre ses panneaux par `pk:hub|fish`, `pk:fishc` · `pk:fishr`)
-- [x] `poke_trade_accept` · `poke_trade_decline` · `poke_trade_cancel` · `poke_trade_pick` (message public d'une offre et menu privé du destinataire, `pcr_core::pokemon::trades::Button`, P5f ; « Proposer cet échange » de la comparaison : `pk:cmpo`)
-- [ ] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` · `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` · `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` · `poke_trade_counter`
+- [x] `poke_trade_accept` · `poke_trade_decline` · `poke_trade_cancel` · `poke_trade_counter` · `poke_trade_pick` (message public d'une offre et menu privé du destinataire, `pcr_core::pokemon::trades::Button`, P5f ; « Proposer cet échange » de la comparaison : `pk:cmpo`)
+- [x] `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` (brouillon privé, remplacé par `pk:tds` · `pk:tdb` · `pk:tdg` · `pk:tdc` · `pk:tdk` · `pk:tdp` · `pk:tdi` · `pk:tdu` · `pk:tdpts` · `pk:tdf`, et `pk:tdx` depuis la fiche, `pk:hub|trade` depuis le Centre, `pcr_core::pokemon::trades::draft::Button`, P5f ; les brouillons de la v1 répondent « panneau expiré »)
+- [x] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` (panneaux éphémères de la comparaison et des doublons, remplacés par `pk:cmp…` et `pk:dup…`, P5e ; les panneaux v1 répondent « panneau expiré »)
+- [ ] `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` · `poke_showcase_share` 
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 

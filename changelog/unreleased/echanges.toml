@@ -1,4 +1,4 @@
 type = "feature"
 name = "Échanges"
-description = "Dans la comparaison (clic droit › Comparer), 🤝 Proposer cet échange publie l'offre dans le salon : l'autre dresseur choisit lequel de ses Pokémon il donne en acceptant. Le message d'une offre se met à jour tout seul (acceptée, refusée, annulée, expirée), même après un redémarrage du bot, et un échange se fait entièrement ou pas du tout."
+description = "`/pk echange` devient un brouillon privé : 🤝 Échanges au Centre Pokémon (ouvert à tous), 🤝 Échanger sur la fiche d'un Pokémon, ou clic droit sur un membre › Échanger. Choisis ce que chacun donne (Pokémon, objet, points, rien ou « à son choix »), puis Proposer. Contre-offre depuis le message de l'offre, et 🤝 Proposer cet échange dans la comparaison. Le message d'une offre se met à jour tout seul, même après un redémarrage, et un échange se fait entièrement ou pas du tout."
 announce = true

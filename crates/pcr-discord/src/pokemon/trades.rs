@@ -24,12 +24,55 @@ use twilight_util::builder::message::{
     TextDisplayBuilder,
 };
 
+mod draft;
+mod screens;
+
+pub(crate) use draft::{component as draft_component, modal as draft_modal, open};
+
 use crate::{
     Ctx,
-    interactions::{EXPIRED, Edit, Reply},
+    interactions::{Edit, Reply},
     public_messages::{RenderFuture, Rendered},
     ui,
 };
+
+/// Le nom de la commande de clic droit.
+pub const USER_COMMAND: &str = "Échanger";
+
+/// Le clic droit › Échanger (une commande de membre n'a pas de description).
+pub fn user_command() -> twilight_model::application::command::Command {
+    twilight_util::builder::command::CommandBuilder::new(
+        USER_COMMAND,
+        "",
+        twilight_model::application::command::CommandType::User,
+    )
+    .build()
+}
+
+/// Le clic droit › Échanger : un brouillon vers ce membre ; un bot ne collectionne rien.
+pub fn user(
+    ctx: &Ctx,
+    interaction: &twilight_model::application::interaction::Interaction,
+    data: &twilight_model::application::interaction::application_command::CommandData,
+) -> Reply {
+    let (Some(viewer), Some(target)) = (interaction.author_id(), data.target_id) else {
+        return ui::ephemeral_text(crate::interactions::EXPIRED).into();
+    };
+    let bot = data
+        .resolved
+        .as_ref()
+        .and_then(|resolved| resolved.users.get(&target.cast()))
+        .is_some_and(|user| user.bot);
+    if bot {
+        return ui::ephemeral_text(rules::draft::BOT).into();
+    }
+    let channel = interaction
+        .channel
+        .as_ref()
+        .map(|channel| crate::id(channel.id.get()));
+    let (viewer, target) = (crate::id(viewer.get()), crate::id(target.get()));
+    open(ctx, viewer, Some(target), channel)
+}
 
 /// Le message d'une offre (`public_messages` de type `trade`). Le destinataire est appelé tant que
 /// l'offre l'attend : une réécriture ne notifie personne, seule la publication le fait.
@@ -104,21 +147,38 @@ fn button(
         .build()
 }
 
-/// Accepter, Refuser (sauf ouverte à tous : personne pour la refuser), Annuler ; grisés une fois
-/// l'offre close. « À son choix » ne s'accepte pas tel quel.
+/// Accepter et Contre-offre (« Faire une proposition » seul pour une offre « à son choix »),
+/// Refuser (sauf ouverte à tous : personne pour la refuser), Annuler ; grisés une fois l'offre close.
 fn buttons(view: &View) -> Component {
     let trade = &view.trade;
     let id = trade.id;
     let closed = trade.status != Status::Pending;
     let mut row = ActionRowBuilder::new();
-    if !matches!(trade.request, Side::Open) {
+    let counter = Button::Counter { trade: id }.encode();
+    if matches!(trade.request, Side::Open) {
         row = row.component(button(
-            Button::Accept { trade: id }.encode(),
-            "Accepter",
-            "✅",
+            counter,
+            rules::PROPOSAL_LABEL,
+            "↩️",
             ButtonStyle::Success,
             closed,
         ));
+    } else {
+        row = row
+            .component(button(
+                Button::Accept { trade: id }.encode(),
+                "Accepter",
+                "✅",
+                ButtonStyle::Success,
+                closed,
+            ))
+            .component(button(
+                counter,
+                rules::COUNTER_LABEL,
+                "↩️",
+                ButtonStyle::Primary,
+                closed,
+            ));
     }
     if !trade.open_offer {
         row = row.component(button(
@@ -162,8 +222,15 @@ fn refused(error: UseCaseError) -> Edit {
     }
 }
 
-/// Un bouton du message d'une offre, ou le menu du destinataire (`values`).
-pub(crate) async fn component(ctx: &Ctx, user: i64, button: Button, values: &[String]) -> Reply {
+/// Un bouton du message d'une offre, ou le menu du destinataire (`values`) ; `channel` : où une
+/// contre-offre sera publiée.
+pub(crate) async fn component(
+    ctx: &Ctx,
+    user: i64,
+    button: Button,
+    values: &[String],
+    channel: Option<i64>,
+) -> Reply {
     let app = ctx.app.clone();
     match button {
         Button::Decline { trade } | Button::Cancel { trade } => {
@@ -208,8 +275,8 @@ pub(crate) async fn component(ctx: &Ctx, user: i64, button: Button, values: &[St
                 )
             })
         }
-        // La contre-offre vient avec le brouillon.
-        Button::Counter { .. } => ui::ephemeral_text(EXPIRED).into(),
+        // La contre-offre s'écrit dans un brouillon privé : rien ne change avant « Proposer ».
+        Button::Counter { trade } => draft::counter(ctx, user, trade, channel),
     }
 }
 

@@ -39,8 +39,9 @@
   droit › Comparer, menus des deux côtés, `paging_buttons` partagé avec les doublons),
   `compare/lists.rs` (avec qui échanger, à qui il manque), `compare/propose.rs` (🤝 Proposer cet
   échange, publié dans le salon du clic) ; échanges : `pokemon/trades.rs` (rendu du message `trade`,
-  `poke_trade_*` routés par `pokemon::component`, menu privé du destinataire ; balayage des offres
-  échues lancé dans `lib.rs`).
+  `poke_trade_*` routés par `pokemon::component`, menu privé du destinataire, clic droit › Échanger ;
+  balayage des offres échues lancé dans `lib.rs`), `trades/draft.rs` (brouillon `pk:td…` : Centre ›
+  🤝 Échanges, fiche › 🤝 Échanger, contre-offre) et `trades/screens.rs` (ses écrans et fenêtres).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

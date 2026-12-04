@@ -331,5 +331,19 @@ fn owner_buttons(
     if lays {
         buttons.push(super::super::eggs::lay_button(individual.id, from));
     }
+    // Un verrouillé ne part jamais : pas d'échange à lui proposer.
+    if config.pokemon.enabled && !individual.locked {
+        buttons.push(
+            ButtonBuilder::new(ButtonStyle::Secondary)
+                .custom_id(
+                    pcr_core::pokemon::trades::draft::Button::FromPokemon {
+                        pokemon: individual.id,
+                    }
+                    .encode(),
+                )
+                .label("🤝 Échanger")
+                .build(),
+        );
+    }
     buttons
 }

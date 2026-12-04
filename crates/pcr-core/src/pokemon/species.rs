@@ -106,7 +106,7 @@ pub fn find(query: &str, generation: u8) -> Option<&'static Species> {
 }
 
 /// Un nom réduit à ses lettres et chiffres ASCII, accents ôtés (ce que faisait la normalisation NFD).
-fn search_key(text: &str) -> String {
+pub fn search_key(text: &str) -> String {
     text.chars()
         .flat_map(char::to_lowercase)
         .filter_map(|c| match c {

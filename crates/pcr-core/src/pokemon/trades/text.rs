@@ -17,6 +17,8 @@ pub const READ_FAILED: &str = "❌ Erreur base de données.";
 pub const DUPLICATE: &str = "❌ Tu as déjà proposé cet échange : il attend encore sa réponse.";
 pub const DONE: &str = "✅ Échange effectué.";
 pub const EXPIRED: &str = "⌛ Cette offre a expiré.";
+pub const COUNTER_LABEL: &str = "Contre-offre";
+pub const PROPOSAL_LABEL: &str = "Faire une proposition";
 pub const FAILED_NOTE: &str = "Un des deux côtés n'était plus disponible.";
 
 /// Titre et couleur d'un statut.

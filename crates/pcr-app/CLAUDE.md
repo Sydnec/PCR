@@ -62,7 +62,10 @@
   `create` (dans la transaction de l'appelant, doublon refusé), `close` (refus, annulation), `accept`
   (`trades/accept.rs` : tout vérifier puis tout écrire, `accept/sides.rs` ; famille d'une offre
   ouverte à tous), `propose_swap` (bouton de la comparaison), `expire_due` et `run` (balayage toutes
-  les 5 min, lancé par `pcr-discord`), `announce`.
+  les 5 min, lancé par `pcr-discord`), `announce`. `pokemon::trades::draft` : brouillon (`open`,
+  `open_giving`, `open_counter`, `show`, `choose` après `draft/check.rs`, `retarget`, `cancel`,
+  recherches de `draft/find.rs`) et `propose` (`draft/propose.rs` : contre-offre et nouvelle offre
+  dans la même transaction).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).
