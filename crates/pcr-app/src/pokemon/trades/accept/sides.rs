@@ -100,8 +100,11 @@ pub(super) async fn check(
         Side::Pokemon(creature) => {
             // Un individu choisi par celui qui accepte prime sur le groupe, shiny compris.
             let id = creature.pokemon.or(pick);
+            // Choisi dans le menu, l'individu remplace tout le groupe (sexe, fertilité, shiny).
+            let chosen = creature.pokemon.is_none() && pick.is_some();
             let shiny = id.is_none().then_some(creature.shiny);
-            let sex = creature.sex.map(species::Sex::code);
+            let sex = creature.sex.filter(|_| !chosen).map(species::Sex::code);
+            let fertile = creature.fertile.filter(|_| !chosen);
             let found = store::pick(
                 tx,
                 owner,
@@ -109,7 +112,7 @@ pub(super) async fn check(
                 shiny,
                 id,
                 sex,
-                creature.fertile,
+                fertile,
             )
             .await?;
             found.map(Taken::Pokemon).ok_or(Shortage::Pokemon)

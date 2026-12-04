@@ -12,7 +12,6 @@ pub const NO_DECLINE: &str = "❌ Une offre ouverte à tous ne se refuse pas : l
 pub const NOT_FOR_YOU: &str = "❌ Cet échange ne t'est pas destiné.";
 pub const OPEN_CHOICE: &str = "❌ Cette offre est à ton choix : propose d'abord ce que tu donnes \
                                (« Faire une proposition »).";
-pub const OWN_ACCEPT: &str = "❌ Tu ne peux pas accepter ta propre offre.";
 pub const PICK_LIST: &str = "❌ Choisis un Pokémon dans la liste.";
 pub const READ_FAILED: &str = "❌ Erreur base de données.";
 pub const DUPLICATE: &str = "❌ Tu as déjà proposé cet échange : il attend encore sa réponse.";

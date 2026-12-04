@@ -13,6 +13,7 @@ use pcr_db::{
     Conn, DbError,
     pokemon::{pc::Individual, trades as store},
     public_messages,
+    stats::{Counter, UserColumn},
 };
 use rand::Rng;
 
@@ -152,6 +153,11 @@ pub async fn accept(
         .unwrap_or(trade);
     tx.commit().await.map_err(DbError::from)?;
     app.public_messages_changed();
+    for user in [trade.from, receiver] {
+        let column = UserColumn::Trades;
+        app.stats
+            .add(app.clock.now(), Counter::PokemonUser { user, column }, 1);
+    }
     tracing::info!(
         trade = id,
         from = trade.from,
@@ -163,13 +169,11 @@ pub async fn accept(
 
 /// Celui qui reçoit l'offre : son destinataire, ou le premier venu d'une offre ouverte à tous.
 fn taker(trade: &Trade, user: i64, pick: Option<i64>) -> Result<i64, UseCaseError> {
-    if matches!(trade.request, Side::Open) {
-        return Err(UseCaseError::refused(rules::OPEN_CHOICE));
-    }
     if trade.is_open_to_all() {
         if user == trade.from {
+            // Le menu de l'auteur lui-même ne lui était pas destiné (v1).
             let text = if pick.is_some() {
-                rules::OWN_ACCEPT
+                rules::NOT_FOR_YOU
             } else {
                 rules::OWN_OFFER
             };
@@ -177,6 +181,10 @@ fn taker(trade: &Trade, user: i64, pick: Option<i64>) -> Result<i64, UseCaseErro
         }
     } else if trade.to != Some(user) {
         return Err(UseCaseError::refused(rules::NOT_FOR_YOU));
+    }
+    // L'autorisation d'abord : un tiers apprend que l'offre ne lui est pas destinée.
+    if matches!(trade.request, Side::Open) {
+        return Err(UseCaseError::refused(rules::OPEN_CHOICE));
     }
     Ok(trade.to.unwrap_or(user))
 }
