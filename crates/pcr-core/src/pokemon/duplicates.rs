@@ -42,21 +42,21 @@ impl Count {
     }
 }
 
-/// Les individus comptés par espèce.
-pub fn count_by_species(rows: impl IntoIterator<Item = Owned>) -> BTreeMap<u16, Count> {
+/// Les individus comptés par espèce, lus groupés : `(individu, combien)`.
+pub fn count_by_species(rows: impl IntoIterator<Item = (Owned, i64)>) -> BTreeMap<u16, Count> {
     let mut counts: BTreeMap<u16, Count> = BTreeMap::new();
-    for row in rows {
+    for (row, n) in rows {
         let entry = counts.entry(row.species).or_default();
-        entry.total += 1;
+        entry.total += n;
         if row.shiny {
-            entry.shiny += 1;
+            entry.shiny += n;
         } else {
-            entry.normal += 1;
+            entry.normal += n;
         }
         if !row.locked {
-            entry.free += 1;
+            entry.free += n;
             if !row.shiny {
-                entry.free_normal += 1;
+                entry.free_normal += n;
             }
         }
     }

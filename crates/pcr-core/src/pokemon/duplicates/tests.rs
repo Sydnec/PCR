@@ -10,14 +10,14 @@ const MACHOPEUR: u16 = 67;
 const SALAMECHE: u16 = 4;
 
 fn rows(list: &[(u16, usize, bool)]) -> BTreeMap<u16, Count> {
-    count_by_species(list.iter().flat_map(|(species, count, locked)| {
-        std::iter::repeat_n(
+    count_by_species(list.iter().map(|(species, count, locked)| {
+        (
             Owned {
                 species: *species,
                 shiny: false,
                 locked: *locked,
             },
-            *count,
+            i64::try_from(*count).expect("count"),
         )
     }))
 }
