@@ -45,7 +45,7 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | P5a | Économie du jeu : revente (un Pokémon depuis sa fiche, un objet depuis le Sac), loterie (Centre › Loterie, Mon aventure › Tenter, rappel dans `/solde`), boutique des balls spéciales (Centre › Boutique) | ✅ |
 | P5b | Pêche et starter : cannes (Centre › Pêcher, touche réservée, fuite), starter de génération (choix, paliers, récompenses à chaque arrivée en boîte) | ✅ |
 | P5c | Évolution : fiche › Évoluer, sacrifices, Métamorph, objets d'évolution, embranchements, évolution gratuite après un échange | ✅ |
-| P5d | Œufs : fiche › Pondre, Mon aventure › Œuf, éclosion (balayage chaque minute) | à faire |
+| P5d | Œufs : fiche › Pondre, Mon aventure › Œuf, éclosion (balayage chaque minute) | ✅ |
 | P5e | Doublons et comparaison : Mon aventure › Doublons (et la revente en lot), clic droit › Comparer, réserve des évolutions | à faire |
 | P5f | Échanges : offre publique, brouillon, contre-offres, « à son choix », expiration, Centre › Échanges, fiche › Échanger, clic droit › Échanger | à faire |
 | P5g | Parc safari : entrée, visite, appâts, partage en direct, tirage horaire et balayage, `/admin safarispawn` | à faire |
