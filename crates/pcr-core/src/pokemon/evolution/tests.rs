@@ -294,29 +294,24 @@ fn the_shortage_says_how_many_and_who_is_locked() {
 }
 
 #[test]
-fn ways_offer_what_can_be_paid() {
+fn ditto_fills_only_when_copies_fall_short_and_one_ditto_remains() {
     let config = Pokemon::default();
-    let rattata = named("Rattata");
+    let plan = gen1("Rattata", None, None).expect("plan");
     let stock = |total, free| Stock {
         total,
         sacrificeable: free,
         sacrificeable_normal: free,
         ..Stock::default()
     };
-    assert_eq!(ways(&config, 1, rattata, false, &stock(3, 2), &[]).len(), 1);
-    assert!(ways(&config, 1, rattata, false, &stock(2, 1), &[]).is_empty());
-    let candy = ways(&config, 1, rattata, false, &stock(2, 1), &["super_bonbon"]);
-    assert_eq!(candy.len(), 1);
-    assert!(candy[0].plan.helper.is_some());
+    assert!(can_pay(&plan, &stock(3, 2)));
+    assert!(!can_pay(&plan, &stock(2, 1)));
     let dittos = Stock {
         dittos: 2,
         ditto_free: 2,
         ..stock(2, 1)
     };
-    let with_ditto = ways(&config, 1, rattata, false, &dittos, &[]);
-    assert_eq!(with_ditto.len(), 1);
     assert_eq!(
-        with_ditto[0].ditto,
+        ditto_fill(&config, &plan, &dittos),
         Some(Fill {
             real: 0,
             missing: 1,
@@ -324,20 +319,34 @@ fn ways_offer_what_can_be_paid() {
         })
     );
     // Un seul Métamorph : il resterait seul, il ne sert pas.
-    assert!(
-        ways(
+    let alone = Stock {
+        dittos: 1,
+        ditto_free: 1,
+        ..stock(2, 1)
+    };
+    assert_eq!(ditto_fill(&config, &plan, &alone), None);
+    assert_eq!(
+        ditto_fill(
             &config,
-            1,
-            rattata,
-            false,
+            &plan,
             &Stock {
-                dittos: 1,
-                ditto_free: 1,
-                ..stock(2, 1)
-            },
-            &[]
-        )
-        .is_empty()
+                dittos: 2,
+                ditto_free: 2,
+                ..stock(3, 2)
+            }
+        ),
+        None
+    );
+}
+
+#[test]
+fn a_universal_helper_never_opens_an_item_only_form() {
+    let config = Pokemon::default();
+    let onix = plan(&config, 2, named("Onix"), None, Some("super_bonbon"), false);
+    assert!(
+        onix.expect_err("blocked")
+            .text
+            .contains("n'évolue qu'avec **Catalyseur**")
     );
 }
 

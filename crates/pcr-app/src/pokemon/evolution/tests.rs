@@ -160,6 +160,30 @@ async fn shortages_say_their_numbers_and_move_nothing() {
 }
 
 #[tokio::test]
+async fn someone_else_s_pokemon_neither_shows_nor_evolves() {
+    let t = TestApp::new("evolution-stranger", NOW).await;
+    for id in 1..=3 {
+        give(&t, id, MISTY, RATTATA, "").await;
+    }
+    set_balance(&t, ASH, 5000).await;
+    assert!(refusal(run(&t, request(3, RATTATA)).await).contains("ne peut pas évoluer"));
+    assert!(matches!(
+        view(&t.app, ASH, 3).await,
+        Err(UseCaseError::Refused(_))
+    ));
+    assert_eq!(
+        t.scalar("SELECT COUNT(*) FROM pokemon_owned WHERE user_id = 2 AND species_id = 19")
+            .await,
+        3
+    );
+    assert_eq!(
+        points::balance(&t.app.db, ASH).await.expect("balance"),
+        5000
+    );
+    t.close().await;
+}
+
+#[tokio::test]
 async fn the_last_one_never_evolves_alone() {
     let t = TestApp::new("evolution-last", NOW).await;
     give(&t, 1, ASH, MACHOPEUR, "traded").await;

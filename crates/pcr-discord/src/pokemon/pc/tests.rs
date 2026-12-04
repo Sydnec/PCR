@@ -121,7 +121,7 @@ fn an_individual_sheet_fits_and_shows_its_owner_s_buttons_only_to_him() {
     let ids_of = |mine| {
         let (mut count, mut text, mut ids) = (0, 0, Vec::new());
         walk(
-            &individual::tests_panel(&config, &individual, mine, from),
+            &individual::tests_panel(&config, 2, &individual, mine, from),
             &mut count,
             &mut text,
             &mut ids,
@@ -158,7 +158,7 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     let actions = |individual: &Individual, mine| {
         let (mut count, mut text, mut ids) = (0, 0, Vec::new());
         walk(
-            &individual::tests_panel(&config, individual, mine, from),
+            &individual::tests_panel(&config, 1, individual, mine, from),
             &mut count,
             &mut text,
             &mut ids,

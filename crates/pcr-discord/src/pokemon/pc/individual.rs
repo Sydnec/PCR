@@ -254,11 +254,12 @@ fn panel(
 #[cfg(test)]
 pub(super) fn tests_panel(
     config: &GameConfig,
+    generation: u8,
     individual: &Individual,
     mine: bool,
     from: From,
 ) -> Component {
-    panel(config, 2, individual, mine, from)
+    panel(config, generation, individual, mine, from)
 }
 
 /// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, la revente s'il en a une, et

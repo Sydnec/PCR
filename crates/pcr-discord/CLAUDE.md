@@ -32,7 +32,7 @@
   quantité) ; pêche : `pokemon/fishing.rs` (Centre, touche en message classique avec `throw::ball_row`) ;
   starter : `pokemon/starter.rs` (Mon aventure, confirmation, rattrapage au premier READY) ;
   évolution : `pokemon/evolution.rs` (bouton ✨ Évoluer de la fiche, confirmation d'un verrouillé,
-  fiche redessinée), `evolution/screen.rs` (l'écran et le choix de la forme).
+  fiche redessinée), `evolution/screen.rs` (l'écran et le choix de la forme, `screen/ways.rs` : les façons de payer).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse
