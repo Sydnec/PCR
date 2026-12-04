@@ -100,8 +100,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   s'il évolue, il y reste. Sa propre vitrine porte un bouton **« 📤 Montrer à tout le monde »** qui
   la publie dans le salon, une fois par heure au plus (`pokemon.showcase.shareCooldownMinutes`).
   Réponses privées.
-- `/pk oeuf pondre <parent1> <parent2>` / `/pk oeuf voir` : faire pondre un couple d'une famille à bébé,
-  suivre l'œuf (voir [Œufs](oeufs.md)).
+- **🥚 Pondre** (fiche d'un parent) / **🥚 Œuf** (Mon aventure) : faire pondre un couple d'une famille
+  à bébé, suivre l'œuf (voir [Œufs](oeufs.md)).
 - **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte) : fait évoluer ce Pokémon-là. L'écran dit
   ce que coûte l'évolution et ne propose que les chemins réellement praticables, objets d'évolution
   et Métamorph compris ; sans rien à proposer, il dit ce qui manque, avec les chiffres. Celui qui
@@ -224,8 +224,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est
   **toujours** conservé.
 
-`/pk echange` demande l'espèce, puis l'individu parmi les siens — facultatif. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
-la boîte — pour désigner un Pokémon précis.
+`/pk echange` demande l'espèce, puis l'individu parmi les siens — facultatif.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte
   d'annonce et mention de rôle.

@@ -152,6 +152,12 @@ pub async fn run(
     ));
     let reminders = tokio::spawn(pcr_app::reminders::run(
         ctx.app.clone(),
+        Arc::clone(&outbox),
+        shutdown.clone(),
+    ));
+    // Les œufs arrivés à terme éclosent même sans message : l'annonce passe par la même boîte d'envoi.
+    let eggs = tokio::spawn(pcr_app::pokemon::eggs::run(
+        ctx.app.clone(),
         outbox,
         shutdown.clone(),
     ));
@@ -170,6 +176,7 @@ pub async fn run(
         ("jobs loop", jobs),
         ("reminders loop", reminders),
         ("pokemon flee loop", flee),
+        ("pokemon eggs loop", eggs),
     ] {
         if let Err(error) = task.await {
             tracing::error!(?error, task = name, "background task panicked");

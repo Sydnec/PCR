@@ -15,7 +15,7 @@ use pcr_core::{
     links::translation::escape_inline,
     pokemon::{
         dex::Nav,
-        display,
+        display, eggs,
         evolution::{self, Button as Evolution},
         pc::{self as rules, Button},
         sell, species,
@@ -23,7 +23,7 @@ use pcr_core::{
 };
 use twilight_model::channel::message::{Component, component::ButtonStyle};
 use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, SectionBuilder, TextDisplayBuilder,
+    ButtonBuilder, ContainerBuilder, SectionBuilder, TextDisplayBuilder,
 };
 
 use super::{BLUE, READ_FAILED, name_of, thumbnail};
@@ -227,13 +227,12 @@ fn panel(
         None => container.component(text),
     };
 
-    let mut row = ActionRowBuilder::new();
-    if mine {
-        for button in owner_buttons(config, generation, individual, species, from) {
-            row = row.component(button);
-        }
-    }
-    row = row.component(
+    let mut buttons = if mine {
+        owner_buttons(config, generation, individual, species, from)
+    } else {
+        Vec::new()
+    };
+    buttons.push(
         ButtonBuilder::new(ButtonStyle::Secondary)
             .custom_id(
                 Button::Page {
@@ -247,7 +246,11 @@ fn panel(
             .label("◀ Boîte")
             .build(),
     );
-    container.component(row.build()).build().into()
+    // Verrou, surnom, revente, évolution, ponte et retour : plus de cinq, sur deux rangées.
+    for row in ui::rows(buttons) {
+        container = container.component(row);
+    }
+    container.build().into()
 }
 
 /// La fiche, pour les tests de limites de la boîte.
@@ -262,8 +265,8 @@ pub(super) fn tests_panel(
     panel(config, generation, individual, mine, from)
 }
 
-/// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, la revente s'il en a une, et
-/// l'évolution si son espèce en a une.
+/// Ce que le propriétaire fait de son Pokémon : le verrou, le surnom, la revente s'il en a une,
+/// l'évolution si son espèce en a une, et la ponte s'il est fertile et d'une famille qui pond.
 fn owner_buttons(
     config: &GameConfig,
     generation: u8,
@@ -320,6 +323,13 @@ fn owner_buttons(
                 .label("✨ Évoluer")
                 .build(),
         );
+    }
+    let lays = config.pokemon.enabled
+        && eggs::open(&config.pokemon, generation)
+        && !individual.sterile
+        && species.is_some_and(|species| eggs::can_breed(&eggs::families(generation), species));
+    if lays {
+        buttons.push(super::super::eggs::lay_button(individual.id, from));
     }
     buttons
 }

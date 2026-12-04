@@ -199,3 +199,47 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
         ["pk:lock", "pk:nick", "pk:sell", "pk:box"]
     );
 }
+
+#[test]
+fn a_fertile_parent_offers_to_lay_once_a_baby_exists() {
+    let config = GameConfig::default();
+    let from = individual::From {
+        species: 0,
+        page: 0,
+    };
+    let pikachu = Individual {
+        species: 25,
+        shiny: false,
+        locked: false,
+        sterile: false,
+        form: None,
+        ball: Some("poke".to_owned()),
+        ..chatty(12, 3)
+    };
+    let actions = |individual: &Individual, generation| {
+        let (mut count, mut text, mut ids) = (0, 0, Vec::new());
+        walk(
+            &individual::tests_panel(&config, generation, individual, true, from),
+            &mut count,
+            &mut text,
+            &mut ids,
+        );
+        ids.into_iter()
+            .map(|id| id.split('|').next().unwrap_or_default().to_owned())
+            .collect::<Vec<_>>()
+    };
+    // Six boutons : ils passent sur deux rangées.
+    assert_eq!(
+        actions(&pikachu, 2),
+        [
+            "pk:lock", "pk:nick", "pk:sell", "pk:evo", "pk:lay", "pk:box"
+        ]
+    );
+    // En génération 1, aucun bébé : personne ne pond.
+    assert!(!actions(&pikachu, 1).contains(&"pk:lay".to_owned()));
+    let sterile = Individual {
+        sterile: true,
+        ..pikachu
+    };
+    assert!(!actions(&sterile, 2).contains(&"pk:lay".to_owned()));
+}

@@ -54,7 +54,9 @@
   `charms::check`), `repair` (démarrage), `announce` (port `Outbox`). `pokemon::evolution` : `view` (l'individu,
   ses exemplaires et ses Métamorph, les objets du sac assez nombreux), `evolve` (une transaction :
   l'individu change d'espèce avant les sacrifices, puis Métamorph, objet, points, journal, starter et
-  charme ; `evolution/pay.rs`).
+  charme ; `evolution/pay.rs`). `pokemon::eggs` : `view`, `partners` (groupes fertiles compatibles),
+  `lay` (une transaction : refus, parents stériles, œuf), `eggs/hatch.rs` (`on_message`, `hatch_due`,
+  `hatch` en une transaction, `announce`, `run` : balayage chaque minute).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

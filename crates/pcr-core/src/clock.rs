@@ -43,6 +43,13 @@ pub fn next_paris_midnight(at: Timestamp) -> Timestamp {
         .expect("Paris midnight exists and stays in range")
 }
 
+/// Le minuit de Paris qui ouvre le jour de `at` : le début d'un quota du jour.
+pub fn paris_midnight(at: Timestamp) -> Timestamp {
+    PARIS
+        .to_timestamp(paris_date(at).at(0, 0, 0, 0))
+        .expect("Paris midnight exists and stays in range")
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
 

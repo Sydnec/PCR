@@ -32,7 +32,9 @@
   quantité) ; pêche : `pokemon/fishing.rs` (Centre, touche en message classique avec `throw::ball_row`) ;
   starter : `pokemon/starter.rs` (Mon aventure, confirmation, rattrapage au premier READY) ;
   évolution : `pokemon/evolution.rs` (bouton ✨ Évoluer de la fiche, confirmation d'un verrouillé,
-  fiche redessinée), `evolution/screen.rs` (l'écran et le choix de la forme, `screen/ways.rs` : les façons de payer).
+  fiche redessinée), `evolution/screen.rs` (l'écran et le choix de la forme, `screen/ways.rs` : les façons de payer) ;
+  œufs : `pokemon/eggs.rs` (🥚 Œuf de Mon aventure, 🥚 Pondre de la fiche et menu des partenaires) ;
+  le balayage des éclosions est lancé dans `lib.rs`.
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse
@@ -56,7 +58,7 @@
   mots et liens ; membres (privilégié, « Server Members ») : arrivées, et la liste par l'API
   (`members.rs`) ; réactions, vocal, invitations.
 - `messages.rs` : chaque message d'un membre (pas d'un bot, MP compris) → `pcr_app::points::on_message` ;
-  ceux du serveur seulement → `pcr_app::pokemon::spawn::on_message`.
+  ceux du serveur seulement → `pcr_app::pokemon::spawn::on_message` et `pcr_app::pokemon::eggs::on_message`.
 - `announce.rs` : au premier READY, annonce de version (prod) ou aperçu des fragments en attente (dev).
 - `public_messages.rs` : le port d'écriture des messages publics. Un type de message = un rendu dans
   `renderer()`, qui relit la base au moment d'écrire et désigne les rôles qu'il peut appeler (`Rendered`) :

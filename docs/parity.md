@@ -99,8 +99,8 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk evolution espece [individu]` — Fait évoluer un de tes Pokémon en sacrifiant d'autres exemplaires → **Fiche individu › Évoluer** (P5c)
 - [ ] `/pk echange [membre] [je_donne] [mon_individu] [je_recois]` — Propose un échange : Pokémon, points ou objets → **Centre › Échanges ; fiche individu ; clic droit › Échanger**
 - [ ] `/pk comparer [membre] [pokemon] [evolutions]` — Les échanges qui complètent le Pokédex des deux dresseurs → **Clic droit › Comparer**
-- [ ] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
-- [ ] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
+- [x] `/pk oeuf pondre parent1 parent2` — Un mâle et une femelle d'une famille à bébé — Métamorph remplace l'un des deux → **Fiche individu › Pondre**
+- [x] `/pk oeuf voir` — Où en est ton œuf → **Mon aventure › Œuf**
 - [ ] `/pk revendre pokemon espece [individu] [quantite]` — Revend des Pokémon — un de chaque espèce est toujours conservé → **Fiche individu / Doublons › Revendre** (P5a : un individu depuis sa fiche ; le lot arrive avec les doublons, P5e)
 - [x] `/pk revendre objet objet [quantite]` — Revend un objet de ton inventaire → **Sac › Revendre**
 - [x] `/pk verrou espece individu` — Verrouille ou déverrouille un de tes Pokémon : verrouillé, il ne part jamais → **Fiche individu › Verrouiller**
@@ -272,6 +272,15 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - les points d'une évolution entrent au journal sous la source `evolution`, et les compteurs de
   l'année (`evolutions`, `duplicates_spent`, `evolution_points`) sont tenus.
 
+Écarts assumés des œufs (P5d, détail dans [pokemon/oeufs.md](pokemon/oeufs.md)) :
+
+- une transaction par ponte (refus, deux parents stériles, l'œuf) et par éclosion (l'œuf, le bébé,
+  paliers de starter et Charme Chroma) ; les annonces partent après le commit ;
+- la ponte part de la fiche d'un parent : le second se choisit dans un menu de ses partenaires
+  possibles, groupés (espèce, variante, sexe), et le plus récent du groupe pond — plus de `#numéro` ;
+- le quota du jour repart à minuit heure de Paris, plus à minuit UTC ;
+- l'éclosion s'annonce en texte dans le salon des apparitions, sans l'image de l'embed v1.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -318,7 +327,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Rappels échus envoyés en MP (chaque minute) ; purge des rappels envoyés depuis plus de 7 jours (`reminders.keepSentDays`)
 - [x] Fuite des Pokémon (chaque minute ; aussi celle d'un Pokémon dont le message a disparu, et l'échéance d'une apparition v1 qui n'en avait pas)
 - [x] Réparation des messages publics (toutes les 5 min, et au démarrage ; worker P2e, rendus par type avec leurs fonctionnalités) : lignes `public_messages` en retard dont `changed_at` tombe dans `repairWindowHours`, passé `repairGraceSeconds` (les vieux messages v1 restés sans fin n'y entrent pas)
-- [ ] Éclosion des œufs (chaque minute)
+- [x] Éclosion des œufs (chaque minute)
 - [ ] Ouverture des générations + récap de saison (chaque minute)
 - [ ] Parc safari : balayage + tirage horaire (chaque heure)
 - [x] Pot commun (échéance hebdomadaire, vérifiée chaque heure et au démarrage ; revendiquée dans la transaction du pot)

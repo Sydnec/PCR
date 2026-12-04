@@ -11,6 +11,7 @@ pub mod charms;
 pub mod dex;
 pub mod display;
 pub mod drop;
+pub mod eggs;
 pub mod evolution;
 pub mod fishing;
 pub mod generation;
