@@ -46,6 +46,7 @@ pub fn all() -> Vec<Command> {
         pokedex::user_command(),
         pokemon::PokemonCommand::create_command().into(),
         pokemon::user_command(),
+        crate::pokemon::compare::user_command(),
         poll::PollCommand::create_command().into(),
         randomizabaise::RandomizabaiseCommand::create_command().into(),
         rappel::RappelCommand::create_command().into(),

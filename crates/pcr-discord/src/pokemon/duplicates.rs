@@ -7,7 +7,7 @@ use pcr_app::pokemon::{duplicates as cases, sell as sales};
 use pcr_core::{
     bets::whole_number,
     pokemon::{
-        dex::{NOOP, Nav, Page},
+        dex::{Nav, Page},
         display,
         duplicates::{self as rules, Button, Duplicate, Holder, Lot, Scope},
         sell, species,
@@ -190,11 +190,16 @@ async fn trainer(ctx: &Ctx, viewer: i64, owner: i64, page: usize, keep: bool) ->
             keep,
             Some(adventure::back(owner)),
         ));
-    // On ne revend que chez soi.
-    if viewer == owner
-        && let Some(menu) = lots(&found.lots, page.current, keep)
-    {
-        container = container.component(menu);
+    // On ne revend et ne cherche d'échange que chez soi.
+    if viewer == owner {
+        if let Some(menu) = lots(&found.lots, page.current, keep) {
+            container = container.component(menu);
+        }
+        container = container.component(
+            ActionRowBuilder::new()
+                .component(super::compare::partners_button())
+                .build(),
+        );
     }
     Edit::Panel(vec![container.build().into()])
 }
@@ -265,45 +270,13 @@ fn paging(
     keep: bool,
     back: Option<twilight_model::channel::message::component::Button>,
 ) -> Component {
-    let single = page.pages <= 1;
-    let (label, style) = if keep {
-        ("🧬 Réserve d'évolution", ButtonStyle::Primary)
-    } else {
-        ("🧬 Garder de quoi évoluer", ButtonStyle::Secondary)
-    };
-    let mut row = ActionRowBuilder::new()
-        .component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(page_id(scope, page.previous(), keep, Nav::Previous))
-                .label("◀")
-                .disabled(single)
-                .build(),
-        )
-        .component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(NOOP)
-                .label(format!("{}/{}", page.current + 1, page.pages))
-                .disabled(true)
-                .build(),
-        )
-        .component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(page_id(scope, page.next(), keep, Nav::Next))
-                .label("▶")
-                .disabled(single)
-                .build(),
-        )
-        // Basculer la réserve repart de la première page : la liste change de longueur.
-        .component(
-            ButtonBuilder::new(style)
-                .custom_id(page_id(scope, 0, !keep, Nav::Back))
-                .label(label)
-                .build(),
-        );
-    if let Some(back) = back {
-        row = row.component(back);
-    }
-    row.build().into()
+    let turn = |page, keep, nav| page_id(scope, page, keep, nav);
+    super::compare::paging_buttons(page, keep, turn)
+        .into_iter()
+        .chain(back)
+        .fold(ActionRowBuilder::new(), ActionRowBuilder::component)
+        .build()
+        .into()
 }
 
 /// Le menu de la revente en lot, s'il y a de quoi revendre.

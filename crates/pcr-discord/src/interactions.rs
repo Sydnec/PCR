@@ -337,6 +337,9 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
         Some(InteractionData::ApplicationCommand(command)) if command.kind == CommandType::User => {
             match command.name.as_str() {
                 pokedex::USER_COMMAND => pokedex::user(ctx, command),
+                crate::pokemon::compare::USER_COMMAND => {
+                    crate::pokemon::compare::user(ctx, interaction, command)
+                }
                 crate::commands::pokemon::USER_COMMAND => {
                     crate::commands::pokemon::user(ctx, interaction, command)
                 }

@@ -56,7 +56,8 @@
   `fill` des sacrifices, `can_pay` et `ditto_fill` pour l'écran, textes v1,
   boutons `pk:evo`/`pk:evox`/`pk:evon`), `pokemon::eggs` (familles à bébé, `describe` d'un couple,
   facteur shiny, échéance, textes, boutons `pk:egg`/`pk:lay`/`pk:layp`), `pokemon::duplicates`
-  (comptes par espèce, réserve d'évolution et ses tarifs `Edges`, lots à revendre, boutons `pk:dup…`). `clock::paris_midnight`. Une quantité
+  (comptes par espèce, réserve d'évolution et ses tarifs `Edges`, lots à revendre, boutons `pk:dup…`), `pokemon::compare`
+  (profils, `compare`, `partners`, `needers`, textes v1, boutons `pk:cmp…`). `clock::paris_midnight`. Une quantité
   saisie se lit avec `bets::whole_number`.
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de

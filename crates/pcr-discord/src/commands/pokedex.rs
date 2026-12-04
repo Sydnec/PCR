@@ -99,10 +99,11 @@ fn species_sheet(ctx: &Ctx, reader: i64, target: i64, query: String) -> Reply {
         };
         let config = ctx.app.game_config();
         let mut panels = vec![sheet::panel(&config, &sheet, owner)];
-        // Ce qu'on se demande avant un échange : qui l'a en trop.
+        // Ce qu'on se demande avant un échange : qui l'a en trop, et à qui il manque.
         panels.push(
             twilight_util::builder::message::ActionRowBuilder::new()
                 .component(crate::pokemon::duplicates::species_button(sheet.species.id))
+                .component(crate::pokemon::compare::needers_button(sheet.species.id))
                 .build()
                 .into(),
         );
