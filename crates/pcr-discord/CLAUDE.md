@@ -37,7 +37,10 @@
   le balayage des éclosions est lancé dans `lib.rs` ; doublons : `pokemon/duplicates.rs` (Mon
   aventure, fiche de `/pokedex`, réserve 🧬, menu et modale de la revente en lot) ; comparaison : `pokemon/compare.rs` (clic
   droit › Comparer, menus des deux côtés, `paging_buttons` partagé avec les doublons),
-  `compare/lists.rs` (avec qui échanger, à qui il manque).
+  `compare/lists.rs` (avec qui échanger, à qui il manque), `compare/propose.rs` (🤝 Proposer cet
+  échange, publié dans le salon du clic) ; échanges : `pokemon/trades.rs` (rendu du message `trade`,
+  `poke_trade_*` routés par `pokemon::component`, menu privé du destinataire ; balayage des offres
+  échues lancé dans `lib.rs`).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

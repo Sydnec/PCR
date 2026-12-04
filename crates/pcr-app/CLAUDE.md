@@ -58,7 +58,11 @@
   `lay` (une transaction : refus, parents stériles, œuf), `eggs/hatch.rs` (`on_message`, `hatch_due`,
   `hatch` en une transaction, `announce`, `run` : balayage chaque minute). `pokemon::duplicates` :
   `trainer` (doublons et lots), `holders` (qui a une espèce en double). `pokemon::compare` : `matches`,
-  `partners`, `needers` (toutes les boîtes lues d'un coup).
+  `partners`, `needers` (toutes les boîtes lues d'un coup). `pokemon::trades` : `view` (message `trade`),
+  `create` (dans la transaction de l'appelant, doublon refusé), `close` (refus, annulation), `accept`
+  (`trades/accept.rs` : tout vérifier puis tout écrire, `accept/sides.rs` ; famille d'une offre
+  ouverte à tous), `propose_swap` (bouton de la comparaison), `expire_due` et `run` (balayage toutes
+  les 5 min, lancé par `pcr-discord`), `announce`.
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).
