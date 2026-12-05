@@ -244,8 +244,8 @@ async fn complete(
         let sent = client
             .create_followup(&interaction.token)
             .allowed_mentions(Some(&silent))
-            .components(components)
             .flags(flags)
+            .components(components)
             .await;
         // Une suite perdue rendrait les suivantes hors de leur ordre : on s'arrête là.
         if let Err(error) = sent {
