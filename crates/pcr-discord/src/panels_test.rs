@@ -148,7 +148,7 @@ async fn every_panel_passes_discord_validation() {
     let bag = cases::bag::view(app, RICH).await.expect("bag");
     assert_v2("sac", &[pokemon::bag::panel(&bag, RICH, Some(&name))]);
     let page = cases::pc::view(app, RICH, None, 0).await.expect("pc");
-    assert_v2("boîte", &[pokemon::pc::panel(&config, &page, &name)]);
+    assert_v2("boîte", &[pokemon::pc::panel(&config, &page, &name, true)]);
     let sheet = cases::sheet::for_species(app, RICH, "Pikachu")
         .await
         .expect("sheet");

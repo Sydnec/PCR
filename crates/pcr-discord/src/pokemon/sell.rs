@@ -159,7 +159,7 @@ pub(crate) fn confirm(ctx: &Ctx, user: i64, pokemon: i64, from: pc::individual::
         let said = rules::sold(&sold.what, sold.points);
         let species = pc_rules::filter_species(from.species);
         Ok(followed(
-            pc::page_of(&ctx, user, species, from.page).await,
+            pc::page_of(&ctx, user, user, species, from.page).await,
             said,
         ))
     })

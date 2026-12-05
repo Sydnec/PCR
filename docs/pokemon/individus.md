@@ -26,7 +26,11 @@ le distingue des autres.
   lettre.
 
 La **boîte** (`/pokemon` › Boîte) les montre un par un, page par page : les plus récents, ou ceux
-d'une espèce ; son menu ouvre la fiche de chacun.
+d'une espèce ; son menu ouvre la fiche de chacun. Dans sa propre boîte, un second menu
+(« Choisir plusieurs Pokémon ») en coche plusieurs de la page pour les **verrouiller**, les
+**déverrouiller** ou les **revendre** d'un coup, comme la sélection du site ; la revente dit d'abord ce
+qu'elle rapporte. Si la boîte a bougé entre le choix et le clic (une capture décale la page), le clic
+est refusé et l'on choisit à nouveau.
 
 ## Le numéro
 

@@ -1,0 +1,4 @@
+type = "feature"
+name = "Plusieurs Pokémon à la fois dans la boîte"
+description = "Dans ta boîte sur Discord, le menu « Choisir plusieurs Pokémon » permet d'en verrouiller, déverrouiller ou revendre plusieurs d'un coup, comme sur le site."
+announce = true

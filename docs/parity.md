@@ -635,8 +635,8 @@ v1.22.2 et v1.22.3 (`97c987a..a229efb`), après le gel à v1.22.1 :
 - [x] Revente des légendaires en double à 3 500 points (`pokemon.sell.byRarity.LEGENDAIRE`, `40c4a10`).
 - [x] Chaque prise du parc désigne l'individu crédité (`pokemon_safari_catches.pokemon_id`, `9c273a1`) ;
   le schéma v1 de référence (`v1_points.sql`) suit v1.22.3 et la conversion copie le lien.
-- [x] Verrou par lot d'individus désignés (`746a8f3`) : `POST /api/me/pokemon/lock-many` (`475d370`, P6d).
-- [x] Revente par lot d'individus désignés (`746a8f3`) : `POST /api/me/sell-many` (`475d370`, P6d).
+- [x] Verrou par lot d'individus désignés (`746a8f3`) : `POST /api/me/pokemon/lock-many` (`475d370`, P6d) ; sur Discord, menu « Choisir plusieurs Pokémon » de la boîte.
+- [x] Revente par lot d'individus désignés (`746a8f3`) : `POST /api/me/sell-many` (`475d370`, P6d) ; sur Discord, même menu.
 - [x] Récapitulatif des prises en fin de visite sur le site, sélectionnable (`7fd6ef1`, `4693a9e`) :
   front déjà repris, routes du parc, revente et verrou par lot (P6d).
 

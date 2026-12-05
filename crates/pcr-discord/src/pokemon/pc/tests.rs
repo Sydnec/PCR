@@ -92,7 +92,7 @@ fn the_fullest_box_page_fits_in_discord_s_limits() {
     };
     let (mut count, mut text, mut ids) = (0, 0, Vec::new());
     walk(
-        &panel(&config, &found, &"W".repeat(32)),
+        &panel(&config, &found, &"W".repeat(32), true),
         &mut count,
         &mut text,
         &mut ids,
