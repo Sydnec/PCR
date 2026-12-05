@@ -103,6 +103,20 @@ pub async fn withdraw(app: &App, user: i64, id: i64) -> Result<Changed, UseCaseE
     finish(tx, user, id, slots(app)).await
 }
 
+/// Range la vitrine dans l'ordre `ids` (le glisser-déposer du site) : seuls les Pokémon encore
+/// exposés bougent, un ordre venu d'une page périmée n'expose rien. Rend la vitrine d'après.
+pub async fn order(app: &App, user: i64, ids: &[i64]) -> Result<Showcase, DbError> {
+    let slots = slots(app);
+    // Dédoublonné d'abord, comme en v1 : un doublon décalerait les places des suivants.
+    let mut seen = std::collections::HashSet::new();
+    let ids: Vec<i64> = ids.iter().copied().filter(|id| seen.insert(*id)).collect();
+    let mut tx = app.db.writer().begin().await?;
+    db::order(&mut tx, user, &ids).await?;
+    let showcase = read(&mut tx, user, slots).await?;
+    tx.commit().await?;
+    Ok(showcase)
+}
+
 /// Le bouton de la fiche : expose un Pokémon qui ne l'est pas, retire celui qui l'est.
 pub async fn toggle(app: &App, user: i64, id: i64) -> Result<Changed, UseCaseError> {
     let shown = super::pc::individual(app, user, id).await?.showcase;

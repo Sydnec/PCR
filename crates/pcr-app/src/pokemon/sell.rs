@@ -19,12 +19,27 @@ use pcr_db::{
 
 use crate::{App, error::UseCaseError};
 
-/// Une vente de Pokémon conclue.
+/// Une vente conclue.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sold {
     /// « **2× Roucool ♂** » : la quantité et le nom d'un seul tenant.
     pub what: String,
+    pub quantity: i64,
+    /// Le prix d'un exemplaire.
+    pub unit: i64,
     pub points: i64,
+}
+
+/// Une revente par lot d'individus désignés : chacun vendu ou refusé avec sa raison.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Many {
+    /// Les identifiants vendus, dans l'ordre demandé.
+    pub sold: Vec<i64>,
+    pub points: i64,
+    /// `(identifiant, raison)` de ceux qui restent.
+    pub refused: Vec<(i64, String)>,
+    /// Une panne a arrêté le lot : les suivants n'ont pas été tentés.
+    pub failed: bool,
 }
 
 /// Ce que rapporterait le Pokémon `id` de la boîte de `user`, avant la confirmation : les refus de
@@ -112,6 +127,8 @@ pub async fn individual(app: &App, user: i64, id: i64) -> Result<Sold, UseCaseEr
     tx.commit().await.map_err(DbError::from)?;
     Ok(Sold {
         what: rules::pokemon_lot(1, &name),
+        quantity: 1,
+        unit: price,
         points: price,
     })
 }
@@ -175,8 +192,44 @@ pub async fn group(
     tx.commit().await.map_err(DbError::from)?;
     Ok(Sold {
         what: rules::pokemon_lot(quantity, species.name),
+        quantity,
+        unit,
         points,
     })
+}
+
+/// Revend les individus `ids` l'un après l'autre (le récapitulatif du parc, `/api/me/sell-many`) :
+/// chacun dans sa transaction, par le chemin de [`individual`]. Un refus n'arrête pas les autres ;
+/// une panne arrête le lot, ce qui est vendu le reste, et le reste est dit non revendu.
+pub async fn many(app: &App, user: i64, ids: &[i64]) -> Many {
+    let mut report = Many::default();
+    let mut seen = std::collections::HashSet::new();
+    let ids: Vec<i64> = ids.iter().copied().filter(|id| seen.insert(*id)).collect();
+    for (index, &id) in ids.iter().enumerate() {
+        // Le chemin des commandes : un individu se désigne parmi les siens d'abord.
+        let sold = match super::pc::individual(app, user, id).await {
+            Ok(_) => individual(app, user, id).await,
+            Err(error) => Err(error),
+        };
+        match sold {
+            Ok(sold) => {
+                report.sold.push(id);
+                report.points = report.points.saturating_add(sold.points);
+            }
+            Err(UseCaseError::Refused(refusal)) => {
+                report.refused.push((id, refusal.text().to_owned()));
+            }
+            Err(UseCaseError::Db(error)) => {
+                tracing::error!(?error, "selling a lot failed");
+                report.failed = true;
+                report
+                    .refused
+                    .extend(ids[index..].iter().map(|&id| (id, rules::not_sold(id))));
+                break;
+            }
+        }
+    }
+    report
 }
 
 /// Le crédit et le journal d'une vente de Pokémon, dans sa transaction.
@@ -229,6 +282,8 @@ pub async fn item(app: &App, user: i64, key: &str, quantity: i64) -> Result<Sold
     tx.commit().await.map_err(DbError::from)?;
     Ok(Sold {
         what: rules::item_lot(quantity, item.emoji, item.label),
+        quantity,
+        unit,
         points,
     })
 }

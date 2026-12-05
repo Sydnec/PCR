@@ -464,16 +464,16 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `POST /api/me/pokemon/:pokemonId/lock` (auth, write) (P6d)
 - [x] `GET /api/users/:userId/showcase` (auth) (P6b)
 - [x] `GET /api/trainers` (auth) (P6b)
-- [ ] `POST /api/me/showcase` (auth, write)
-- [ ] `POST /api/me/showcase/order` (auth, write)
+- [x] `POST /api/me/showcase` (auth, write) (P6d)
+- [x] `POST /api/me/showcase/order` (auth, write) (P6d)
 - [x] `POST /api/me/pokemon/:pokemonId/nickname` (auth, write) (P6d)
 - [x] `POST /api/spawn/throw` (auth, write) (P6c)
 - [x] `POST /api/fishing/cast` (auth, write) (P6c)
 - [x] `GET /api/shop` (auth) (P6b)
-- [ ] `POST /api/shop/buy` (auth, write)
+- [x] `POST /api/shop/buy` (auth, write) (P6d)
 - [x] `POST /api/drops/:dropId/claim` (auth, write) (P6c)
-- [ ] `POST /api/me/sell` (auth, write)
-- [ ] `POST /api/me/sell-item` (auth, write)
+- [x] `POST /api/me/sell` (auth, write) (P6d)
+- [x] `POST /api/me/sell-item` (auth, write) (P6d)
 - [ ] `POST /api/me/evolve` (auth, write)
 - [ ] `POST /api/me/eggs` (auth, write)
 - [ ] `GET /api/admin/config` (auth, admin)
@@ -500,6 +500,13 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - Rangement du PC : chaque écriture tient dans une transaction, donc `move-many` répond toujours
   `skipped: 0` (un autre onglet ne peut plus déplacer un Pokémon en route) et « a bougé entre-temps »
   disparaît.
+- Les refus du jeu (`409`, `ok: false`) arrivent au site sans la croix ❌ des réponses Discord, comme
+  en v1 (qui l'ajoutait au moment de répondre sur Discord) ; les messages d'un lancer la gardent,
+  comme en v1.
+- Achat en boutique : une seule transaction, donc jamais partiel (`partial` toujours faux).
+- Revente d'un groupe (`speciesId` sans `pokemonId`) : les normaux de l'espèce, comme `/pk revendre` ;
+  un groupe shiny ou d'un sexe précis répond 400 (le site ne vend qu'à l'unité). La revente par lot
+  vend chaque individu dans sa propre transaction ; une panne arrête le lot comme en v1.
 - Une visite du parc partagée depuis le site est signée de l'avatar de l'annuaire (64 px, 128 en v1),
   et du nom du compte Discord quand l'annuaire ne répond pas (le pseudo relu du serveur en v1).
 
@@ -619,7 +626,7 @@ v1.22.2 et v1.22.3 (`97c987a..a229efb`), après le gel à v1.22.1 :
 - [x] Chaque prise du parc désigne l'individu crédité (`pokemon_safari_catches.pokemon_id`, `9c273a1`) ;
   le schéma v1 de référence (`v1_points.sql`) suit v1.22.3 et la conversion copie le lien.
 - [x] Verrou par lot d'individus désignés (`746a8f3`) : `POST /api/me/pokemon/lock-many` (`475d370`, P6d).
-- [ ] Revente par lot d'individus désignés (`746a8f3`) : `POST /api/me/sell-many` (`475d370`, P6d).
-- [ ] Récapitulatif des prises en fin de visite sur le site, sélectionnable (`7fd6ef1`, `4693a9e`) :
-  front déjà repris, routes du parc (P6d).
+- [x] Revente par lot d'individus désignés (`746a8f3`) : `POST /api/me/sell-many` (`475d370`, P6d).
+- [x] Récapitulatif des prises en fin de visite sur le site, sélectionnable (`7fd6ef1`, `4693a9e`) :
+  front déjà repris, routes du parc, revente et verrou par lot (P6d).
 

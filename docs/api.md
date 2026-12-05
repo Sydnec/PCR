@@ -134,12 +134,13 @@ ou par un groupe `{ "speciesId": 25, "isShiny": false, "sex": "F" }` — les deu
 
 | Route | Corps | Réponse |
 |---|---|---|
-| `POST /api/me/sell` | Pokémon, `quantity` pour un groupe | `{ sold, unit, points }` |
+| `POST /api/me/sell` | Pokémon, `quantity` pour un groupe (normaux seulement) | `{ sold, unit, points }` — `404` pour le Pokémon d'un autre, `409` pour un verrouillé ou le dernier de son espèce |
+| `POST /api/me/sell-many` | `{ pokemonIds }` | `{ sold, points, refused: [{ id, reason }], failed }` — chacun comme `/pk revendre` ; un refus n'arrête pas les autres, une panne arrête le lot (`failed`) |
 | `POST /api/me/sell-item` | `{ key, quantity? }` (1 par défaut) | `{ sold, unit, points }` — comme `/pk revendre objet` : `409` pour un objet qui ne se revend pas ou qu'on n'a pas en assez d'exemplaires |
 | `POST /api/me/evolve` | Pokémon (celui qui évolue, avec `speciesId` son espèce attendue : refus s'il a déjà évolué), `targetId?`, `helper?` (clé d'un objet, ou `metamorph`), `confirmLocked?` (obligatoire pour un verrouillé, sinon 409) | `{ pokemon, sacrificesSpent, dittosSpent, shiniesSacrificed, pointsSpent, helper }` — `pokemon` est le même individu, sous sa nouvelle forme |
 | `POST /api/me/eggs` | `{ parent1, parent2 }` | `{ egg }` |
 | `POST /api/fishing/cast` | `{ rod }` | `{ ok, message, price }` — comme `/pk pecher` : un refus (points, canne, touche déjà là) est `ok: false` avec son `message`. La touche se lit ensuite dans `fishing.spawn` de `GET /api/spawn` |
-| `POST /api/shop/buy` | `{ ball, quantity? }` | `{ ok, partial, bought, cost, message, balance, limit, dailyLimit, resetsAt, balls }` — comme `/pk boutique` : un refus est `ok: false` avec les chiffres |
+| `POST /api/shop/buy` | `{ ball, quantity? }` | `{ ok, partial, bought, cost, message, balance, limit, dailyLimit, resetsAt, balls }` — comme `/pk boutique` : un refus est `ok: false` avec les chiffres ; `partial` reste faux (l'achat est tout ou rien) |
 | `POST /api/spawn/throw` | `{ spawnId, ball, requireItem?, expectedPrice? }` | `{ status, message, final, remaining, pokemon }` — `pokemon.shiny` : ce qui a rejoint la boîte, Charme Chroma compris |
 | `POST /api/drops/:id/claim` | `{}` | `{ item, sold }` — `409` si quelqu'un a été plus rapide, `403` pour le capteur du Pokémon qui l'a lâché |
 | `POST /api/safari/enter` | `{ parkId, generations? }` | `{ resumed, visit }` — entrée gratuite dans un parc ouvert. `generations` : les générations visées (entiers) ; les fermées sont ignorées, et sans elle, ou sans aucune valable, toutes |

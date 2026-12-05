@@ -11,7 +11,11 @@ use pcr_core::pokemon::{drop as rules, items};
 use serde_json::{Value, json};
 
 use super::throw::positive_id;
-use crate::{Site, error::ApiError, guard::Write};
+use crate::{
+    Site,
+    error::{ApiError, site_text},
+    guard::Write,
+};
 
 pub async fn claim(
     State(site): State<Site>,
@@ -31,9 +35,9 @@ pub async fn claim(
             "sold": picked.notice,
         }))),
         // Le capteur est refusé pour de bon (403) ; la course perdue est un conflit (409).
-        Err(UseCaseError::Refused(refusal)) if refusal.text() == rules::CAPTOR => {
-            Err(ApiError::new(StatusCode::FORBIDDEN, rules::CAPTOR))
-        }
+        Err(UseCaseError::Refused(refusal)) if refusal.text() == rules::CAPTOR => Err(
+            ApiError::new(StatusCode::FORBIDDEN, site_text(rules::CAPTOR)),
+        ),
         Err(error) => Err(error.into()),
     }
 }

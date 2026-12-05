@@ -76,14 +76,14 @@ pub async fn view(State(site): State<Site>, member: Member) -> Result<Json<Value
 }
 
 /// Un entier au sens de `Number.isInteger(Number(x))` de la v1.
-fn integer(value: Option<&Value>) -> Option<i64> {
+pub(super) fn integer(value: Option<&Value>) -> Option<i64> {
     let n = js_number(value)?;
     #[allow(clippy::cast_possible_truncation)]
     (n.fract() == 0.0 && n.abs() < 9.007_199_254_740_992e15).then_some(n as i64)
 }
 
 /// Un entier JSON tel quel (`Number.isInteger(x)` sans conversion) : `null` ou `""` n'en sont pas.
-fn strict_integer(value: Option<&Value>) -> Option<i64> {
+pub(super) fn strict_integer(value: Option<&Value>) -> Option<i64> {
     let n = value?.as_f64()?;
     #[allow(clippy::cast_possible_truncation)]
     (n.fract() == 0.0 && n.abs() < 9.007_199_254_740_992e15).then_some(n as i64)
