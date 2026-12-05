@@ -265,7 +265,7 @@ nouvelles espèces, les légendaires, les bébés, les objets et le Charme Chrom
 fois (la base en garde la trace), même si le bot redémarre, et un bot éteint à l'heure dite
 l'envoie à son retour. Le [bilan de la saison](#bilan-de-saison) qui se ferme la suit.
 
-Apparitions, parc safari, Pokédex (251 espèces), recherche, fiches, évolutions et échanges la
+Apparitions, parc safari, Pokédex (251 espèces, 386 avec la 3ᵉ), recherche, fiches, évolutions et échanges la
 prennent en compte immédiatement. Ce qu'elle change :
 
 - **Des lignées s'allongent** : Nosferalto → Nostenfer, Leveinard → Leuphorie, Évoli → Mentali et
@@ -289,6 +289,28 @@ prennent en compte immédiatement. Ce qu'elle change :
 - **Un bébé compte dans le stade.** Pichu est de stade 1, Pikachu de stade 2 et Raichu de stade 3 :
   Magmar, Pikachu ou Rondoudou sont peu communs, Raichu, Mélodelfe et Grodoudou rares. Rareté, revente, apparitions et coût d'évolution suivent
   ce stade, comme la lignée qu'affiche la fiche.
+
+### La 3ᵉ génération
+
+Ses **135 espèces** (Arcko à Deoxys) sont dans les données, cachées jusqu'à son ouverture, qui suit
+les mêmes règles que la 2ᵉ (date dans `pokemon.generationOpenings.3`, ou `/admin config
+pokemon.generation 3`). Ce qu'elle change :
+
+- **Trois starters** : Arcko, Poussifeu et Gobou (voir [Starter](starter.md)).
+- **Deux bébés** : Azurill (→ Marill) et Okéoké (→ Qulbutoké), qui sortent des [œufs](oeufs.md).
+  Comme Pichu en 2ᵉ génération, ils comptent dans le stade **dès maintenant** : Marill et
+  Qulbutoké passent au stade 2 (peu communs), Azumarill au stade 3 (rare).
+- **Coquiperl** n'évolue qu'avec la 🦷 Dent Océan (Serpang) ou l'🐚 Écaille Océan (Rosabyss), deux
+  objets qui entrent dans les mains des Pokémon et dans la loterie à l'ouverture. **Barpau** évolue
+  en Milobellus une fois reçu en échange. Chenipotte et Ningale ont deux branches : au hasard, ou
+  au choix contre `evolution.branchChoicePoints`, comme Évoli.
+- **Dix légendaires et fabuleux** : Regirock, Regice, Registeel, Latias, Latios, Kyogre, Groudon,
+  Rayquaza, Jirachi et Deoxys.
+- **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).
+- **Zarbi** gagne « ! » et « ? » (28 formes).
+- **Un Charme Chroma de 3ᵉ génération**.
+- **Les nouvelles espèces sortent plus souvent** : ×4 par rapport à la 1ʳᵉ (`spawn.generationBoost`
+  au carré), soit environ 61 % des apparitions.
 
 Refermer une génération (`pokemon.generation 1`, avec une date d'ouverture repoussée) cache ses
 espèces sans les retirer des collections ; elles réapparaissent à la réouverture.

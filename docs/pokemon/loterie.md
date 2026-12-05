@@ -38,7 +38,8 @@ d'exceptionnel. À `lotDecay: 1` on retrouve exactement l'ancien comportement.
 **Dès la 2ᵉ génération**, la ☀️ Pierre Soleil, la 👑 Roche Royale et le ⚙️ Catalyseur s'ajoutent
 (1,19 % chacun, un jour sur 84) **en prenant leur place sur « Rien »**, qui tombe à 21,43 % : aucun
 autre lot ne devient plus rare. `winChance` vaut en effet pour les objets de la 1ʳᵉ génération, et
-ceux d'une génération suivante s'y ajoutent.
+ceux d'une génération suivante s'y ajoutent. **Dès la 3ᵉ**, la 🦷 Dent Océan et l'🐚 Écaille Océan
+font de même (1,19 % chacune), et « Rien » tombe à 19,05 %.
 
 **La loterie a ses propres poids** (`lotteryWeight`, qui retombe sur `dropWeight` quand le
 catalogue n'en dit rien). Les deux tables ont été la même jusqu'à ce que la loterie doive donner

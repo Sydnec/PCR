@@ -16,15 +16,18 @@
   `spawn.generationBoost` (2 par défaut) pour chaque génération qu'elle compte après la 1ʳᵉ : ×1 en
   1ʳᵉ, ×2 en 2ᵉ, ×4 en 3ᵉ. À l'ouverture de la 2ᵉ, chacune de ses espèces apparaît donc deux fois
   plus qu'une de la 1ʳᵉ au même stade, et la 2ᵉ pèse environ 53 % des apparitions au lieu de 36 %.
+  À l'ouverture de la 3ᵉ, ses 135 espèces pèsent environ 61 % des apparitions (18 % pour la 1ʳᵉ,
+  21 % pour la 2ᵉ).
   `/admin poids` donne le détail par génération. Le parc safari n'a pas ce facteur : on y choisit sa
   génération.
 - **La rareté suit le stade** (commun, peu commun, rare), sauf pour les **starters** : leurs lignées
-  (`starterLines` : Bulbizarre, Salamèche, Carapuce, Germignon, Héricendre, Kaiminus) commencent un
+  (`starterLines` : Bulbizarre, Salamèche, Carapuce, Germignon, Héricendre, Kaiminus, Arcko,
+  Poussifeu, Gobou) commencent un
   cran plus haut. Salamèche est peu commun, Reptincel rare et Dracaufeu **🟣 très rare**, une rareté
   à part, entre rare et légendaire (poids 18, `veryRareWeight`). Un starter pèse donc comme le stade
   d'au-dessus, et la rareté vaut aussi pour la revente et l'annonce.
 - **Zarbi sort deux fois plus** qu'un autre stade 1 de sa génération (`speciesFactors`, au parc
-  safari aussi) : ses 26 lettres sont à réunir.
+  safari aussi) : ses 26 lettres sont à réunir, 28 avec « ! » et « ? » dès la 3ᵉ génération.
 - **Seuls les très rares et les légendaires mentionnent le rôle Pokémon** à leur apparition
   (`pingRarities`), avec les shiny.
 - **Fuite autonome** : chaque apparition reçoit une durée de vie tirée au hasard entre 45 minutes et 1 h 30

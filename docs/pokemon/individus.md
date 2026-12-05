@@ -18,8 +18,8 @@ le distingue des autres.
 - **Sa forme**, pour les espèces qui en ont : la lettre d'un **Zarbi**. Une seule entrée de
   Pokédex pour toutes, mais chaque Zarbi porte sa lettre, tirée à parts égales à l'apparition — que
   l'annonce montre, « Un Zarbi K sauvage apparaît ! » — ou au parc, avec son image. Les 26 lettres
-  d'Or et Argent arrivent avec la 2ᵉ génération ; « ! » et « ? », de Rubis et Saphir, viendront
-  avec la 3ᵉ. La lettre suit le Zarbi partout (boîte, échange, revente, autocomplétion), et la fiche
+  d'Or et Argent arrivent avec la 2ᵉ génération ; « ! » et « ? », de Rubis et Saphir, arrivent
+  avec la 3ᵉ (ils ne s'écrivent pas avec `/zarbi`, qui n'écrit que des lettres). La lettre suit le Zarbi partout (boîte, échange, revente, autocomplétion), et la fiche
   de l'espèce (`/pokedex <espèce>`, le site) compte celles qu'on possède : « Formes : 5/26 ». Devant un
   Zarbi apparu ou rencontré au parc, elle dit d'abord si on a déjà sa lettre, shiny ou non. La règle du
   dernier exemplaire reste celle de l'espèce : il reste toujours un Zarbi, quelle que soit sa
