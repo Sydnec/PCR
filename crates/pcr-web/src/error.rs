@@ -43,7 +43,11 @@ impl ApiError {
     }
 
     pub fn not_found() -> Self {
-        Self::new(StatusCode::NOT_FOUND, "Introuvable.")
+        Self::not_found_with("Introuvable.")
+    }
+
+    pub fn not_found_with(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::NOT_FOUND, message)
     }
 
     pub fn internal() -> Self {

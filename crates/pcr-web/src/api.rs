@@ -4,7 +4,9 @@
 //!
 //! Les identifiants Discord sortent en chaînes : ils dépassent la précision des nombres de JS.
 
+mod collection;
 mod me;
+mod species;
 
 use axum::{
     Json, Router,
@@ -22,6 +24,16 @@ pub fn routes() -> Router<Site> {
     Router::new()
         .route("/api/health", get(health))
         .route("/api/me", get(me::me))
+        .route("/api/species", get(species::list))
+        .route("/api/species/{species}", get(species::one))
+        .route("/api/catalogue", get(species::catalogue))
+        .route("/api/me/lineage/{species}", get(species::mine))
+        .route("/api/users/{user}/pokedex", get(collection::pokedex))
+        .route("/api/users/{user}/box", get(collection::boxed))
+        .route("/api/users/{user}/inventory", get(collection::inventory))
+        .route("/api/me/egg", get(collection::egg))
+        .route("/api/me/egg/parents", get(collection::egg_parents))
+        .route("/api/me/pokemon", get(collection::pokemon))
         .route("/api/auth/login", get(auth::login))
         .route("/api/auth/callback", get(auth::callback))
         .route("/api/auth/logout", post(auth::logout))

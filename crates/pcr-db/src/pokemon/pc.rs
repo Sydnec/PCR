@@ -265,3 +265,53 @@ pub async fn count_group(
         spare: row.free.min((row.total - 1).max(0)),
     })
 }
+
+/// Un Pokémon de la boîte du site : `last` s'il est le dernier de son espèce chez son dresseur (lui
+/// seul ne peut pas partir), et sa place dans le PC.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Boxed {
+    pub individual: Individual,
+    pub last: bool,
+    pub pc_pos: Option<i64>,
+}
+
+/// Tous les Pokémon de `user`, triés par espèce, shiny puis ancienneté : le site filtre et pagine
+/// lui-même, comme la v1.
+pub async fn all(conn: &mut SqliteConnection, user: i64) -> Result<Vec<Boxed>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT o.id, o.user_id, o.species_id, o.is_shiny, o.sex, o.form, o.ball, o.origin,
+                  o.sterile, o.locked, o.obtained_at, o.nickname, o.pc_pos,
+                  o.showcase_pos IS NOT NULL AS "showcase!: bool",
+                  (SELECT COUNT(*) FROM pokemon_owned k
+                    WHERE k.user_id = o.user_id AND k.species_id = o.species_id) = 1
+                    AS "last!: bool"
+             FROM pokemon_owned o
+            WHERE o.user_id = ?
+            ORDER BY o.species_id, o.is_shiny, o.obtained_at, o.id"#,
+        user
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| Boxed {
+            individual: Individual {
+                id: row.id,
+                user: row.user_id,
+                species: row.species_id,
+                shiny: row.is_shiny == 1,
+                sex: row.sex,
+                form: row.form,
+                ball: row.ball,
+                origin: row.origin,
+                sterile: row.sterile == 1,
+                locked: row.locked == 1,
+                obtained_at: row.obtained_at,
+                nickname: row.nickname,
+                showcase: row.showcase,
+            },
+            last: row.last,
+            pc_pos: row.pc_pos,
+        })
+        .collect())
+}

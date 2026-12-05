@@ -149,7 +149,32 @@ pub async fn partners(app: &App, user: i64, pokemon: i64) -> Result<Partners, Us
     let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
     let (first, species) = first_parent(&mut conn, &families, user, pokemon).await?;
     let partner = parent_of(&first, species);
-    let partners = store::fertile_groups(&mut conn, user)
+    let partners = groups(&mut conn, &families, generation, user, Some(partner)).await?;
+    Ok(Partners {
+        first,
+        species,
+        partners,
+    })
+}
+
+/// Les parents possibles de `user`, groupés comme le choix d'un parent sur le site : les fertiles
+/// d'une famille qui pond (ou Métamorph), par espèce, shiny et sexe.
+pub async fn parents(app: &App, user: i64) -> Result<Vec<Partner>, DbError> {
+    let generation = super::generation(app);
+    let families = rules::families(generation);
+    let mut conn = app.db.reader().acquire().await?;
+    groups(&mut conn, &families, generation, user, None).await
+}
+
+/// Les groupes de fertiles de `user` qui peuvent pondre (avec `partner`, s'il est donné).
+async fn groups(
+    conn: &mut Conn,
+    families: &[Family],
+    generation: u8,
+    user: i64,
+    partner: Option<Parent>,
+) -> Result<Vec<Partner>, DbError> {
+    Ok(store::fertile_groups(conn, user)
         .await?
         .into_iter()
         .filter_map(|group| {
@@ -157,7 +182,7 @@ pub async fn partners(app: &App, user: i64, pokemon: i64) -> Result<Partners, Us
                 .ok()
                 .and_then(|id| species::available(id, generation))?;
             let sex = group.sex.as_deref().and_then(Sex::from_code);
-            rules::breeds_with(&families, species, sex, Some(partner)).then(|| Partner {
+            rules::breeds_with(families, species, sex, partner).then(|| Partner {
                 choice: Choice {
                     species: species.id,
                     shiny: group.shiny,
@@ -165,15 +190,10 @@ pub async fn partners(app: &App, user: i64, pokemon: i64) -> Result<Partners, Us
                 },
                 species,
                 count: group.count,
-                baby: rules::baby_of(&families, species),
+                baby: rules::baby_of(families, species),
             })
         })
-        .collect();
-    Ok(Partners {
-        first,
-        species,
-        partners,
-    })
+        .collect())
 }
 
 /// Fait pondre le parent `pokemon` de `user` avec le plus récent des fertiles du groupe `choice`.
