@@ -201,7 +201,11 @@ Chaque copie prouve au passage qu'une sauvegarde se restaure.
 
 > `pcr import-prod` refuse de tourner sur une instance `env = "prod"`.
 
-**Tant que la prod est en v1**, sa copie vers dev passe par `pcr migrate-v1`. Récupère sur ta machine
+**Tant que la prod est en v1**, sa copie vers dev passe par `pcr migrate-v1` (la bascule elle-même :
+[bascule.md](bascule.md)). Les réglages du `.env` v1 se reprennent avec
+`sudo deploy/env-from-v1.sh <.env v1> --env dev --proxy-ip <IP du proxy>`, qui remplit
+`/etc/pcr/instance.toml` et `pcr.env` (copie de l'ancien fichier à côté) et liste ce qui manque.
+Pour les données, récupère sur ta machine
 `points.db`, `botdata-<année>.db` et `config.json` (s'il existe) depuis le dossier de données v1, de
 préférence bot v1 arrêté, copie-les sur dev, puis :
 
