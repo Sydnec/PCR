@@ -54,6 +54,8 @@ pub struct Discord {
     pub cotd_channel_id: Option<u64>,
     /// Le salon où s'ouvrent les fils du calendrier de l'Avent.
     pub advent_channel_id: Option<u64>,
+    /// Le salon du récap annuel (propre à la v2), publié le 1er janvier.
+    pub recap_channel_id: Option<u64>,
     /// Le message des rôles (`ROLE_CHANNEL_ID`, `ROLE_MESSAGE_ID`) : y réagir donne les rôles placés
     /// sous `ping_role_id` (`PING_ROLE_ID`). Il manque l'un des trois : pas de rôles en libre-service.
     pub role_channel_id: Option<u64>,

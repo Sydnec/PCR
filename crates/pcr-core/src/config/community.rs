@@ -150,6 +150,21 @@ section! {
 }
 
 section! {
+    /// Récap annuel (propre à la v2) : le 1er janvier à `hour` (heure de Paris), le bilan de l'année
+    /// écoulée, ses podiums de `topSize` membres ; la chance ne compte qu'à partir de
+    /// `minThrowsForLuck` lancers, qu'une poignée de captures heureuses ne fasse pas un record. Un bot
+    /// arrêté rattrape le récap jusqu'à `publishWithinDays` jours après le 1er janvier, pas au-delà :
+    /// un récap de l'an passé ne part jamais en mars.
+    pub struct AnnualRecap {
+        enabled "enabled": bool = true,
+        hour "hour": u32 = 12,
+        publish_within_days "publishWithinDays": u32 = 7,
+        top_size "topSize": u32 = 3,
+        min_throws_for_luck "minThrowsForLuck": u32 = 30,
+    }
+}
+
+section! {
     /// Calendrier de l'Avent (propre à la v2, `ADVENT_CRON_TIMER` en v1) : l'heure d'ouverture de la
     /// case, heure de Paris, du 1er au 24 décembre.
     pub struct Advent {

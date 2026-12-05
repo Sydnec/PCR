@@ -133,6 +133,38 @@ impl Stats {
         pcr_db::stats::bet_stats(db, user).await
     }
 
+    /// Une année entière pour le récap annuel, tampon écrit d'abord ; `None` si son fichier n'existe
+    /// pas (le bot n'a pas tourné cette année-là). Le fichier d'une année passée s'ouvre le temps de
+    /// la lecture, sans jamais être créé.
+    pub async fn year(
+        &self,
+        now: Timestamp,
+        year: i16,
+        top: i64,
+        min_throws: i64,
+    ) -> Result<Option<pcr_db::stats::recap::Year>, DbError> {
+        self.flush(now).await?;
+        let open = self.open.lock().await;
+        if open
+            .as_ref()
+            .is_some_and(|(open_year, _)| *open_year == year)
+        {
+            let db = &open.as_ref().expect("checked above").1;
+            return pcr_db::stats::recap::year(db, top, min_throws)
+                .await
+                .map(Some);
+        }
+        drop(open);
+        let path = Self::path(&self.data_dir, year);
+        if !path.exists() {
+            return Ok(None);
+        }
+        let db = StatsDb::open(&path).await?;
+        let read = pcr_db::stats::recap::year(&db, top, min_throws).await;
+        db.close().await;
+        read.map(Some)
+    }
+
     /// Écrit le tampon, une transaction par année. Un lot qui échoue revient dans le tampon pour le
     /// passage suivant : une panne passagère ne perd rien.
     pub async fn flush(&self, now: Timestamp) -> Result<(), DbError> {

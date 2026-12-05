@@ -10,6 +10,9 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     // Des heures de Paris ; 2 h, qui manque ou double au changement d'heure, part à 3 h.
     ("cotd.hour", Some(0.0), Some(23.0)),
     ("advent.hour", Some(0.0), Some(23.0)),
+    ("annualRecap.hour", Some(0.0), Some(23.0)),
+    // Un podium tient dans un message : au-delà, le récap dépasserait ce qu'un encadré affiche.
+    ("annualRecap.topSize", Some(1.0), Some(10.0)),
     ("reminders.maxDaysAhead", Some(1.0), None),
     // Une ligne par jour, et une réaction par ligne : Discord n'en accepte pas plus de 20 par
     // message, au-delà les jours restent sans réaction.

@@ -21,6 +21,7 @@ pub mod pokemon;
 pub mod polls;
 pub mod purge;
 pub mod randomizabaise;
+pub mod recap;
 pub mod redistribution;
 pub mod refusal;
 pub mod reminders;

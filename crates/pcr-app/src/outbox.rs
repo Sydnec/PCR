@@ -44,7 +44,7 @@ pub trait Outbox: Send + Sync + std::fmt::Debug {
     ) -> OutboxFuture<'_, ()>;
 }
 
-/// Une annonce encadrée : l'ouverture d'une génération.
+/// Une annonce encadrée : l'ouverture d'une génération, le récap annuel.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Announcement {
     pub title: String,

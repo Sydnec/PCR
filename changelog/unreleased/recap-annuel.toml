@@ -1,0 +1,4 @@
+type = "feature"
+name = "Récap annuel"
+description = "Le 1er janvier, le bot publie le récap de l'année écoulée : messages, emoji, réactions, vocal, paris, Pokémon et le ship de l'année, avec leurs podiums."
+announce = true

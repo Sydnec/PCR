@@ -60,6 +60,19 @@ erreur. Les heures sont celles de Paris.
 - **Calendrier de l'Avent** : du 1er au 24 décembre, à `advent.hour` (minuit), un fil par jour dans le
   salon de l'Avent, avec sa question épinglée. Un bot arrêté à l'heure ouvre la case à son démarrage.
 
+## Récap annuel
+
+Le 1er janvier à `annualRecap.hour` (12 h), le bot publie dans le salon du récap
+(`recap_channel_id`) le bilan de l'année écoulée, lu dans les statistiques de l'année : messages et
+podium des plus bavards, emoji préférés, réactions (et le message le plus réagi), vocal (et la plus
+longue session), paris (points misés, plus gros gain), Pokémon (captures, shinies, légendaires,
+meilleurs dresseurs, le plus chanceux à partir de `annualRecap.minThrowsForLuck` lancers, espèces les
+plus capturées) et le ship le plus réagi de `/randomizabaise`. Les podiums comptent
+`annualRecap.topSize` membres (3) ; leurs mentions n'appellent personne. Une rubrique sans rien à dire
+n'apparaît pas, une année muette ne publie rien. Un bot arrêté à l'heure publie à son démarrage, une
+seule fois, s'il redémarre dans les `annualRecap.publishWithinDays` jours (7) ; au-delà, le récap est
+sauté. `/admin recap-annuel apercu` montre celui de l'année en cours. Propre à la v2.
+
 ## Liens X et Instagram
 
 Un message du serveur qui contient un lien X (Twitter) ou un reel Instagram est republié avec leurs
