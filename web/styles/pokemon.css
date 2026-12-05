@@ -352,11 +352,15 @@
   outline-offset: -1px;
 }
 
+/* Une phrase entière (de quoi l'espèce évolue, avec quel objet) : elle passe à la ligne comme
+   du texte, le cadenas en tête. */
 .lineage-legend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   margin: 0;
+}
+
+.lineage-legend .icon {
+  margin-right: 4px;
+  vertical-align: -0.15em;
 }
 /* ---------- Silhouettes ---------- */
 

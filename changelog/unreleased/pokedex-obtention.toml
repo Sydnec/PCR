@@ -1,0 +1,4 @@
+type = "fix"
+name = "Comment obtenir une espèce introuvable"
+description = "La fiche d'une espèce introuvable à l'état sauvage dit de quel Pokémon elle évolue et avec quel objet (Tarpaud : Têtarte avec une Roche Royale), sur Discord comme sur le site."
+announce = true

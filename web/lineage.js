@@ -47,11 +47,17 @@ export function lineageView(
         ),
       ])
     ),
-    ["evolution", "egg"]
-      .filter((kind) => kinds.has(kind))
-      .map((kind) =>
-        h("p", { class: "lineage-legend muted small" }, richText(OBTENTION_LEGENDS[kind]))
+    // Chaque espèce à 🔒 dit de quoi elle évolue et avec quel objet ; l'œuf garde
+    // sa légende commune.
+    [...stages.values()]
+      .flat()
+      .filter((link) => link.species.obtention === "evolution" && link.species.obtainedBy)
+      .map((link) =>
+        h("p", { class: "lineage-legend muted small" }, richText(link.species.obtainedBy))
       ),
+    kinds.has("egg")
+      ? h("p", { class: "lineage-legend muted small" }, richText(OBTENTION_LEGENDS.egg))
+      : null,
     forms ? formsView(forms, currentForm) : null
   );
 }

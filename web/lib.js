@@ -193,7 +193,6 @@ export function obtentionMark(obtention) {
   return entry ? icon(entry[0], { label: entry[1] }) : null;
 }
 export const OBTENTION_LEGENDS = {
-  evolution: "🔒 Introuvable à l'état sauvage : par évolution, ou par échange.",
   egg: "🥚 Ne sort que d'un œuf : /pk oeuf pondre, avec un couple de parents.",
 };
 
