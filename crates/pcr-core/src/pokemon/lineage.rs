@@ -109,7 +109,8 @@ pub fn chain(species: &'static Species, generation: u8) -> Vec<&'static Species>
 
 /// Comment on obtient une espèce que l'on ne croise pas à l'état sauvage (🔒) : de quoi elle évolue,
 /// avec quel objet quand l'objet est seul à la donner (la Roche Royale pour Tarpaud), et l'évolution
-/// gratuite d'un individu reçu en échange. Un échange entre dresseurs la donne toujours aussi.
+/// gratuite d'un individu reçu en échange. « Ou par échange » n'y figure pas : on le lirait comme
+/// une évolution par échange, que seules les formes d'échange connaissent.
 /// `None` : pas d'espèce dont elle évolue dans les générations ouvertes.
 pub fn evolution_hint(species: &Species, generation: u8, config: &Pokemon) -> Option<String> {
     let parent = species
@@ -133,7 +134,7 @@ pub fn evolution_hint(species: &Species, generation: u8, config: &Pokemon) -> Op
         None => format!("en faisant évoluer {}", parent.name),
     };
     Some(format!(
-        "🔒 **{}** : introuvable à l'état sauvage, il s'obtient {how}, ou par échange.",
+        "🔒 **{}** : introuvable à l'état sauvage, il s'obtient {how}.",
         species.name
     ))
 }
@@ -244,21 +245,21 @@ mod tests {
             hint("Tarpaud").as_deref(),
             Some(
                 "🔒 **Tarpaud** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
-                 Têtarte avec l'objet Roche Royale, ou par échange."
+                 Têtarte avec l'objet Roche Royale."
             )
         );
         assert_eq!(
             hint("Alakazam").as_deref(),
             Some(
                 "🔒 **Alakazam** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
-                 Kadabra (gratuit pour un Kadabra reçu en échange), ou par échange."
+                 Kadabra (gratuit pour un Kadabra reçu en échange)."
             )
         );
         assert_eq!(
             hint("Florizarre").as_deref(),
             Some(
                 "🔒 **Florizarre** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
-                 Herbizarre, ou par échange."
+                 Herbizarre."
             )
         );
         assert_eq!(hint("Bulbizarre"), None);
