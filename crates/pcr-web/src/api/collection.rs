@@ -11,7 +11,7 @@ use pcr_app::pokemon::{self as game, dex, eggs, items as bag, pc};
 use pcr_core::pokemon::{items, species};
 use serde_json::{Value, json};
 
-use super::me::egg_json;
+use super::{me::egg_json, types};
 use crate::{Site, auth::Member, error::ApiError};
 
 /// `me`, ou un identifiant Discord : rien d'autre ne passe.
@@ -26,40 +26,40 @@ pub fn target(member: &Member, raw: &str) -> Result<i64, ApiError> {
         .ok_or_else(|| ApiError::bad_request("Identifiant de dresseur invalide."))
 }
 
-/// La forme d'un individu (la lettre d'un Zarbi), avec ses images ; `null` sans forme.
+/// La forme d'un individu (la lettre d'un Zarbi), avec ses images ; `None` sans forme.
+pub fn form_of(species_id: i64, key: Option<&str>, shiny: bool) -> Option<types::Form> {
+    let species = u16::try_from(species_id).ok().and_then(species::get)?;
+    let form = species.form(key?)?;
+    Some(types::Form {
+        key: form.key.to_owned(),
+        name: form.name.to_owned(),
+        icon: species.icon_url(shiny, Some(form.key)),
+        sprite: species.sprite_url(shiny, Some(form.key)),
+    })
+}
+
+/// [`form_of`] en JSON ; `null` sans forme.
 pub fn form_json(species_id: i64, key: Option<&str>, shiny: bool) -> Value {
-    let found = u16::try_from(species_id)
-        .ok()
-        .and_then(species::get)
-        .and_then(|species| Some((species, species.form(key?)?)));
-    match found {
-        Some((species, form)) => json!({
-            "key": form.key,
-            "name": form.name,
-            "icon": species.icon_url(shiny, Some(form.key)),
-            "sprite": species.sprite_url(shiny, Some(form.key)),
-        }),
-        None => Value::Null,
-    }
+    types::value(&form_of(species_id, key, shiny))
 }
 
 /// Un Pokémon de la boîte tel que le site le montre.
 pub fn individual_json(boxed: &pc::Boxed) -> Value {
     let one = &boxed.individual;
-    json!({
-        "id": one.id,
-        "speciesId": one.species,
-        "shiny": one.shiny,
-        "sex": one.sex,
-        "form": form_json(one.species, one.form.as_deref(), one.shiny),
-        "ball": one.ball,
-        "origin": one.origin,
-        "fertile": !one.sterile,
-        "last": boxed.last,
-        "locked": one.locked,
-        "obtainedAt": one.obtained_at,
-        "nickname": one.nickname,
-        "showcased": one.showcase,
+    types::value(&types::Individual {
+        id: one.id,
+        species_id: one.species,
+        shiny: one.shiny,
+        sex: one.sex.clone(),
+        form: form_of(one.species, one.form.as_deref(), one.shiny),
+        ball: one.ball.clone(),
+        origin: one.origin.clone(),
+        fertile: !one.sterile,
+        last: boxed.last,
+        locked: one.locked,
+        obtained_at: one.obtained_at,
+        nickname: one.nickname.clone(),
+        showcased: one.showcase,
     })
 }
 

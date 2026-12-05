@@ -29,6 +29,16 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
 
+  # Le JavaScript du front vérifié par tsc contre web/types (générés par ts-rs, et comparés au code
+  # par un test de pcr-web). Node est déjà sur l'image ubuntu-24.04.
+  web:
+    name: typecheck du site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --prefix web --ignore-scripts
+      - run: npm run --prefix web check
+
   deny:
     name: cargo deny
     runs-on: ubuntu-24.04

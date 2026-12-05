@@ -3,6 +3,11 @@ import { EMOJI_ICONS, icon } from "./icons.js";
 
 // Appel à l'API. Une réponse d'erreur devient une exception qui porte le
 // message du serveur, déjà rédigé pour le joueur.
+/**
+ * @param {string} path
+ * @param {{ method?: string, body?: unknown }} [options]
+ * @returns {Promise<any>}
+ */
 export async function api(path, { method = "GET", body } = {}) {
   const response = await fetch(path, {
     method,
@@ -23,6 +28,7 @@ export async function api(path, { method = "GET", body } = {}) {
     // Session expirée ou accès retiré : le site repasse sur la connexion, quelle
     // que soit la page (app.js), au lieu d'accumuler les refus en silence.
     if (response.status === 401) window.dispatchEvent(new Event("session-perdue"));
+    /** @type {Error & { status?: number, details?: any }} */
     const error = new Error(data?.error ?? `Le serveur a répondu ${response.status}.`);
     error.status = response.status;
     // Les champs de plus d'un refus (un Pokémon verrouillé à confirmer…).

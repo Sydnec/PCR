@@ -1,6 +1,6 @@
 //! Embarque le front (`web/`) dans le binaire : une release est un seul fichier, et le site servi
 //! est toujours celui du code qui tourne. Seules les extensions que le site sert sont prises ; un
-//! fichier caché n'est jamais pris.
+//! fichier caché n'est jamais pris, ni `node_modules`.
 
 use std::{
     env,
@@ -43,7 +43,8 @@ fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
             .file_name()
             .and_then(|name| name.to_str())
             .is_none_or(|name| name.starts_with('.'));
-        if hidden {
+        // Les outils du typecheck (`npm ci`) ne font pas partie du site.
+        if hidden || path.file_name().is_some_and(|name| name == "node_modules") {
             continue;
         }
         if path.is_dir() {

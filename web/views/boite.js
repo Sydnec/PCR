@@ -873,6 +873,8 @@ export async function render(ctx) {
 
 // ---------------------- La fiche ----------------------
 
+// `pos` : sa case, quand la fiche s'ouvre depuis le PC.
+/** @param {import("../types/api").Individual & { pos?: number }} item */
 function openPokemon(ctx, item, pc, { reload, startMove }) {
   const species = ctx.species.get(item.speciesId);
   if (!species) return;
@@ -996,6 +998,7 @@ function relabel(button, label) {
 // La barre d'actions d'une fiche, et ce qu'elle ouvre. Verrou, revente et
 // évolution passent par les mêmes routes que /pk verrou, /pk revendre et
 // /pk evolution avec un `#id`, et le surnom comme /pk renommer.
+/** @param {import("../types/api").Individual} item */
 function pokemonActions(ctx, item, species, targets, { renamed, relocked, move, done, pc, value }) {
   // Le surnom s'enregistre en sortant du champ, ou sur Entrée ; Échap rend la
   // valeur d'avant, et une seconde fois ferme la fiche. Vide, le Pokémon

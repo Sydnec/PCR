@@ -10,4 +10,9 @@ vérifié par `tsc --noEmit` (JSDoc) contre des types générés depuis Rust ave
 - Le contrat front/API devient vérifié en CI : un champ renommé côté Rust casse le typecheck.
 - L'API garde les formes JSON v1 : un script compare les réponses v1 et v2 sur la même base.
 
+**Mise en œuvre (P6e).** Les formes les plus lues (`Me`, `User`, `Ball`, `Individual`, `Form`) sont des
+structures de `pcr-web/src/api/types.rs`, d'où `ts-rs` (dépendance de test seulement) tire
+`web/types/api.d.ts`. Les autres réponses restent des `json!` et `api()` rend `any` : un type s'ajoute
+quand une forme le mérite, sans réécrire le front.
+
 **Conséquence.** Une réécriture (Svelte…) reste possible après la bascule, sans être planifiée.

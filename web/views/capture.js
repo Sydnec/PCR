@@ -402,7 +402,8 @@ export async function render(ctx) {
   function showTouch() {
     const touch = document.getElementById("touch");
     if (!touch) return;
-    const bar = document.querySelector(".topbar")?.offsetHeight ?? 0;
+    const topbar = /** @type {HTMLElement | null} */ (document.querySelector(".topbar"));
+    const bar = topbar?.offsetHeight ?? 0;
     const top = touch.getBoundingClientRect().top + window.scrollY - bar - 8;
     window.scrollTo({ top, behavior: "smooth" });
   }
