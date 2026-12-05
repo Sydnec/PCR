@@ -16,7 +16,7 @@ usage() {
 }
 
 source_file=${1:-}
-[ -n "$source_file" ] && [ -f "$source_file" ] || usage
+if [ -z "$source_file" ] || [ ! -f "$source_file" ]; then usage; fi
 shift
 env="" proxy_ip="" port=8080
 while [ $# -gt 0 ]; do
