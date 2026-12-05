@@ -224,6 +224,23 @@ pub async fn admin_members(
     Ok(moved)
 }
 
+/// Le sac de `user` (clé, nombre), dans l'ordre du catalogue ; une clé hors catalogue vient en
+/// dernier, par ordre alphabétique.
+pub async fn inventory(app: &App, user: i64) -> Result<Vec<(String, i64)>, DbError> {
+    let mut conn = app.db.reader().acquire().await?;
+    let mut rows = inventory::inventory(&mut conn, user).await?;
+    let config = app.game_config();
+    let order: Vec<&str> = items::all(&config.pokemon).map(|item| item.key).collect();
+    let rank = |key: &str| {
+        order
+            .iter()
+            .position(|known| *known == key)
+            .unwrap_or(usize::MAX)
+    };
+    rows.sort_by(|(a, _), (b, _)| rank(a).cmp(&rank(b)).then_with(|| a.cmp(b)));
+    Ok(rows)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -208,9 +208,11 @@ pub async fn fertile_groups(
     user: i64,
 ) -> Result<Vec<FertileGroup>, DbError> {
     let rows = sqlx::query!(
-        r#"SELECT species_id, is_shiny, sex, COUNT(*) AS "count!: i64" FROM pokemon_owned
+        r#"SELECT species_id AS "species_id!: i64", is_shiny AS "is_shiny!: i64", sex,
+                  COUNT(*) AS "count!: i64" FROM pokemon_owned
             WHERE user_id = ? AND sterile = 0
-            GROUP BY species_id, is_shiny, sex ORDER BY species_id, is_shiny, sex"#,
+            GROUP BY species_id, is_shiny, sex
+            ORDER BY species_id, is_shiny, MIN(obtained_at), MIN(id)"#,
         user
     )
     .fetch_all(conn)

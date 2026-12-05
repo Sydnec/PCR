@@ -217,3 +217,36 @@ pub async fn form_counts(
         })
         .collect())
 }
+
+/// Une entrée du Pokédex d'un dresseur, normale ou shiny.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DexEntry {
+    pub species: i64,
+    pub shiny: bool,
+    pub count: i64,
+    pub first_caught_at: i64,
+}
+
+/// Le Pokédex de `user` : chaque espèce qu'il possède, normale et shiny à part.
+pub async fn entries(conn: &mut SqliteConnection, user: i64) -> Result<Vec<DexEntry>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT species_id AS "species_id!: i64", is_shiny AS "is_shiny!: i64", COUNT(*) AS "count!: i64",
+                  MIN(obtained_at) AS "first_caught_at!: i64"
+             FROM pokemon_owned
+            WHERE user_id = ?
+            GROUP BY species_id, is_shiny
+            ORDER BY species_id, is_shiny"#,
+        user
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| DexEntry {
+            species: row.species_id,
+            shiny: row.is_shiny == 1,
+            count: row.count,
+            first_caught_at: row.first_caught_at,
+        })
+        .collect())
+}

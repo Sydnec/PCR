@@ -436,20 +436,21 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/auth/login` · `GET /api/auth/callback` · `POST /api/auth/logout` (P6a)
 - [x] `GET /api/health` (P6a)
 - [x] `GET /api/me` (auth) (P6a)
-- [ ] `GET /api/species`
-- [ ] `GET /api/catalogue`
+- [x] `GET /api/species` (P6b)
+- [x] `GET /api/catalogue` (P6b)
 - [ ] `GET /api/rules`
-- [ ] `GET /api/species/:speciesId`
-- [ ] `GET /api/me/lineage/:speciesId` (auth)
-- [ ] `GET /api/users/:userId/pokedex` (auth)
-- [ ] `GET /api/users/:userId/box` (auth)
-- [ ] `GET /api/users/:userId/inventory` (auth)
-- [ ] `GET /api/me/egg` (auth)
-- [ ] `GET /api/me/egg/parents` (auth)
+- [x] `GET /api/species/:speciesId` (P6b)
+- [x] `GET /api/me/lineage/:speciesId` (auth) (P6b)
+- [x] `GET /api/users/:userId/pokedex` (auth) (P6b)
+- [x] `GET /api/users/:userId/box` (auth) (P6b)
+- [x] `GET /api/users/:userId/inventory` (auth) (P6b)
+- [x] `GET /api/me/egg` (auth) (P6b)
+- [x] `GET /api/me/egg/parents` (auth) (P6b)
 - [ ] `GET /api/species/:speciesId/evolution`
 - [ ] `GET /api/spawn` (auth)
 - [ ] `GET /api/safari` (auth)
 - [ ] `GET /api/me/pc` (auth)
+- [x] `GET /api/me/pokemon?ids=` (auth) (P6b)
 - [ ] `POST /api/safari/enter` (auth, write)
 - [ ] `POST /api/safari/buy` (auth, write)
 - [ ] `POST /api/safari/action` (auth, write)
