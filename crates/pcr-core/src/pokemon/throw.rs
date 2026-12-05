@@ -207,6 +207,9 @@ pub struct Held {
     pub notice: Option<String>,
 }
 
+/// Un lancer que la base n'a pas pu jouer (issue `error` de la v1).
+pub const FAILED: &str = "❌ Erreur base de données.";
+
 impl Outcome {
     /// Plus rien à relancer : le panneau perd ses boutons.
     pub fn is_final(&self) -> bool {
@@ -214,6 +217,23 @@ impl Outcome {
             self,
             Self::Gone | Self::NotYours | Self::UnknownSpecies | Self::Catch { .. }
         )
+    }
+
+    /// Le nom de l'issue que le site reçoit (`status`), celui de la v1.
+    pub fn status(&self) -> &'static str {
+        match self {
+            Self::UnknownBall => "unknown-ball",
+            Self::Cooldown { .. } => "cooldown",
+            Self::Gone => "gone",
+            Self::NotYours => "not-yours",
+            Self::UnknownSpecies => "unknown-species",
+            Self::NoItem { .. } => "no-item",
+            Self::NoUnit { .. } => "no-unit",
+            Self::Insufficient { .. } => "insufficient",
+            Self::PriceChanged { .. } => "price-changed",
+            Self::Miss { .. } => "miss",
+            Self::Catch { .. } => "catch",
+        }
     }
 
     /// L'issue en toutes lettres, textes de la v1.

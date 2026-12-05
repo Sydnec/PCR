@@ -142,6 +142,17 @@ impl Harness {
             .expect("response")
     }
 
+    /// Une écriture du site : un corps JSON, à la bonne origine.
+    pub async fn post(&self, path: &str, cookie: &str, body: &Value) -> Response {
+        let request = Request::post(path)
+            .header(header::COOKIE, cookie)
+            .header(header::ORIGIN, ORIGIN)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request");
+        self.send(request).await
+    }
+
     pub async fn get(&self, path: &str, cookie: Option<&str>) -> Response {
         let mut request = Request::get(path);
         if let Some(cookie) = cookie {

@@ -65,6 +65,18 @@ pub struct Thrown {
     pub charms: Vec<u8>,
     /// Les paliers de starter que cette capture a atteints, à annoncer.
     pub starters: Vec<starter::Reward>,
+    /// L'individu entré dans la boîte, sur une capture.
+    pub caught: Option<Caught>,
+}
+
+/// L'individu qu'une capture fait naître, tel que le site le montre aussitôt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Caught {
+    pub id: i64,
+    pub species: i64,
+    pub shiny: bool,
+    pub sex: Option<String>,
+    pub form: Option<String>,
 }
 
 /// Ce qu'une transaction de lancer laisse aux statistiques et aux suites.
@@ -75,6 +87,7 @@ struct Resolved {
     claimed: Option<Claimed>,
     charms: Vec<u8>,
     starters: Vec<starter::Reward>,
+    caught: Option<Caught>,
 }
 
 fn refused(outcome: Outcome, special: bool) -> Thrown {
@@ -83,6 +96,7 @@ fn refused(outcome: Outcome, special: bool) -> Thrown {
         special,
         charms: Vec::new(),
         starters: Vec::new(),
+        caught: None,
     }
 }
 
@@ -274,7 +288,7 @@ async fn capture(
         throws::shine(conn, spawn.id).await?;
     }
     let shiny = spawn.is_shiny || charmed;
-    collection::insert(
+    let id = collection::insert(
         conn,
         &NewOwned {
             user,
@@ -289,6 +303,13 @@ async fn capture(
         },
     )
     .await?;
+    resolved.caught = Some(Caught {
+        id,
+        species: spawn.species_id,
+        shiny,
+        sex: spawn.sex.clone(),
+        form: spawn.form.clone(),
+    });
     let held = held::hand_over(conn, app, config, spawn, user, now_ms, rng).await?;
     public_messages::touch(conn, MESSAGE, spawn.id, now_ms).await?;
     // Les paliers de starter d'abord : leurs récompenses comptent au Pokédex, et peuvent compléter
@@ -370,6 +391,7 @@ async fn after_commit(
         special,
         charms: resolved.charms,
         starters: resolved.starters,
+        caught: resolved.caught,
     })
 }
 

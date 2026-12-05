@@ -35,6 +35,8 @@ pub(crate) async fn place(
 /// Un objet ramassé.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Picked {
+    pub key: String,
+    pub sprite: Option<String>,
     pub emoji: String,
     pub label: String,
     /// Ce qu'est devenu un exemplaire de trop (vente d'office), à ne dire qu'au ramasseur.
@@ -84,6 +86,8 @@ pub async fn claim(app: &App, user: i64, drop: i64) -> Result<Picked, UseCaseErr
     app.public_messages_changed();
     tracing::info!(drop, user, item = item.key, "item picked up");
     Ok(Picked {
+        key: item.key.to_owned(),
+        sprite: item.sprite.map(str::to_owned),
         emoji: item.emoji.to_owned(),
         label: item.label.to_owned(),
         notice: bag::overflow_notice(&config.pokemon, &item, &granted),
