@@ -1,25 +1,47 @@
-/* PokéPCR — une feuille, des variables, un thème clair et un sombre.
-   Minimaliste : pas de cadres ni d'ombres ; seuls les boutons, les champs et les
-   fenêtres ont un contour. L'espace et de fins séparateurs font le reste. */
+/* PokéPCR : le PC de stockage d'un dresseur.
+   VOICE  quotidien, joueur sans être criard : on vient ranger, lancer, échanger.
+   IDEA   l'appareil du dresseur : une coque rouge (la barre de navigation) autour d'un écran
+          clair où vivent les boîtes, la capture et le Pokédex.
+   PICTURE le Pokémon lui-même, en grand, sur sa scène (Capture) ou rangé dans sa case (Boîte).
+   COLOUR fond blanc pur, encre presque noire ; rouge de coque dominant, jaune de sélection
+          pour ce qu'on vise ou coche, bleu nuit pour les surfaces sombres.
+   TYPE   pile système (la politique de sécurité ne sert aucune police externe), titres en 800
+          resserrés, chiffres tabulaires.
+   LAYOUT écran large : coque à gauche, contenu jusqu'à 1240 px. Téléphone : en-tête compact avec
+          le porte-monnaie, onglets en barre basse. */
 
 :root {
-  --bg: #f6f7f9;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #eceef1;
-  --text: #1d2025;
-  --muted: #5f6772;
-  --border: #dcdfe4;
-  --accent: #e3350d;
-  --accent-hover: #c62d0b;
+  --surface-2: #f4f2f5;
+  --surface-3: #e9e6eb;
+  --text: #17141a;
+  --muted: #625c68;
+  --border: #e1dde4;
+  --border-strong: #c9c3ce;
+  --accent: #d62839;
+  --accent-hover: #b81f2f;
   --accent-text: #ffffff;
+  --accent-soft: #fde8ea;
+  /* La coque : la navigation, toujours rouge, texte blanc dans les deux thèmes. */
+  --shell: #d62839;
+  --shell-deep: #a91b2a;
+  --shell-text: #ffffff;
+  /* Ce qu'on coche ou vise : jaune vif, encre noire dessus. */
+  --select: #ffc21a;
+  --select-soft: #fff4cf;
+  --select-text: #17141a;
   --male: #2d6bd6;
   --female: #d2427a;
   --shiny: #c99400;
   --danger: #c0271f;
   --success-text: #1f7a45;
   --warning: #b45309;
-  --radius: 12px;
-  --chip-tint: 26%;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(23 20 26 / 0.06), 0 4px 14px rgb(23 20 26 / 0.06);
+  --chip-tint: 22%;
+  --rail: 232px;
   /* Les couleurs des courbes, dans cet ordre et jamais recyclées : huit teintes
      qui restent distinctes deux à deux, daltonisme compris. Quatre sont pâles
      sur le fond clair : la légende et le tableau des valeurs prennent le relais. */
@@ -36,21 +58,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121317;
-    --surface: #1b1d22;
-    --surface-2: #25282e;
-    --text: #e8eaed;
-    --muted: #9ba1aa;
-    --border: #30343b;
-    --accent: #ff5a36;
-    --accent-hover: #ff7454;
-    --accent-text: #16171a;
+    --bg: #121015;
+    --surface: #1b181f;
+    --surface-2: #24212a;
+    --surface-3: #302c37;
+    --text: #efedf2;
+    --muted: #a49eab;
+    --border: #322e39;
+    --border-strong: #4a4552;
+    --accent: #ff5262;
+    --accent-hover: #ff7380;
+    --accent-text: #16131a;
+    --accent-soft: #3a1a20;
+    --shell: #8f1b28;
+    --shell-deep: #6d1220;
+    --select: #ffcc33;
+    --select-soft: #3a3115;
     --male: #72a3ff;
     --female: #ff7fae;
     --shiny: #f3c53a;
     --danger: #ff6b61;
     --success-text: #4cc27f;
     --warning: #f59e0b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.3);
     --chip-tint: 34%;
     /* Les mêmes teintes, choisies pour le fond sombre. */
     --series-1: #3987e5;
@@ -74,6 +104,10 @@
   display: none !important;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -83,7 +117,13 @@ body {
     -apple-system,
     "Segoe UI",
     Roboto,
+    "Helvetica Neue",
     sans-serif;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
 }
 
 a {
@@ -94,19 +134,25 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 750;
 }
 
 h3 {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .muted {
@@ -177,65 +223,174 @@ h3 {
   transform: scale(1.6);
 }
 
-/* ---------- En-tête ---------- */
+/* ---------- Coque : navigation et porte-monnaie ---------- */
 
-.topbar {
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.rail {
   position: sticky;
   top: 0;
   z-index: 10;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  padding: 10px 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  flex-direction: column;
+  gap: 18px;
+  height: 100vh;
+  padding: 20px 14px;
+  background: var(--shell);
+  color: var(--shell-text);
+  overflow-y: auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-weight: 700;
-  font-size: 1.1rem;
+  gap: 10px;
+  padding: 0 8px;
+  color: inherit;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
   text-decoration: none;
+}
+
+/* Le logo est une Poké Ball rouge : sur la coque rouge, on lui donne un fond blanc. */
+.brand img {
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
 }
 
 .nav {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .nav a {
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-weight: 600;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: rgb(255 255 255 / 0.86);
+  font-weight: 650;
   text-decoration: none;
 }
 
+.nav a .icon {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  vertical-align: 0;
+}
+
 .nav a:hover {
-  color: var(--text);
-  background: var(--surface-2);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
 }
 
 .nav a.active {
-  color: var(--accent-text);
-  background: var(--accent);
+  background: #fff;
+  color: #17141a;
+}
+
+.nav a.active .icon {
+  color: var(--shell);
+}
+
+/* Une pastille sur un onglet : des offres d'échange qui t'attendent. */
+.nav-badge {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--select);
+  color: var(--select-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
 }
 
 .account {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.purse {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--shell-deep);
+}
+
+.purse-points {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.purse-points strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.purse-balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.purse-ball {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.who {
+  display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
+  padding: 0 4px;
+}
+
+.who .username {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .button {
+  color: inherit;
+}
+
+.who .button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
 }
 
 .avatar {
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  background: var(--surface-2);
 }
 
 .chip {
@@ -245,7 +400,7 @@ h3 {
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--surface-2);
-  font-weight: 600;
+  font-weight: 650;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
@@ -257,23 +412,32 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.08s;
 }
 
 .button:hover:not(:disabled) {
   background: var(--surface-2);
 }
 
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -284,6 +448,7 @@ h3 {
 }
 
 .button.primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
   background: var(--accent-hover);
 }
 
@@ -299,44 +464,64 @@ h3 {
 }
 
 .button.small {
-  padding: 4px 10px;
+  min-height: 32px;
+  padding: 4px 12px;
   font-size: 0.85rem;
 }
 
 .button.big {
-  padding: 12px 22px;
+  min-height: 48px;
+  padding: 12px 24px;
   font-size: 1.05rem;
+}
+
+.button.icon-only {
+  width: 40px;
+  padding: 0;
+}
+
+.button .icon {
+  color: inherit;
 }
 
 select,
 input[type="search"],
 input[type="text"],
 input[type="number"] {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
 }
 
+input[type="search"]:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--text);
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--select);
   outline-offset: 2px;
 }
 
 /* ---------- Pages ---------- */
 
 .page {
-  max-width: 1100px;
+  width: 100%;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 20px 20px 56px;
+  padding: 28px clamp(16px, 3vw, 40px) 64px;
 }
 
 .view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .view-head {
@@ -348,6 +533,14 @@ input[type="number"] {
 
 .view-head p {
   margin: 0;
+}
+
+/* Un panneau : une surface à fin contour, pour ce qui se manipule. */
+.panel {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .toolbar {
@@ -384,6 +577,9 @@ input[type="number"] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
 .filters select {
@@ -393,11 +589,12 @@ input[type="number"] {
 
 .filters select.active {
   border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .loading,
 .empty {
-  padding: 48px 0;
+  padding: 56px 0;
   text-align: center;
   color: var(--muted);
 }
@@ -407,32 +604,48 @@ input[type="number"] {
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
 
 .notice.error {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   color: var(--danger);
 }
 
+/* La porte d'entrée : la coque rouge occupe tout l'écran, la Poké Ball au centre. */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  max-width: 520px;
-  margin: 48px auto;
+  gap: 16px;
+  max-width: 540px;
+  margin: 8vh auto;
   text-align: center;
 }
 
 .hero-ball {
-  width: 88px;
-  height: 88px;
+  width: 112px;
+  height: 112px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
 }
 
 .hero p {
   margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Hors connexion, pas de coque : la page d'accueil prend toute la largeur. */
+.shell:has(#nav[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell:has(#nav[hidden]) .rail {
+  display: none;
 }
 
 /* ---------- Pastilles ---------- */
@@ -510,30 +723,34 @@ input[type="number"] {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 4px;
+  gap: 8px;
 }
 
 .empty-grid {
   grid-column: 1 / -1;
 }
 
-/* Une tuile à plat : c'est le survol qui la révèle. */
+/* Une tuile : pleine pour ce qu'on possède, à plat (une silhouette) pour ce qui manque. */
 .card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 4px 10px;
-  border: 0;
+  padding: 8px 4px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--surface-2);
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
 .card:hover {
-  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.card-missing {
+  background: transparent;
 }
 
 .sprite {
@@ -632,17 +849,19 @@ input[type="number"] {
 /* ---------- Fiches ---------- */
 
 .dialog {
-  width: min(520px, calc(100vw - 32px));
+  width: min(540px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.3);
   background: var(--surface);
   color: var(--text);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
+  background: rgb(23 20 26 / 0.55);
+  backdrop-filter: blur(2px);
 }
 
 .dialog-close {
@@ -1101,42 +1320,58 @@ input[type="number"] {
 .capture {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-/* Le Pokémon au centre, le journal sur le côté, séparé d'un simple filet. */
+/* La scène au centre, le journal et la pêche dans une colonne de panneaux. */
 .capture-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   align-items: start;
   gap: 24px;
 }
 
 .capture-aside {
   position: sticky;
-  top: 72px;
+  top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-left: 20px;
-  border-left: 1px solid var(--border);
+  gap: 14px;
 }
 
 .capture-aside:empty {
   display: none;
 }
 
+/* Chaque bloc de côté est un panneau à lui. */
+.capture-aside > .side-section {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* La scène : un champ de la couleur du premier type du Pokémon qui va jusqu'aux
+   bords du panneau, et le Pokémon posé sur son ombre, en grand. */
 .spawn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  /* Un halo de la couleur du premier type derrière le Pokémon, sans cadre. */
-  background: radial-gradient(
-    circle at 50% 110px,
-    color-mix(in srgb, var(--glow, transparent) 22%, transparent),
-    transparent 190px
-  );
+  gap: 10px;
+  padding: 22px clamp(14px, 3vw, 28px) 24px;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      ellipse 60% 46% at 50% 40%,
+      color-mix(in srgb, var(--glow, var(--accent)) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glow, var(--surface-3)) 14%, var(--surface)) 0%,
+      var(--surface-2) 100%
+    );
   text-align: center;
 }
 
@@ -1144,10 +1379,16 @@ input[type="number"] {
   margin: 0;
 }
 
+.spawn > .chips {
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
 .spawn-art {
-  width: 200px;
-  height: 200px;
+  width: 240px;
+  height: 240px;
   object-fit: contain;
+  filter: drop-shadow(0 18px 10px rgb(23 20 26 / 0.16));
 }
 
 .spawn-title {
@@ -1155,8 +1396,10 @@ input[type="number"] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 6px;
-  font-size: 1.35rem;
+  gap: 0 8px;
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .spawn-meta {
@@ -1165,19 +1408,25 @@ input[type="number"] {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .owned {
   color: var(--success-text);
-  font-weight: 600;
+  font-weight: 650;
 }
 
+/* Le solde et les balls en poche, juste au-dessus des balls qu'on va lancer. */
 .wallet {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 4px 14px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1185,34 +1434,43 @@ input[type="number"] {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .balls {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
   width: 100%;
-  max-width: 720px;
-  margin-top: 4px;
+  max-width: 760px;
+  margin-top: 6px;
 }
 
 .ball {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.12s,
+    transform 0.08s;
 }
 
 .ball:hover:not(:disabled) {
   border-color: var(--accent);
+}
+
+.ball:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
 }
 
 .ball:disabled {
@@ -1222,6 +1480,7 @@ input[type="number"] {
 /* Hors de portée : grisée, et sa ball en noir et blanc. */
 .ball-off {
   opacity: 0.45;
+  box-shadow: none;
 }
 
 .ball-off .emoji {
@@ -1229,10 +1488,10 @@ input[type="number"] {
 }
 
 .ball .emoji {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   font-size: 1.5rem;
-  line-height: 30px;
+  line-height: 32px;
 }
 
 .ball-text {
@@ -1243,7 +1502,7 @@ input[type="number"] {
 
 .ball-label {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1251,7 +1510,7 @@ input[type="number"] {
 .ball-meta {
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1265,28 +1524,29 @@ input[type="number"] {
 
 .ball-stock {
   position: absolute;
-  right: -6px;
-  bottom: -4px;
-  min-width: 17px;
+  right: -7px;
+  bottom: -5px;
+  min-width: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--select);
+  color: var(--select-text);
   font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 17px;
+  font-weight: 800;
+  line-height: 18px;
   text-align: center;
 }
 
 .confirm {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  max-width: 720px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--surface-2);
+  max-width: 760px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -1299,8 +1559,11 @@ input[type="number"] {
 .throw-panel {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  max-width: 720px;
+  gap: 8px;
+  max-width: 760px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   text-align: left;
 }
 
@@ -1312,8 +1575,10 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 24px 0;
+  gap: 12px;
+  padding: 40px 16px;
+  border-radius: 20px;
+  background: var(--surface-2);
   text-align: center;
 }
 
@@ -1330,7 +1595,7 @@ input[type="number"] {
 .side-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .side-section > p {
@@ -1340,7 +1605,7 @@ input[type="number"] {
 .throws {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1353,12 +1618,12 @@ input[type="number"] {
 }
 
 .throws li.throw-won {
-  font-weight: 700;
+  font-weight: 750;
 }
 
 .throws .avatar {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .throw-name {
@@ -1375,7 +1640,7 @@ input[type="number"] {
   align-items: center;
   gap: 6px;
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   margin-top: 4px;
 }
 
@@ -1383,7 +1648,7 @@ input[type="number"] {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -1392,9 +1657,9 @@ input[type="number"] {
   flex: 0 1 260px;
   align-items: center;
   gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
   background: var(--surface);
   text-align: left;
 }
@@ -1404,16 +1669,15 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
 }
 
 .touch-banner {
   align-self: center;
   width: 100%;
-  max-width: 720px;
-  border-left: 3px solid var(--accent);
+  max-width: 760px;
+  border-left: 4px solid var(--select);
+  background: var(--select-soft);
 }
 
 .countdown {
@@ -1431,6 +1695,7 @@ input[type="number"] {
 .rods .ball {
   align-items: flex-start;
   width: 100%;
+  box-shadow: none;
 }
 
 .rod-pool {
@@ -1460,7 +1725,7 @@ input[type="number"] {
 
 .drop-text {
   flex: 1;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 /* ---------- Parc safari ---------- */
@@ -1531,27 +1796,27 @@ input[type="number"] {
 
 /* ---------- Boîte PC ---------- */
 
-/* La boîte et sa colonne d'outils côte à côte sur un écran large, sans prendre toute
-   la largeur ; empilées (les outils au-dessus) sur un écran étroit. */
+/* La boîte et sa colonne d'outils côte à côte sur un écran large ; empilées (les
+   outils au-dessus) sur un écran étroit. */
 .pc {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 20px;
   width: 100%;
-  max-width: 620px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .pc {
-    grid-template-columns: minmax(0, 620px) minmax(260px, 320px);
-    max-width: 960px;
+    grid-template-columns: minmax(0, 680px) minmax(260px, 320px);
+    max-width: 1024px;
     align-items: start;
   }
 
   .pc-side {
     position: sticky;
-    top: 16px;
+    top: 24px;
     order: 2;
   }
 }
@@ -1565,11 +1830,36 @@ input[type="number"] {
   min-width: 0;
 }
 
+.pc-main {
+  gap: 0;
+}
+
+/* La boîte comme un objet : un bandeau à son nom, puis ses cases dans un cadre
+   teinté, d'un seul tenant. */
 .pc-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  padding: 8px;
+  border-radius: 18px 18px 0 0;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.pc-head .button,
+.pc-head .button.ghost {
+  color: inherit;
+}
+
+.pc-head .button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
+}
+
+.pc-head select {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--bg) 14%, var(--text));
+  color: var(--bg);
 }
 
 .pc-arrow {
@@ -1582,7 +1872,7 @@ input[type="number"] {
 }
 
 .pc-archived {
-  color: var(--accent);
+  color: var(--select);
 }
 
 .pc-name,
@@ -1600,15 +1890,16 @@ input[type="number"] {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--text);
+  color: inherit;
   font: inherit;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.2rem;
+  letter-spacing: -0.02em;
   cursor: pointer;
 }
 
 .pc-name:hover {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
 }
 
 .pc-name span {
@@ -1620,7 +1911,8 @@ input[type="number"] {
 .pc-name .icon {
   width: 0.8em;
   height: 0.8em;
-  color: var(--muted);
+  color: inherit;
+  opacity: 0.7;
 }
 
 .pc-name-form {
@@ -1645,18 +1937,25 @@ input[type="number"] {
   flex: 1;
 }
 
-/* Des cases à plat, comme les boîtes des jeux : seul le sprite y figure. */
+/* Des cases à plat dans le cadre de la boîte : seul le sprite y figure. */
 .pc-grid {
   display: grid;
   grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    var(--surface-2);
 }
 
 .pc-slot {
   display: grid;
   aspect-ratio: 1;
-  border-radius: 10px;
-  background: var(--surface-2);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .pc-mon,
@@ -1677,19 +1976,19 @@ input[type="number"] {
 
 .pc-lock {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 3px;
+  right: 3px;
   width: 14px;
   height: 14px;
 }
 
 .pc-star {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 14px;
   height: 14px;
-  color: var(--accent);
+  color: var(--shiny);
 }
 
 /* Les sprites ont une large marge transparente : agrandis, ils remplissent la
@@ -1714,7 +2013,7 @@ input[type="number"] {
 
 /* Les Pokémon de l'espèce cherchée depuis le Pokédex. */
 .pc-match {
-  background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 
 /* Celui qu'on déplace : il attend qu'on lui choisisse une case. */
@@ -1727,18 +2026,23 @@ input[type="number"] {
   opacity: 0.3;
 }
 
-/* Les Pokémon cochés en mode sélection. */
+/* Les Pokémon cochés : la case passe au jaune de sélection, cochée dans un coin. */
 .pc-selected {
-  box-shadow: inset 0 0 0 3px var(--accent);
+  background: var(--select-soft);
+  box-shadow: inset 0 0 0 3px var(--select);
 }
 
 .pc-check {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 16px;
-  height: 16px;
-  color: var(--accent);
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--select);
+  color: var(--select-text);
+  stroke-width: 3;
 }
 
 .pc-tools {
@@ -1756,47 +2060,140 @@ input[type="number"] {
   flex-basis: 100%;
 }
 
-.pc-selection {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.pc-selection-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.pc-selection-row select {
-  flex: 1;
-  min-width: 0;
-}
-
 .pc-stash {
   display: none;
 }
 
 .pc-summary {
-  margin: 0;
+  margin: 10px 0 0;
   text-align: center;
+}
+
+/* La barre des actions groupées : collée au bas de l'écran tant qu'on coche, au-dessus
+   de la barre d'onglets du téléphone. */
+.tray {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(23 20 26 / 0.18);
+}
+
+.tray-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tray-count {
+  margin: 0;
+  padding-left: 4px;
+}
+
+.tray-count strong {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--select);
+  color: var(--select-text);
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tray-quick,
+.tray-actions,
+.tray-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tray-actions {
+  gap: 8px 14px;
+}
+
+.tray-group select {
+  max-width: 160px;
+}
+
+.tray-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tray-confirm p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.button.danger-outline {
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  color: var(--danger);
+}
+
+.button.danger-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+@media (max-width: 720px) {
+  .tray {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tray-actions .button {
+    flex: 1 1 auto;
+  }
+
+  .tray-group {
+    flex: 1 1 100%;
+  }
+
+  .tray-group select {
+    flex: 1;
+    max-width: none;
+  }
 }
 
 /* ---------- Sac ---------- */
 
+/* Le solde en grand, comme le chiffre d'un compte. */
 .balance {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 .balance strong {
-  font-size: 1.6rem;
+  font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
+/* Les objets en cartes : l'image, le nom et l'effet, le compte en pastille. */
 .items {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1807,14 +2204,15 @@ input[type="number"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .item-action {
   display: flex;
   justify-content: flex-end;
-  min-width: 6.5rem;
 }
 
 /* Le panneau de revente passe sous la ligne de l'objet, sur toute sa largeur. */
@@ -1824,6 +2222,16 @@ input[type="number"] {
 
 .item-sell input[type="number"] {
   width: 5.5rem;
+}
+
+.item-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--surface-2);
 }
 
 .item-icon .emoji {
@@ -1837,11 +2245,370 @@ input[type="number"] {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
 }
 
 .item-count {
-  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Échanges ---------- */
+
+.trades-head {
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.trades-head p {
+  margin-top: 4px;
+}
+
+.trades-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trades-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trades-section .count {
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 750;
+  line-height: 24px;
+  text-align: center;
+}
+
+.trades-section p {
+  margin: 0;
+}
+
+.trade-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  gap: 14px;
+}
+
+/* Une offre : deux plateaux face à face, les flèches de l'échange entre les deux. */
+.trade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.trade-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.trade-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.trade-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-who .avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.trade-verb {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.trade-arrows {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--select);
+  color: var(--select-text);
+}
+
+.trade-arrows .icon {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  vertical-align: 0;
+}
+
+.trade-thing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-height: 140px;
+}
+
+.trade-art {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
+.trade-thing-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.trade-points {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-item .emoji {
+  width: 56px;
+  height: 56px;
+}
+
+.trade-open {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.trade-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--select-soft);
+  font-size: 0.9rem;
+}
+
+.trade-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Le formulaire d'une offre. */
+.dialog-wide {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.trade-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trade-form p {
+  margin: 0;
+}
+
+.trade-form-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.trade-form-side .segmented {
+  flex-wrap: wrap;
+  align-self: flex-start;
+  background: var(--surface-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  font-weight: 400;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-row select,
+.field-row input[type="search"] {
+  flex: 1 1 200px;
+}
+
+.field-row input[type="number"] {
+  width: 6rem;
+}
+
+.trade-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trade-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.trade-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.trade-pick img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.trade-pick:hover {
+  border-color: var(--border-strong);
+}
+
+.trade-pick.picked {
+  background: var(--select-soft);
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+
+.trade-species-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+}
+
+.trade-species-preview img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+/* Au téléphone, les deux plateaux restent face à face, en plus petit : c'est ce
+   face-à-face qui dit l'échange. */
+@media (max-width: 520px) {
+  .trade-card {
+    padding: 12px;
+  }
+
+  .trade-sides {
+    gap: 4px;
+  }
+
+  .trade-side {
+    padding: 8px 4px 10px;
+  }
+
+  .trade-who {
+    font-size: 0.85rem;
+  }
+
+  .trade-who .avatar {
+    display: none;
+  }
+
+  .trade-arrows {
+    width: 30px;
+    height: 30px;
+  }
+
+  .trade-arrows .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trade-thing {
+    min-height: 100px;
+    font-size: 0.85rem;
+  }
+
+  .trade-art {
+    width: 72px;
+    height: 72px;
+  }
+
+  .trade-points {
+    font-size: 1.5rem;
+  }
+
+  .trade-actions {
+    width: 100%;
+  }
+
+  .trade-actions .button {
+    flex: 1 1 auto;
+  }
 }
 
 /* ---------- Infos ---------- */
@@ -2430,6 +3197,175 @@ input[type="number"] {
   }
 }
 
+/* ---------- Coque sur écrans moyens et petits ---------- */
+
+/* À côté d'une autre fenêtre ou sur une tablette : la coque se réduit à ses
+   pictogrammes, le nom de l'onglet passe en bulle. */
+@media (max-width: 1080px) and (min-width: 721px) {
+  :root {
+    --rail: 76px;
+  }
+
+  .rail {
+    align-items: center;
+    padding: 18px 10px;
+  }
+
+  .brand span,
+  .nav a span,
+  .who .username,
+  .purse-balls {
+    display: none;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .nav a {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    font-size: 0.65rem;
+    line-height: 16px;
+  }
+
+  .purse {
+    align-items: center;
+    padding: 8px 6px;
+  }
+
+  .purse-points {
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.7rem;
+  }
+
+  .purse-points strong {
+    font-size: 0.85rem;
+  }
+
+  .purse-points .icon {
+    display: none;
+  }
+
+  .who {
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
+/* Téléphone : la coque devient un bandeau en haut (marque et porte-monnaie)
+   et les onglets descendent en barre sous le pouce, à faire défiler. */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    position: sticky;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    padding: 10px 16px;
+    overflow: visible;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .account {
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .purse {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+  }
+
+  .purse-points strong {
+    font-size: 1rem;
+  }
+
+  .purse-balls {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .purse-ball:nth-child(n + 3) {
+    display: none;
+  }
+
+  .who {
+    padding: 0;
+  }
+
+  .who .username {
+    display: none;
+  }
+
+  .nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    flex-direction: row;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav a {
+    flex: 1 0 68px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .nav a:hover {
+    background: transparent;
+    color: var(--text);
+  }
+
+  .nav a.active {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .nav a.active .icon {
+    color: var(--accent);
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 0;
+    right: 12px;
+  }
+
+  .toasts {
+    bottom: 84px;
+  }
+}
+
 /* ---------- Écrans moyens ---------- */
 
 @media (max-width: 900px) {
@@ -2439,9 +3375,6 @@ input[type="number"] {
 
   .capture-aside {
     position: static;
-    padding: 16px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--border);
   }
 }
 
@@ -2461,27 +3394,8 @@ input[type="number"] {
     padding-left: 8px;
   }
 
-  .topbar {
-    padding: 10px 16px;
-  }
-
-  .nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .nav a {
-    padding: 6px 9px;
-  }
-
-  .chip-ball,
-  .username {
-    display: none;
-  }
-
   .page {
-    padding: 14px 16px 48px;
+    padding: 16px 16px 96px;
   }
 
   .grid {

@@ -5,6 +5,7 @@
 // joueur, qu'on affiche tel quel. Tout ce qui se fait ici reste faisable sur
 // Discord avec /pk.
 import { api, avatarUrl, errorBox, fmt, h, itemIcon, registerItemImages } from "./lib.js";
+import { icon } from "./icons.js";
 import * as capture from "./views/capture.js";
 import * as safari from "./views/safari.js";
 import * as boite from "./views/boite.js";
@@ -14,6 +15,7 @@ import * as boutique from "./views/boutique.js";
 import * as oeuf from "./views/oeuf.js";
 import * as vitrine from "./views/vitrine.js";
 import * as dresseurs from "./views/dresseurs.js";
+import * as echanges from "./views/echanges.js";
 import * as infos from "./views/infos.js";
 import * as admin from "./views/admin.js";
 
@@ -29,6 +31,7 @@ const ROUTES = {
   "/boutique": boutique,
   "/oeuf": oeuf,
   "/vitrine": vitrine,
+  "/echanges": echanges,
   "/dresseurs": dresseurs,
   "/infos": infos,
   "/admin": admin,
@@ -57,6 +60,7 @@ const ctx = {
   // Les raretés, du commun au légendaire ({ key, label }).
   rarities: [],
   refreshMe,
+  refreshTradeBadge,
   setWallet,
   navigate,
 };
@@ -86,6 +90,7 @@ function navigate(path) {
   history.pushState(null, "", path);
   refreshMe().catch(() => {});
   render();
+  if (path.startsWith("/echanges")) refreshTradeBadge();
 }
 
 async function logout() {
@@ -104,15 +109,44 @@ function renderAccount() {
   document.getElementById("nav-boutique").hidden = !ctx.me?.shop;
   if (!ctx.me) return account.replaceChildren();
   const { user, balance, balls } = ctx.me;
+  // Le porte-monnaie reste sous les yeux sur toutes les pages : c'est lui qui
+  // dit ce qu'un lancer, un achat ou une revente va coûter ou rapporter.
   account.replaceChildren(
-    h("span", { class: "chip", title: "Ton solde" }, `${fmt(balance)} pts`),
-    ...balls.map((ball) =>
-      h("span", { class: "chip chip-ball", title: ball.label }, itemIcon(ball), fmt(ball.count))
+    h(
+      "div",
+      { class: "purse", title: "Ton solde et tes balls en poche" },
+      h("span", { class: "purse-points" }, icon("coins"), h("strong", {}, fmt(balance)), " pts"),
+      balls.length
+        ? h(
+            "span",
+            { class: "purse-balls" },
+            balls.map((ball) =>
+              h("span", { class: "purse-ball", title: ball.label }, itemIcon(ball), fmt(ball.count))
+            )
+          )
+        : null
     ),
-    h("img", { class: "avatar", src: avatarUrl(user), alt: "", width: 32, height: 32 }),
-    h("span", { class: "username" }, user.username),
-    h("button", { class: "button ghost", onclick: logout }, "Déconnexion")
+    h(
+      "div",
+      { class: "who" },
+      h("img", { class: "avatar", src: avatarUrl(user), alt: "", width: 32, height: 32 }),
+      h("span", { class: "username" }, user.username),
+      h(
+        "button",
+        { class: "button ghost icon-only", onclick: logout, title: "Déconnexion", "aria-label": "Déconnexion" },
+        icon("logout")
+      )
+    )
   );
+}
+
+// Chaque onglet porte son pictogramme, posé une fois au chargement : le HTML
+// garde des liens lisibles même sans script.
+function decorateNav() {
+  for (const link of document.querySelectorAll("#nav a[data-icon]")) {
+    const label = link.textContent;
+    link.replaceChildren(icon(link.getAttribute("data-icon")), h("span", {}, label));
+  }
 }
 
 function loginView() {
@@ -218,7 +252,24 @@ window.addEventListener("session-perdue", () => {
   render();
 });
 
+// La pastille de l'onglet Échanges : les offres qui t'attendent. Une lecture ratée
+// l'efface plutôt que d'afficher un compte faux.
+async function refreshTradeBadge() {
+  const link = document.querySelector('#nav a[href="/echanges"]');
+  if (!link) return;
+  link.querySelector(".nav-badge")?.remove();
+  if (!ctx.me) return;
+  try {
+    const { trades } = await api("/api/me/trades");
+    const waiting = trades.filter((trade) => trade.forMe).length;
+    if (waiting) link.append(h("span", { class: "nav-badge", title: "Offres qui t'attendent" }, fmt(waiting)));
+  } catch {
+    // Rien : pas de pastille.
+  }
+}
+
 async function boot() {
+  decorateNav();
   const [, species, catalogue] = await Promise.all([
     refreshMe(),
     api("/api/species"),
@@ -232,6 +283,7 @@ async function boot() {
   // image à la place.
   registerItemImages([...catalogue.balls, ...catalogue.items]);
   await render();
+  refreshTradeBadge();
 }
 
 boot().catch((error) => {

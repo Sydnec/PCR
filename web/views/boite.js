@@ -14,6 +14,8 @@
 // déborde dans les suivantes ; une boîte entière change aussi de rang, nom compris.
 import { filterBar, speciesFilters } from "../filters.js";
 import { icon } from "../icons.js";
+import { selectionTray } from "./boite-selection.js";
+import { openComposer } from "../trade-composer.js";
 import { lineageView, loadLineage } from "../lineage.js";
 import {
   api,
@@ -136,6 +138,8 @@ export async function render(ctx) {
   let selecting = false;
   const selected = new Set();
   let target = null;
+  // L'action groupée qui attend sa confirmation (la revente).
+  let confirming = null;
   let reordering = false;
 
   // Deux colonnes : la boîte ouverte et sa grille, puis à côté (au-dessus sur un
@@ -197,8 +201,8 @@ export async function render(ctx) {
     if (target !== null && target >= pc.boxes.length) target = null;
     writeUrl();
     if (dragSource?.isConnected && !stash.contains(dragSource)) stash.append(dragSource);
-    main.replaceChildren(head(), grid(), summary(), stash);
-    side.replaceChildren(...[tools(), banner(), selectionBar()].flat().filter(Boolean));
+    main.replaceChildren(...[head(), grid(), summary(), tray(), stash].filter(Boolean));
+    side.replaceChildren(...[tools(), banner()].flat().filter(Boolean));
   }
 
   // La boîte voisine dans le même rang : les flèches passent d'une boîte
@@ -359,6 +363,7 @@ export async function render(ctx) {
     selecting = false;
     selected.clear();
     target = null;
+    confirming = null;
     draw();
   }
 
@@ -368,100 +373,32 @@ export async function render(ctx) {
     draw();
   }
 
-  // Les cochés partent dans la boîte choisie, puis dans les suivantes s'il le faut
-  // (archivées exceptées) : c'est l'API qui place et qui refuse faute de place.
-  async function rangeSelected() {
-    const destination = target ?? box;
-    const name = pc.boxes[destination]?.name ?? "";
-    try {
-      const result = await api("/api/me/pc/move-many", {
-        method: "POST",
-        body: { pokemonIds: [...selected], box: destination },
-      });
-      pc = result;
-      toast(
-        result.moved
-          ? `${fmt(result.moved)} Pokémon rangé${result.moved > 1 ? "s" : ""} à partir de ${name}.` +
-              (result.skipped
-                ? ` ${fmt(result.skipped)} avai${result.skipped > 1 ? "en" : ""}t bougé entre-temps : ` +
-                  "recharge ta boîte."
-                : "")
-          : `Rien n'a bougé : ils sont déjà rangés à partir de ${name}.`,
-        "success"
-      );
-    } catch (error) {
-      toast(error.message, "error");
-      return reload();
-    }
-    selecting = false;
-    selected.clear();
-    target = null;
-    box = Math.min(destination, pc.boxes.length - 1);
-    draw();
-  }
-
-  function selectionBar() {
+  // La barre des actions groupées, collée au bas de la boîte pendant qu'on coche.
+  function tray() {
     if (!selecting) return null;
-    const inBox = pc.pokemon.filter((mon) => boxOf(mon.pos) === box);
-    const count = selected.size;
-    // Le compte, puis où ranger, puis de quoi cocher ou décocher d'un coup.
-    return h(
-      "div",
-      { class: "notice pc-selection" },
-      h(
-        "span",
-        {},
-        count
-          ? `${fmt(count)} Pokémon sélectionné${count > 1 ? "s" : ""}, toutes boîtes confondues.`
-          : "Touche les Pokémon à ranger, dans une ou plusieurs boîtes."
-      ),
-      h(
-        "div",
-        { class: "pc-selection-row" },
-        h(
-          "select",
-          {
-            "aria-label": "Boîte où ranger",
-            onchange: (event) => {
-              target = Number(event.target.value);
-            },
-          },
-          pc.boxes.map((entry) =>
-            h("option", { value: entry.box, selected: entry.box === (target ?? box) }, entry.name)
-          )
-        ),
-        h(
-          "button",
-          { class: "button small primary", disabled: !count, onclick: () => rangeSelected() },
-          "Ranger"
-        )
-      ),
-      h(
-        "div",
-        { class: "pc-selection-row" },
-        h(
-          "button",
-          {
-            class: "button small ghost",
-            disabled: !inBox.length || inBox.every((mon) => selected.has(mon.id)),
-            onclick: () => startSelecting(inBox.map((mon) => mon.id)),
-          },
-          "Toute la boîte"
-        ),
-        h(
-          "button",
-          {
-            class: "button small ghost",
-            disabled: !count,
-            onclick: () => {
-              selected.clear();
-              draw();
-            },
-          },
-          "Vider"
-        )
-      )
-    );
+    return selectionTray({
+      ctx,
+      pc,
+      selected,
+      box,
+      target,
+      confirming,
+      done: reload,
+      trade: (mon) =>
+        openComposer(ctx, { givePokemonId: mon.id }).catch((error) => toast(error.message, "error")),
+      set: (changes) => {
+        if ("selecting" in changes && !changes.selecting) {
+          selected.clear();
+          target = null;
+        }
+        if ("selecting" in changes) selecting = changes.selecting;
+        if ("target" in changes) target = changes.target;
+        if ("confirming" in changes) confirming = changes.confirming;
+        if ("pc" in changes) pc = changes.pc;
+        if ("box" in changes) box = Math.min(changes.box, pc.boxes.length - 1);
+        draw();
+      },
+    });
   }
 
   // La boîte ouverte prend un autre rang, avec son nom, son archivage et ses Pokémon ;

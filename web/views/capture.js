@@ -397,13 +397,13 @@ export async function render(ctx) {
     if (bitten) showTouch();
   }
 
-  // Défiler jusqu'à la touche, juste sous l'en-tête collant : sa hauteur se mesure, car
-  // sur un téléphone il passe sur plusieurs lignes.
+  // Défiler jusqu'à la touche, juste sous l'en-tête collant du téléphone. Sur un
+  // grand écran la coque est sur le côté et ne cache rien : rien à retrancher.
   function showTouch() {
     const touch = document.getElementById("touch");
     if (!touch) return;
-    const topbar = /** @type {HTMLElement | null} */ (document.querySelector(".topbar"));
-    const bar = topbar?.offsetHeight ?? 0;
+    const rail = /** @type {HTMLElement | null} */ (document.querySelector(".rail"));
+    const bar = rail && getComputedStyle(rail).flexDirection === "row" ? rail.offsetHeight : 0;
     const top = touch.getBoundingClientRect().top + window.scrollY - bar - 8;
     window.scrollTo({ top, behavior: "smooth" });
   }
