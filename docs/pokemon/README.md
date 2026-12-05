@@ -59,8 +59,9 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     générations ouvertes. Un 🔒 marque les espèces qu'aucune apparition ne donnera jamais — elles ne
     s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles qui ne sortent que
     d'un œuf. **Les filtres du site** s'y choisissent dans le panneau : menus de rareté, de
-    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules à côté
-    des pages, possédées / manquantes et shiny. Le filtre se rappelle en tête, avec ce qu'il
+    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules,
+    possédées / manquantes et shiny, **au-dessus de la liste** ; les pages, le classement et les
+    lettres de Zarbi sont en dessous. Le filtre se rappelle en tête, avec ce qu'il
     retient ; un changement ramène à la première page. Le filtre et la page voyagent dans les
     boutons : ils répondent encore après un redémarrage du bot.
   - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
