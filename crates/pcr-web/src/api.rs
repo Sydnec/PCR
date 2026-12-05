@@ -10,6 +10,7 @@ mod events;
 mod evolution;
 mod fishing;
 mod me;
+mod pc;
 mod rules;
 mod safari;
 mod shop;
@@ -45,6 +46,15 @@ pub fn routes() -> Router<Site> {
         .route("/api/me/egg", get(collection::egg))
         .route("/api/me/egg/parents", get(collection::egg_parents))
         .route("/api/me/pokemon", get(collection::pokemon))
+        .route("/api/me/pc", get(pc::view))
+        .route("/api/me/pc/move", post(pc::move_one))
+        .route("/api/me/pc/move-many", post(pc::move_many))
+        .route("/api/me/pc/boxes/{box}/move", post(pc::move_box))
+        .route("/api/me/pc/boxes/{box}/name", post(pc::rename_box))
+        .route("/api/me/pc/boxes/{box}/archive", post(pc::archive_box))
+        .route("/api/me/pokemon/lock-many", post(pc::lock_many))
+        .route("/api/me/pokemon/{pokemon}/lock", post(pc::lock))
+        .route("/api/me/pokemon/{pokemon}/nickname", post(pc::nickname))
         .route("/api/users/{user}/showcase", get(showcase::view))
         .route("/api/trainers", get(showcase::trainers))
         .route("/api/shop", get(shop::view))

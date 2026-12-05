@@ -14,6 +14,7 @@ pub mod evolution;
 pub mod items;
 pub mod lottery;
 pub mod pc;
+pub mod pc_boxes;
 pub mod safari;
 pub mod season;
 pub mod sell;

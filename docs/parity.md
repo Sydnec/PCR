@@ -449,24 +449,24 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/species/:speciesId/evolution` (P6b)
 - [x] `GET /api/spawn` (auth) (P6c)
 - [x] `GET /api/safari` (auth) (P6d)
-- [ ] `GET /api/me/pc` (auth)
+- [x] `GET /api/me/pc` (auth) (P6d)
 - [x] `GET /api/me/pokemon?ids=` (auth) (P6b)
 - [x] `POST /api/safari/enter` (auth, write) (P6d)
 - [x] `POST /api/safari/buy` (auth, write) (P6d)
 - [x] `POST /api/safari/action` (auth, write) (P6d)
 - [x] `POST /api/safari/share` (auth, write) (P6d)
 - [x] `POST /api/safari/live` (auth, write) (P6d)
-- [ ] `POST /api/me/pc/move` (auth, write)
-- [ ] `POST /api/me/pc/move-many` (auth, write)
-- [ ] `POST /api/me/pc/boxes/:box/move` (auth, write)
-- [ ] `POST /api/me/pc/boxes/:box/name` (auth, write)
-- [ ] `POST /api/me/pc/boxes/:box/archive` (auth, write)
-- [ ] `POST /api/me/pokemon/:pokemonId/lock` (auth, write)
+- [x] `POST /api/me/pc/move` (auth, write) (P6d)
+- [x] `POST /api/me/pc/move-many` (auth, write) (P6d)
+- [x] `POST /api/me/pc/boxes/:box/move` (auth, write) (P6d)
+- [x] `POST /api/me/pc/boxes/:box/name` (auth, write) (P6d)
+- [x] `POST /api/me/pc/boxes/:box/archive` (auth, write) (P6d)
+- [x] `POST /api/me/pokemon/:pokemonId/lock` (auth, write) (P6d)
 - [x] `GET /api/users/:userId/showcase` (auth) (P6b)
 - [x] `GET /api/trainers` (auth) (P6b)
 - [ ] `POST /api/me/showcase` (auth, write)
 - [ ] `POST /api/me/showcase/order` (auth, write)
-- [ ] `POST /api/me/pokemon/:pokemonId/nickname` (auth, write)
+- [x] `POST /api/me/pokemon/:pokemonId/nickname` (auth, write) (P6d)
 - [x] `POST /api/spawn/throw` (auth, write) (P6c)
 - [x] `POST /api/fishing/cast` (auth, write) (P6c)
 - [x] `GET /api/shop` (auth) (P6b)
@@ -497,6 +497,9 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - Les redirections de connexion répondent `303` (`302` en v1) ; le navigateur suit de même.
 - Pseudos et avatars des dresseurs (Dresseurs, vitrines) : l'annuaire du serveur est relu au plus
   toutes les `web.accessCacheSeconds` (cache du bot en v1). Un nouveau pseudo s'y voit après ce délai.
+- Rangement du PC : chaque écriture tient dans une transaction, donc `move-many` répond toujours
+  `skipped: 0` (un autre onglet ne peut plus déplacer un Pokémon en route) et « a bougé entre-temps »
+  disparaît.
 - Une visite du parc partagée depuis le site est signée de l'avatar de l'annuaire (64 px, 128 en v1),
   et du nom du compte Discord quand l'annuaire ne répond pas (le pseudo relu du serveur en v1).
 
@@ -615,8 +618,8 @@ v1.22.2 et v1.22.3 (`97c987a..a229efb`), après le gel à v1.22.1 :
 - [x] Revente des légendaires en double à 3 500 points (`pokemon.sell.byRarity.LEGENDAIRE`, `40c4a10`).
 - [x] Chaque prise du parc désigne l'individu crédité (`pokemon_safari_catches.pokemon_id`, `9c273a1`) ;
   le schéma v1 de référence (`v1_points.sql`) suit v1.22.3 et la conversion copie le lien.
-- [ ] Verrou et revente par lot d'individus désignés (`746a8f3`) : routes `POST /api/me/lock-many` et
-  `POST /api/me/sell-many` (`475d370`), avec le site (P6d).
+- [x] Verrou par lot d'individus désignés (`746a8f3`) : `POST /api/me/pokemon/lock-many` (`475d370`, P6d).
+- [ ] Revente par lot d'individus désignés (`746a8f3`) : `POST /api/me/sell-many` (`475d370`, P6d).
 - [ ] Récapitulatif des prises en fin de visite sur le site, sélectionnable (`7fd6ef1`, `4693a9e`) :
   front déjà repris, routes du parc (P6d).
 

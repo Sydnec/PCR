@@ -11,6 +11,8 @@ use pcr_db::{DbError, pokemon::pc as boxes};
 
 use crate::{App, error::UseCaseError};
 
+pub mod layout;
+
 pub use pcr_db::pokemon::pc::Individual;
 
 /// Une page de la boîte d'un dresseur.
