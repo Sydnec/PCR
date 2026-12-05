@@ -75,6 +75,7 @@ fn renderer(kind: &str) -> Option<Render> {
         pokemon::trades::MESSAGE => Some(crate::pokemon::trades::render),
         pokemon::safari::PARK_MESSAGE => Some(crate::pokemon::safari::render_park),
         pokemon::safari::LIVE_MESSAGE => Some(crate::pokemon::safari::render_live),
+        pokemon::season::MESSAGE => Some(crate::pokemon::season::render),
         _ => None,
     }
 }

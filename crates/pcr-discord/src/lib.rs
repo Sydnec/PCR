@@ -158,6 +158,12 @@ pub async fn run(
         Arc::clone(&outbox),
         shutdown.clone(),
     ));
+    // L'ouverture d'une génération s'annonce à la minute près, puis le bilan de la saison close.
+    let seasons = tokio::spawn(pcr_app::pokemon::season::run(
+        ctx.app.clone(),
+        Arc::clone(&outbox),
+        shutdown.clone(),
+    ));
     // Les œufs arrivés à terme éclosent même sans message : l'annonce passe par la même boîte d'envoi.
     let eggs = tokio::spawn(pcr_app::pokemon::eggs::run(
         ctx.app.clone(),
@@ -192,6 +198,7 @@ pub async fn run(
         ("pokemon eggs loop", eggs),
         ("pokemon trades loop", trades),
         ("pokemon safari loop", safari),
+        ("pokemon seasons loop", seasons),
     ] {
         if let Err(error) = task.await {
             tracing::error!(?error, task = name, "background task panicked");

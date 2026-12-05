@@ -70,7 +70,9 @@
   une transaction, `safari/entry.rs`), `play` (`safari/play.rs`), `share`/`go_live` (message
   `safari_live`, republiable s'il a disparu), `visit`/`published`/`park` pour les rendus. `pokemon::showcase` (`view`, `expose`, `place`,
   `withdraw`, `toggle`, `claim_share`/`release_share`, `image`), `pokemon::unown` (`prepare` puis
-  `draw`), `pokemon::images` (vitrine et `/zarbi` : PNG, cache `App::sprites`, `Web::bytes`).
+  `draw`), `pokemon::season` (`announce_generations`, `publish` : ligne revendiquée puis `posted_at` et
+  message `season_recap` dans une transaction ; `compute`, une lecture par rubrique ; `preview` ; `run`
+  chaque minute), `pokemon::images` (vitrine et `/zarbi` : PNG, cache `App::sprites`, `Web::bytes`).
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
   commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).

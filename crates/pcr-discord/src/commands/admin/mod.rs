@@ -14,6 +14,7 @@ mod purge;
 pub mod purge_member;
 mod restart;
 mod safarispawn;
+mod saison;
 
 use twilight_interactions::command::{CommandInputData, CommandModel, CreateCommand};
 use twilight_model::{
@@ -59,6 +60,8 @@ pub enum AdminCommand {
     Restart(restart::RestartCommand),
     #[command(name = "safarispawn")]
     Safarispawn(safarispawn::SafarispawnCommand),
+    #[command(name = "saison")]
+    Saison(saison::SaisonCommand),
 }
 
 fn administrators() -> Permissions {
@@ -93,6 +96,7 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
         Ok(AdminCommand::PurgeMembre(command)) => purge_member::run(ctx, command, admin.get()),
         Ok(AdminCommand::Restart(_)) => restart::run(ctx, admin.get()),
         Ok(AdminCommand::Safarispawn(command)) => safarispawn::run(ctx, command, admin.get()),
+        Ok(AdminCommand::Saison(_)) => crate::pokemon::season::preview(ctx),
         // Ne peut arriver qu'entre deux versions : une sous-commande que ce binaire ne connaît pas.
         Err(error) => {
             let name = data

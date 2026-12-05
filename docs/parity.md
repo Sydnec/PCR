@@ -354,6 +354,21 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   lettres de Zarbi sur la pierre) ; les illustrations réduites restent en cache (200), téléchargées
   par le même client HTTP que le reste du bot.
 
+Écarts assumés de l'ouverture des générations et du bilan de saison (P5h) :
+
+- les embeds deviennent des encadrés (composants v2) : un message n'y tient que 4 000 caractères de
+  texte, et c'est cette limite que l'ajustement des podiums fait respecter (au lieu de 25 champs de
+  1 024 et 6 000 au total) ;
+- le bilan est un message public (`season_recap`) écrit dans la transaction qui clôt la saison, puis
+  relu dans ses statistiques enregistrées : le worker le réessaie sans jamais le doubler. Le bail
+  d'envoi et les réessais d'écriture après l'envoi (`recordRetries`, `recordRetryDelayMs`)
+  disparaissent ; l'attente après une lecture ratée (`retryMinutes`) reste ;
+- l'annonce d'une génération cite les boutons qui remplacent les commandes `/pk` (Pondre sur la fiche
+  d'un parent, Centre › 🎣 Pêcher, Centre › 🛒 Boutique, Mon aventure › 🌱 Starter) ;
+- la chance aux objets ne compte plus l'exemplaire vendu d'office au-delà d'une limite de détention
+  (la v2 ne l'écrit pas dans le journal des objets) ; les échanges ne comptent que les offres
+  acceptées, comme en v1 (une offre ouverte close par une contre-offre ne compte qu'une fois).
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -366,7 +381,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/admin purge-membre id` — Supprime tous les messages d'un membre sur le serveur, bilan en MP
 - [x] `/admin pokespawn [espece] [shiny] [annonce] [ping]` — Déclenche l'apparition d'un Pokémon (événements) (voir les écarts des apparitions, section 2)
 - [x] `/admin safarispawn [joueur] [pause]` — Ouvre un parc safari (événement public, ou offert à un dresseur) (P5g)
-- [ ] `/admin saison` — Aperçu du bilan de la saison en cours (rien n'est publié ni enregistré)
+- [x] `/admin saison` — Aperçu du bilan de la saison en cours (rien n'est publié ni enregistré) (P5h)
 - [x] `/admin restart` — Redémarre le bot
 - [ ] `/admin recap-annuel apercu` — **nouveau** : aperçu du récap annuel
 
@@ -405,7 +420,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Fuite des Pokémon (chaque minute ; aussi celle d'un Pokémon dont le message a disparu, et l'échéance d'une apparition v1 qui n'en avait pas)
 - [x] Réparation des messages publics (toutes les 5 min, et au démarrage ; worker P2e, rendus par type avec leurs fonctionnalités) : lignes `public_messages` en retard dont `changed_at` tombe dans `repairWindowHours`, passé `repairGraceSeconds` (les vieux messages v1 restés sans fin n'y entrent pas)
 - [x] Éclosion des œufs (chaque minute)
-- [ ] Ouverture des générations + récap de saison (chaque minute)
+- [x] Ouverture des générations + récap de saison (chaque minute ; P5h, voir les écarts de la section 2)
 - [x] Parc safari : balayage (toutes les 5 min) + tirage horaire (revendiqué par heure de Paris dans `job_runs`)
 - [x] Pot commun (échéance hebdomadaire, vérifiée chaque heure et au démarrage ; revendiquée dans la transaction du pot)
 - [x] Anniversaires (à `birthday.hour`, heure de Paris ; rattrapés au démarrage dans la journée)

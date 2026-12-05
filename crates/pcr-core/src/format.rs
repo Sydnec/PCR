@@ -11,7 +11,13 @@ pub fn number(n: i64) -> String {
 /// Un nombre qui peut être fractionnaire (un poids de tirage) : au plus trois décimales, sans zéro
 /// inutile, comme `toLocaleString("fr-FR")` : `1234.5` → « 1 234,5 », `0.15` → « 0,15 ».
 pub fn decimal(value: f64) -> String {
-    let rounded = fixed(value.abs(), 3);
+    max_decimals(value, 3)
+}
+
+/// Au plus `digits` décimales, sans zéro inutile (`maximumFractionDigits` de la v1) : `2.25` à 1
+/// décimale → « 2,3 », `346.0` → « 346 ».
+pub fn max_decimals(value: f64, digits: usize) -> String {
+    let rounded = fixed(value.abs(), digits);
     let (whole, fraction) = rounded.split_once('.').unwrap_or((&rounded, ""));
     let fraction = fraction.trim_end_matches('0');
     let sign = if value < 0.0 && (whole != "0" || !fraction.is_empty()) {

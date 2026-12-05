@@ -21,6 +21,7 @@ pub mod items;
 pub mod lottery;
 pub mod pc;
 pub mod safari;
+pub mod season;
 pub mod sell;
 pub mod sheet;
 pub mod shop;

@@ -37,7 +37,7 @@
   `pokemon::duplicates` (boîtes groupées par espèce, variante et verrou, une ou toutes),
   `pokemon::safari` (visites : action consommée sur le jeton `actions_left`, partage revendiqué sur
   `shared_at` ; `safari/parks.rs` : revendication d'un parc en une instruction, pause des apparitions),
-  `pokemon::showcase` (vitrine : ajout gardé sur la place, `refused`, `order` en JSON, envoi revendiqué) ; les touches de pêche vivent dans `pokemon::spawn`
+  `pokemon::showcase` (vitrine : ajout gardé sur la place, `refused`, `order` en JSON, envoi revendiqué), `pokemon::season` (bilans : `open`, `claim` à attente croissante, `skip`, `post` ; annonce revendiquée ; lectures par rubrique dans `season/pokemon.rs` et `season/trainers.rs`) ; les touches de pêche vivent dans `pokemon::spawn`
   (`insert_touch`, `touch`, `close_fled_touch`).
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des
   variantes est celui des colonnes ; records par `combine`), `record_highlight`, `record_expected_catch`
