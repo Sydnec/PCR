@@ -4,6 +4,8 @@
 //! la même transaction que le mouvement. Aucun chemin ne peut donc oublier le journal,
 //! et un mouvement annulé (transaction défaite) n'y laisse rien.
 
+pub mod history;
+
 use std::collections::HashMap;
 
 use sqlx::SqliteConnection;

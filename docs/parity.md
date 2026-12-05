@@ -476,9 +476,9 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `POST /api/me/sell-item` (auth, write) (P6d)
 - [x] `POST /api/me/evolve` (auth, write) (P6d)
 - [x] `POST /api/me/eggs` (auth, write) (P6d)
-- [ ] `GET /api/admin/config` (auth, admin)
-- [ ] `GET /api/admin/points` (auth, admin)
-- [ ] `POST /api/admin/config` (auth, write, admin)
+- [x] `GET /api/admin/config` (auth, admin) (P6e)
+- [x] `GET /api/admin/points` (auth, admin) (P6e)
+- [x] `POST /api/admin/config` (auth, write, admin) (P6e)
 - [ ] Vues SPA : `/`, `/capture`, `/safari`, `/boite`, `/pokedex`, `/sac`, `/boutique`, `/oeuf`, `/vitrine`, `/dresseurs`, `/infos`, `/admin`
 - [x] **Nouveau** : `GET /api/events` (SSE), polling conservé en secours (P6c)
 
@@ -510,6 +510,10 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - Évolution depuis le site : un individu (`pokemonId`) seulement ; un groupe répond 400 (le front
   envoie toujours l'individu). La ponte accepte, comme en v1, un individu ou un groupe pour chaque
   parent.
+- Administration : `status` de `GET /api/admin/config` dit les surcharges en base écartées (le texte
+  de `/admin config-voir`) au lieu d'un `config.json` illisible, et perd `exists` ; une écriture
+  refusée ne cite plus l'état du fichier. Les pseudos de la courbe des points viennent de
+  l'annuaire du serveur (l'identifiant pour un membre parti, comme en v1).
 - Une visite du parc partagée depuis le site est signée de l'avatar de l'annuaire (64 px, 128 en v1),
   et du nom du compte Discord quand l'annuaire ne répond pas (le pseudo relu du serveur en v1).
 

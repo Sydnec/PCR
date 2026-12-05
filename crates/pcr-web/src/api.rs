@@ -4,6 +4,7 @@
 //!
 //! Les identifiants Discord sortent en chaînes : ils dépassent la précision des nombres de JS.
 
+mod admin;
 mod collection;
 mod drops;
 mod eggs;
@@ -80,6 +81,8 @@ pub fn routes() -> Router<Site> {
         .route("/api/fishing/cast", post(fishing::cast))
         .route("/api/drops/{drop}/claim", post(drops::claim))
         .route("/api/species/{species}/evolution", get(evolution::plan))
+        .route("/api/admin/config", get(admin::view).post(admin::set))
+        .route("/api/admin/points", get(admin::points))
         .route("/api/auth/login", get(auth::login))
         .route("/api/auth/callback", get(auth::callback))
         .route("/api/auth/logout", post(auth::logout))

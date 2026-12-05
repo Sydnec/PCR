@@ -1,5 +1,7 @@
 //! Les points : gains de messages (et leurs statistiques), solde, classement, `/admin points`.
 
+pub mod history;
+
 use jiff::Timestamp;
 use pcr_core::{
     clock::paris_date,

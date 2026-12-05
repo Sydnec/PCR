@@ -34,6 +34,27 @@ pub fn js_number(value: Option<&Value>) -> Option<f64> {
     }
 }
 
+/// `parseInt(x, 10)` de JavaScript sur une chaîne : l'entier en tête, signe compris ; `None` : `NaN`.
+pub fn parse_int(text: &str) -> Option<i64> {
+    let text = text.trim_start();
+    let end = text
+        .char_indices()
+        .take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && (*c == '-' || *c == '+')))
+        .map(|(i, c)| i + c.len_utf8())
+        .last()?;
+    let digits = &text[..end];
+    // Au-delà d'un i64, JavaScript garde un grand nombre fini : on sature, les bornes font le reste.
+    digits.parse().ok().or_else(|| {
+        digits.bytes().any(|b| b.is_ascii_digit()).then(|| {
+            if digits.starts_with('-') {
+                i64::MIN
+            } else {
+                i64::MAX
+            }
+        })
+    })
+}
+
 /// Un identifiant strictement positif au sens de la v1 (`Number.isInteger(n) && n > 0`).
 pub fn positive_id(value: Option<&Value>) -> Option<i64> {
     let n = js_number(value)?;
@@ -128,5 +149,26 @@ fn announce(site: &Site, user: i64, thrown: &throw::Thrown) {
     if !thrown.starters.is_empty() {
         let (app, rewards) = (site.app.clone(), thrown.starters.clone());
         tokio::spawn(async move { starter::announce(&app, &*outbox, user, &rewards).await });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_int;
+
+    #[test]
+    fn integers_read_like_parse_int() {
+        for (text, expected) in [
+            ("12abc", Some(12)),
+            (" -3", Some(-3)),
+            ("+5", Some(5)),
+            ("abc", None),
+            ("-", None),
+            ("", None),
+            ("99999999999999999999", Some(i64::MAX)),
+            ("-99999999999999999999", Some(i64::MIN)),
+        ] {
+            assert_eq!(parse_int(text), expected, "{text}");
+        }
     }
 }
