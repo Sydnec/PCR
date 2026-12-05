@@ -258,15 +258,15 @@ export async function openComposer(ctx, preset = {}) {
       return toast("Choisis le Pokémon que tu donnes.", "error");
     }
     if (state.get.kind === "pokemon" && !state.get.speciesId) {
-      return toast("Choisis l'espèce que tu demandes, dans la liste.", "error");
+      return toast("Espèce inconnue : choisis-la dans la liste.", "error");
     }
     send.disabled = true;
     try {
-      await api("/api/me/trades", {
+      const result = await api("/api/me/trades", {
         method: "POST",
         body: { to: state.to || null, give: state.give, get: state.get, counterOf: counter?.id ?? null },
       });
-      toast(state.to ? "Offre envoyée : elle attend sa réponse." : "Offre publiée, ouverte à tous.", "success");
+      toast(result.message, "success");
       dialog.close();
       preset.sent?.();
     } catch (error) {

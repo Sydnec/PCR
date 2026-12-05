@@ -129,6 +129,9 @@ export async function render(ctx) {
         fished: Boolean(spawn.fished),
         final: Boolean(result.final),
       };
+      // Une capture fait partir l'apparition, et son panneau avec : le toast garde
+      // sous les yeux le Pokémon gagné et l'objet qu'il tenait (déjà dans le message).
+      if (result.status === "catch") toast(result.message, "success");
       if (result.status === "cooldown") coolDown(result.remaining);
       else if (!result.final) coolDown(state.cooldownSeconds);
     } catch (error) {
@@ -208,7 +211,8 @@ export async function render(ctx) {
             )
           )
         : null,
-      wallet(),
+      // Le solde et les balls en poche restent dans la colonne de la coque : la scène ne
+      // les répète pas.
       balls(spawn),
       confirming?.spawnId === spawn.id ? confirmation(spawn) : null,
       panel?.spawnId === spawn.id ? throwPanel() : null,
@@ -227,25 +231,6 @@ export async function render(ctx) {
     const glow = ctx.types[species.types[0]];
     if (glow) view.style.setProperty("--glow", glow);
     return view;
-  }
-
-  // Le solde et les balls en poche : les deux questions qu'on se pose avant de
-  // lancer, comme dans la fiche Discord.
-  function wallet() {
-    const { balance, balls: stock } = ctx.me;
-    return h(
-      "p",
-      { class: "wallet" },
-      h("strong", {}, `${fmt(balance)} pts`),
-      stock.map((ball) =>
-        h(
-          "span",
-          { class: "wallet-ball", title: ball.label },
-          itemIcon(ball),
-          `×${fmt(ball.count)}`
-        )
-      )
-    );
   }
 
   // Toutes les balls à la fois, dans l'ordre de Discord : les ordinaires, la Master Ball,
@@ -592,8 +577,7 @@ export async function render(ctx) {
             { class: "muted" },
             "Aucun Pokémon dans les parages. Le prochain apparaîtra avec l'activité du salon ",
             "Discord, et cette page le montrera dès son arrivée."
-          ),
-      wallet()
+          )
     );
   }
 
@@ -684,10 +668,8 @@ export async function render(ctx) {
 
   // En direct : le serveur dit « relis » après chaque changement public. Le navigateur
   // se reconnecte seul après une coupure ; la relecture périodique couvre l'entre-deux.
-  const live = typeof EventSource === "function" ? new EventSource("/api/events") : null;
-  live?.addEventListener("refresh", () => {
-    if (!document.hidden) refresh();
-  });
+  // Le flux en direct du site (app.js) ne prévient que la page visible.
+  const stopLive = ctx.onLive(() => refresh());
 
   // L'horloge des comptes à rebours. À zéro, la touche s'est enfuie : on relit tout de
   // suite, une fois par touche — une horloge en avance sur le serveur la trouverait
@@ -709,7 +691,7 @@ export async function render(ctx) {
   document.addEventListener("visibilitychange", onVisible);
   ctx.onLeave(() => {
     clearInterval(timer);
-    live?.close();
+    stopLive();
     clearInterval(clock);
     clearTimeout(coolTimer);
     document.removeEventListener("visibilitychange", onVisible);

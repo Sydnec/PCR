@@ -192,7 +192,7 @@ export async function render(ctx) {
         body: pokemonId ? { pokemonId } : {},
       });
       if (result.choose) return pick(trade, result.choose);
-      toast("Échange effectué.", "success");
+      toast(result.message, "success");
     } catch (error) {
       toast(error.message, "error");
     }
@@ -235,8 +235,8 @@ export async function render(ctx) {
 
   async function close(trade, kind) {
     try {
-      await api(`/api/me/trades/${trade.id}/${kind}`, { method: "POST", body: {} });
-      toast(kind === "cancel" ? "Offre annulée." : "Offre refusée.", "success");
+      const result = await api(`/api/me/trades/${trade.id}/${kind}`, { method: "POST", body: {} });
+      toast(result.message, "success");
     } catch (error) {
       toast(error.message, "error");
     }
@@ -246,6 +246,10 @@ export async function render(ctx) {
   function fail(error) {
     toast(error.message, "error");
   }
+
+  // Une offre reçue, acceptée ou retirée ailleurs (sur Discord, ou par l'autre dresseur)
+  // apparaît sans recharger : le flux en direct prévient, la liste se relit.
+  ctx.onLeave(ctx.onLive(() => reload()));
 
   draw();
   return view;

@@ -61,6 +61,7 @@ const ctx = {
   rarities: [],
   refreshMe,
   refreshTradeBadge,
+  onLive,
   setWallet,
   navigate,
 };
@@ -73,6 +74,8 @@ async function refreshMe() {
     ctx.me = null;
   }
   renderAccount();
+  if (ctx.me) startLive();
+  else stopLive();
 }
 
 // Le solde et les balls relus par une page (la Capture les reçoit avec chaque
@@ -251,6 +254,44 @@ window.addEventListener("session-perdue", () => {
   renderAccount();
   render();
 });
+
+// Le flux en direct du serveur, un seul pour tout le site : chaque page s'y abonne
+// au lieu d'ouvrir le sien. Il ne porte que « relis » ; la page relit ses routes.
+const liveListeners = new Set();
+let live = null;
+
+function startLive() {
+  if (live || typeof EventSource !== "function") return;
+  live = new EventSource("/api/events");
+  live.addEventListener("refresh", () => {
+    if (document.hidden) return;
+    for (const listener of liveListeners) listener();
+    badgeSoon();
+  });
+}
+
+function stopLive() {
+  live?.close();
+  live = null;
+}
+
+/** @param {() => void} listener @returns {() => void} de quoi se désabonner */
+function onLive(listener) {
+  liveListeners.add(listener);
+  return () => liveListeners.delete(listener);
+}
+
+// Les signaux arrivent par rafales (lancers, captures) : la pastille ne se relit qu'une
+// fois par rafale, au plus une fois toutes les quelques secondes.
+const BADGE_PAUSE_MS = 3000;
+let badgeTimer = null;
+function badgeSoon() {
+  if (badgeTimer) return;
+  badgeTimer = setTimeout(() => {
+    badgeTimer = null;
+    refreshTradeBadge();
+  }, BADGE_PAUSE_MS);
+}
 
 // La pastille de l'onglet Échanges : les offres qui t'attendent. Une lecture ratée
 // l'efface plutôt que d'afficher un compte faux.

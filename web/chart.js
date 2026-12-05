@@ -4,8 +4,8 @@
 // gardent leur taille au lieu d'être étirés.
 //
 // La couleur d'une série vient de sa classe (.series-1 à .series-8, voir
-// style.css), attribuée par l'appelant : une série garde la sienne quand les
-// autres vont et viennent. Les textes restent dans les couleurs du texte ; le
+// styles/admin.css ; les teintes dans styles/base.css), attribuée par l'appelant :
+// une série garde la sienne quand les autres vont et viennent. Les textes restent dans les couleurs du texte ; le
 // trait coloré posé à côté dit à quelle série ils appartiennent.
 import { fmt, h } from "./lib.js";
 

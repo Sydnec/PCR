@@ -1,0 +1,224 @@
+/* PokéPCR : le PC de stockage d'un dresseur.
+   VOICE  quotidien, joueur sans être criard : on vient ranger, lancer, échanger.
+   IDEA   l'appareil du dresseur : une coque rouge (la barre de navigation) autour d'un écran
+          clair où vivent les boîtes, la capture et le Pokédex.
+   PICTURE le Pokémon lui-même, en grand, sur sa scène (Capture) ou rangé dans sa case (Boîte).
+   COLOUR fond blanc pur, encre presque noire ; rouge de coque dominant, jaune de sélection
+          pour ce qu'on vise ou coche, bleu nuit pour les surfaces sombres.
+   TYPE   pile système (la politique de sécurité ne sert aucune police externe), titres en 800
+          resserrés, chiffres tabulaires.
+   LAYOUT écran large : coque à gauche, contenu jusqu'à 1240 px. Téléphone : en-tête compact avec
+          le porte-monnaie, onglets en barre basse. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f2f5;
+  --surface-3: #e9e6eb;
+  --text: #17141a;
+  --muted: #625c68;
+  --border: #e1dde4;
+  --border-strong: #c9c3ce;
+  --accent: #d62839;
+  --accent-hover: #b81f2f;
+  --accent-text: #ffffff;
+  --accent-soft: #fde8ea;
+  /* La coque : la navigation, toujours rouge, texte blanc dans les deux thèmes. */
+  --shell: #d62839;
+  --shell-deep: #a91b2a;
+  --shell-text: #ffffff;
+  /* Ce qu'on coche ou vise : jaune vif, encre noire dessus. */
+  --select: #ffc21a;
+  --select-soft: #fff4cf;
+  --select-text: #17141a;
+  --male: #2d6bd6;
+  --female: #d2427a;
+  --shiny: #c99400;
+  --danger: #c0271f;
+  --success-text: #1f7a45;
+  --warning: #b45309;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(23 20 26 / 0.06), 0 4px 14px rgb(23 20 26 / 0.06);
+  --chip-tint: 22%;
+  --rail: 232px;
+  /* Les couleurs des courbes, dans cet ordre et jamais recyclées : huit teintes
+     qui restent distinctes deux à deux, daltonisme compris. Quatre sont pâles
+     sur le fond clair : la légende et le tableau des valeurs prennent le relais. */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #4a3aa7;
+  --series-8: #e34948;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121015;
+    --surface: #1b181f;
+    --surface-2: #24212a;
+    --surface-3: #302c37;
+    --text: #efedf2;
+    --muted: #a49eab;
+    --border: #322e39;
+    --border-strong: #4a4552;
+    --accent: #ff5262;
+    --accent-hover: #ff7380;
+    --accent-text: #16131a;
+    --accent-soft: #3a1a20;
+    --shell: #8f1b28;
+    --shell-deep: #6d1220;
+    --select: #ffcc33;
+    --select-soft: #3a3115;
+    --male: #72a3ff;
+    --female: #ff7fae;
+    --shiny: #f3c53a;
+    --danger: #ff6b61;
+    --success-text: #4cc27f;
+    --warning: #f59e0b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.3);
+    --chip-tint: 34%;
+    /* Les mêmes teintes, choisies pour le fond sombre. */
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #008300;
+    --series-7: #9085e9;
+    --series-8: #e66767;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* `hidden` l'emporte sur les `display` des classes (.button, .nav…) : un
+   élément masqué par le script doit l'être vraiment. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* ---------- Icônes et images ---------- */
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  flex: none;
+}
+
+.icon-check {
+  color: var(--success-text);
+}
+
+.icon-cross {
+  color: var(--danger);
+}
+
+.icon-sparkle,
+.icon-star {
+  color: var(--shiny);
+}
+
+.icon-question,
+.icon-lock,
+.icon-egg,
+.icon-wind,
+.icon-hourglass,
+.icon-tent {
+  color: var(--muted);
+}
+
+.icon-warning {
+  color: var(--warning);
+}
+
+/* Le verrou d'un Pokémon : il ne part pas. */
+.icon-shield {
+  color: var(--accent);
+}
+
+.icon-pin,
+.icon-berry {
+  color: var(--accent);
+}
+
+.emoji {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.3em;
+  object-fit: contain;
+}
+
+/* Les images d'objets de PokéAPI sont du pixel art, centré dans une marge
+   transparente de 6 px sur 30 : sans agrandissement, une Safari Ball paraît
+   bien plus petite que les balls dessinées en emoji du serveur. */
+.item-img {
+  image-rendering: pixelated;
+  transform: scale(1.6);
+}

@@ -1,0 +1,85 @@
+/* Le parc safari : la rencontre, ses actions, le bilan. */
+
+/* ---------- Parc safari ---------- */
+
+/* Le bouton du parc, en haut de la Capture : une ligne, pas un encart. */
+.safari-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.safari-offer-text {
+  flex: 1 1 220px;
+}
+
+.safari-gens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.safari-gens .button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.safari-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.safari-intro p {
+  margin: 0;
+}
+
+.safari-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+/* L'appât et la fuite ont une icône à la taille des balls. */
+.safari-actions .ball-icon > .icon {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+}
+
+.safari-catches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.safari-catches .sprite {
+  width: 56px;
+  height: 56px;
+}
+
+.safari-recap h2 {
+  font-size: 1.35rem;
+}
+
+@media (max-width: 640px) {
+  /* Trois actions de front, l'icône au-dessus du texte. */
+  .safari-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .safari-actions .ball {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .safari-actions .ball-text {
+    align-items: center;
+    max-width: 100%;
+  }
+}

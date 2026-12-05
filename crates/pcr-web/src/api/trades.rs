@@ -249,9 +249,17 @@ pub async fn propose(
     match cases::draft::compose(&site.app, user, composition).await? {
         Composed::Sent { to, counter } => {
             tracing::info!(user, ?to, counter, "web trade proposed");
-            Ok(Json(
-                json!({ "sent": true, "to": to.map(|id| id.to_string()), "counter": counter }),
-            ))
+            // Le message de Discord, mention comprise, que le site rend en pseudo.
+            let message = match to {
+                Some(to) => rules::draft::sent(to, counter),
+                None => rules::draft::PUBLISHED_ANYONE.to_owned(),
+            };
+            Ok(Json(json!({
+                "sent": true,
+                "to": to.map(|id| id.to_string()),
+                "counter": counter,
+                "message": site_text(&named(&site, &message).await),
+            })))
         }
         Composed::Refused(note) => Err(ApiError::refused(named(&site, &note).await)),
     }
@@ -354,5 +362,10 @@ pub async fn cancel(
 async fn close(site: &Site, raw: &str, user: i64, close: Close) -> Result<Json<Value>, ApiError> {
     let id = trade_path(raw)?;
     let status: Status = cases::close(&site.app, user, id, close).await?;
-    Ok(Json(json!({ "status": status.code() })))
+    // Le titre que prend le message de l'offre sur Discord, sans son emoji.
+    let title = rules::title(status).0;
+    let message = title.split_once(' ').map_or(title, |(_, rest)| rest);
+    Ok(Json(
+        json!({ "status": status.code(), "message": format!("{message}.") }),
+    ))
 }

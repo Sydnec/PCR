@@ -1,0 +1,354 @@
+/* ---------- Échanges ---------- */
+
+.trades-head {
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.trades-head p {
+  margin-top: 4px;
+}
+
+.trades-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trades-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trades-section .count {
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 750;
+  line-height: 24px;
+  text-align: center;
+}
+
+.trades-section p {
+  margin: 0;
+}
+
+.trade-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  gap: 14px;
+}
+
+/* Une offre : deux plateaux face à face, les flèches de l'échange entre les deux. */
+.trade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.trade-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.trade-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.trade-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-who .avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.trade-verb {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.trade-arrows {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--select);
+  color: var(--select-text);
+}
+
+.trade-arrows .icon {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  vertical-align: 0;
+}
+
+.trade-thing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-height: 140px;
+}
+
+.trade-art {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
+.trade-thing-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.trade-points {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-item .emoji {
+  width: 56px;
+  height: 56px;
+}
+
+.trade-open {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.trade-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--select-soft);
+  font-size: 0.9rem;
+}
+
+.trade-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Le formulaire d'une offre. */
+.dialog-wide {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.trade-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trade-form p {
+  margin: 0;
+}
+
+.trade-form-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.trade-form-side .segmented {
+  flex-wrap: wrap;
+  align-self: flex-start;
+  background: var(--surface-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  font-weight: 400;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-row select,
+.field-row input[type="search"] {
+  flex: 1 1 200px;
+}
+
+.field-row input[type="number"] {
+  width: 6rem;
+}
+
+.trade-picker-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trade-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.trade-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.trade-pick img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.trade-pick:hover {
+  border-color: var(--border-strong);
+}
+
+.trade-pick.picked {
+  background: var(--select-soft);
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+
+.trade-species-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+}
+
+.trade-species-preview img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+/* Au téléphone, les deux plateaux restent face à face, en plus petit : c'est ce
+   face-à-face qui dit l'échange. */
+@media (max-width: 520px) {
+  .trade-card {
+    padding: 12px;
+  }
+
+  .trade-sides {
+    gap: 4px;
+  }
+
+  .trade-side {
+    padding: 8px 4px 10px;
+  }
+
+  .trade-who {
+    font-size: 0.85rem;
+  }
+
+  .trade-who .avatar {
+    display: none;
+  }
+
+  .trade-arrows {
+    width: 30px;
+    height: 30px;
+  }
+
+  .trade-arrows .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trade-thing {
+    min-height: 100px;
+    font-size: 0.85rem;
+  }
+
+  .trade-art {
+    width: 72px;
+    height: 72px;
+  }
+
+  .trade-points {
+    font-size: 1.5rem;
+  }
+
+  .trade-actions {
+    width: 100%;
+  }
+
+  .trade-actions .button {
+    flex: 1 1 auto;
+  }
+}

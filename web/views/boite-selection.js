@@ -10,6 +10,9 @@
 import { api, fmt, h, toast } from "../lib.js";
 import { icon } from "../icons.js";
 
+// Au-delà, les raisons d'un lot gardé se résument : la première dit déjà l'essentiel.
+const REASONS_SHOWN = 3;
+
 const plural = (count, word) => `${fmt(count)} ${word}${count > 1 ? "s" : ""}`;
 
 /**
@@ -262,9 +265,17 @@ export function selectionTray({ ctx, pc, selected, box, target, confirming, set,
       if (sold) {
         toast(`${plural(sold, "Pokémon")} revendu${sold > 1 ? "s" : ""} pour ${fmt(result.points)} pts.`, "success");
       }
-      // Le premier refus suffit à dire pourquoi : les autres ont, le plus souvent, la même raison.
-      if (refused.length) toast(`${plural(refused.length, "Pokémon")} gardé${refused.length > 1 ? "s" : ""} : ${refused[0].reason}`, "error");
-      else if (result.failed) toast("La revente s'est arrêtée en route : les suivants sont restés, réessaie.", "error");
+      // Chaque Pokémon se revend à part (c'est la revente de Discord, une à une) : ceux qui
+      // restent se disent un par un, avec leur raison, pour qu'aucun ne disparaisse sans bruit.
+      if (refused.length) {
+        const reasons = refused
+          .slice(0, REASONS_SHOWN)
+          .map((entry) => `#${entry.id} : ${entry.reason}`)
+          .join("\n");
+        const more = refused.length > REASONS_SHOWN ? `\n… et ${fmt(refused.length - REASONS_SHOWN)} de plus.` : "";
+        toast(`${plural(refused.length, "Pokémon")} gardé${refused.length > 1 ? "s" : ""} :\n${reasons}${more}`, "error");
+      }
+      if (result.failed) toast("La revente s'est arrêtée en route : les suivants sont restés, réessaie.", "error");
       for (const mon of sellable) selected.delete(mon.id);
       // La revente change le solde : l'en-tête le relit.
       ctx.refreshMe().catch(() => {});

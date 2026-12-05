@@ -1,0 +1,378 @@
+/* Les pièces communes : boutons, champs, pages, pastilles, notifications.
+   Chargée avant les feuilles de chaque page, qui peuvent la préciser. */
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 650;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Boutons et champs ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.08s;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.button.primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.button.small {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.button.big {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+.button.icon-only {
+  width: 40px;
+  padding: 0;
+}
+
+.button .icon {
+  color: inherit;
+}
+
+select,
+input[type="search"],
+input[type="text"],
+input[type="number"] {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input[type="search"]:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--select);
+  outline-offset: 2px;
+}
+/* ---------- Pages ---------- */
+
+.page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 40px) 64px;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.view-head p {
+  margin: 0;
+}
+
+/* Un panneau : une surface à fin contour, pour ce qui se manipule. */
+.panel {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolbar input[type="search"] {
+  flex: 1 1 200px;
+}
+
+/* Les filtres : la recherche et le bouton « Filtres » sur une ligne, les listes dans un
+   panneau qui s'ouvre dessous, en colonnes qui remplissent la largeur disponible ;
+   celle qui filtre se voit d'un coup d'œil. */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filters-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filters-row input[type="search"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.filters-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.filters select {
+  min-width: 0;
+  width: 100%;
+}
+
+.filters select.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.loading,
+.empty {
+  padding: 56px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.notice.error {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
+
+/* La porte d'entrée : la coque rouge occupe tout l'écran, la Poké Ball au centre. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 540px;
+  margin: 8vh auto;
+  text-align: center;
+}
+
+.hero-ball {
+  width: 112px;
+  height: 112px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+}
+
+.hero p {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Hors connexion, pas de coque : la page d'accueil prend toute la largeur. */
+.shell:has(#nav[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell:has(#nav[hidden]) .rail {
+  display: none;
+}
+/* ---------- Pastilles ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Une pilule de la couleur de --chip, teintée pour rester lisible dans les deux
+   thèmes. */
+.chip-color {
+  background: color-mix(in srgb, var(--chip, var(--muted)) var(--chip-tint), var(--surface));
+}
+
+/* Les mêmes repères que les pastilles de rareté sur Discord. */
+.rarity-COMMUN {
+  --chip: #9aa0a6;
+}
+
+.rarity-PEU_COMMUN {
+  --chip: #3ba55c;
+}
+
+.rarity-RARE {
+  --chip: #3b82f6;
+}
+
+.rarity-TRES_RARE {
+  --chip: #a855f7;
+}
+
+.rarity-LEGENDAIRE {
+  --chip: #f59e0b;
+}
+
+/* Du vert au violet, du plus facile au plus dur. */
+.difficulty-0 {
+  --chip: #22c55e;
+}
+
+.difficulty-1 {
+  --chip: #84cc16;
+}
+
+.difficulty-2 {
+  --chip: #eab308;
+}
+
+.difficulty-3 {
+  --chip: #f97316;
+}
+
+.difficulty-4 {
+  --chip: #ef4444;
+}
+
+.difficulty-5 {
+  --chip: #a855f7;
+}
+
+.pill-new {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+/* ---------- Notifications ---------- */
+
+.toasts {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Couleurs fixes : du texte blanc reste lisible dessus dans les deux thèmes. */
+.toast-success {
+  background: #1f7a45;
+  color: #fff;
+}
+
+.toast-error {
+  background: #b3261e;
+  color: #fff;
+}
+
+.toast .icon {
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 16px 16px 96px;
+  }
+}
