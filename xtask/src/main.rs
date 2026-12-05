@@ -4,7 +4,9 @@
 //!   réponse courte et exploitable au lieu de milliers de lignes de compilation.
 //! - `release <patch|minor|major>` replie `changelog/unreleased/` dans `changelog/releases.toml` et
 //!   monte la version du workspace.
+//! - `api-diff <v1> <v2>` compare les réponses GET du site v1 et du site v2 (forme, ou valeurs).
 
+mod api_diff;
 mod release;
 
 use std::{
@@ -32,8 +34,17 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        ["api-diff", rest @ ..] => match api_diff::run(rest) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(error) => {
+                eprintln!("api-diff: {error}");
+                ExitCode::FAILURE
+            }
+        },
         _ => {
             eprintln!("usage: cargo xtask check | cargo xtask release <patch|minor|major>");
+            eprintln!("       {}", api_diff::USAGE);
             ExitCode::FAILURE
         }
     }

@@ -50,7 +50,7 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | P5f | Échanges : offre publique, brouillon, contre-offres, « à son choix », expiration, Centre › Échanges, fiche › Échanger, clic droit › Échanger | fait |
 | P5g | Parc safari : entrée (Centre › Parc safari, bouton du parc), visite, appâts, partage en direct, tirage horaire et balayage, `/admin safarispawn` | fait |
 | P5h | Vitrine et `/zarbi` (images), Charme Chroma (rattrapage, rôles), ouverture des générations, bilan de saison et `/admin saison` | fait |
-| P6 | Site : API aux formes v1, OAuth, sessions, SSE, front repris, diff v1/v2 | à faire |
+| P6 | Site : API aux formes v1, OAuth, sessions, SSE, front repris, diff v1/v2 | fait |
 | P7 | Récap annuel | à faire |
 | P8 | Bascule de la prod | à faire |
 

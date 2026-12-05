@@ -479,7 +479,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/admin/config` (auth, admin) (P6e)
 - [x] `GET /api/admin/points` (auth, admin) (P6e)
 - [x] `POST /api/admin/config` (auth, write, admin) (P6e)
-- [ ] Vues SPA : `/`, `/capture`, `/safari`, `/boite`, `/pokedex`, `/sac`, `/boutique`, `/oeuf`, `/vitrine`, `/dresseurs`, `/infos`, `/admin`
+- [x] Vues SPA : `/`, `/capture`, `/safari`, `/boite`, `/pokedex`, `/sac`, `/boutique`, `/oeuf`, `/vitrine`, `/dresseurs`, `/infos`, `/admin` (front v1 embarqué, P6a ; toutes leurs routes servies, P6e)
 - [x] **Nouveau** : `GET /api/events` (SSE), polling conservé en secours (P6c)
 
 Écarts assumés du socle du site (P6a, détail dans [api.md](api.md)) :
