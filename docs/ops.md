@@ -225,3 +225,16 @@ sudo systemctl start pcr
   contrôles (soldes, collections, paris ouverts, rappels, totaux du serveur). Un `ÉCART` dit ce qui
   manque : à comprendre avant de démarrer le bot.
 
+**Comparer les deux sites.** Sur une copie migrée, les réponses de lecture du site v2 doivent avoir la
+forme de celles de la v1 (le front v1 les lit sans changement). Connecte-toi aux deux sites avec le
+même compte, copie l'en-tête `Cookie` de chacun depuis les outils du navigateur, puis, depuis le dépôt :
+
+```bash
+PCR_V1_COOKIE='…' PCR_V2_COOKIE='…' cargo xtask api-diff https://<site v1> https://<site v2>
+```
+
+Chaque route GET du site sort `ok` ou `DIFF` avec ses écarts (clé absente d'un côté, type changé).
+`--values` compare aussi les valeurs (les deux bases doivent alors être la même copie, au même
+instant) ; des routes passées en argument remplacent la liste par défaut. Les écritures ne se
+comparent pas : elles changeraient une base sans l'autre.
+
