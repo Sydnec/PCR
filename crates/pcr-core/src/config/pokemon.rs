@@ -11,7 +11,10 @@ section! {
         generation "generation": u8 = 1,
         /// Date d'ouverture (ISO 8601 avec fuseau) de chaque génération à venir.
         generation_openings "generationOpenings": BTreeMap<u8, String> =
-            BTreeMap::from([(2, "2026-10-30T18:00:00+01:00".into())]),
+            BTreeMap::from([
+                (2, "2026-10-30T18:00:00+01:00".into()),
+                (3, "2027-01-01T00:00:00+01:00".into()),
+            ]),
         spawn "spawn": Spawn = Spawn::default(),
         capture "capture": Capture = Capture::default(),
         evolution "evolution": Evolution = Evolution::default(),
