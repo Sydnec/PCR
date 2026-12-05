@@ -446,7 +446,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/users/:userId/inventory` (auth) (P6b)
 - [x] `GET /api/me/egg` (auth) (P6b)
 - [x] `GET /api/me/egg/parents` (auth) (P6b)
-- [ ] `GET /api/species/:speciesId/evolution`
+- [x] `GET /api/species/:speciesId/evolution` (P6b)
 - [ ] `GET /api/spawn` (auth)
 - [ ] `GET /api/safari` (auth)
 - [ ] `GET /api/me/pc` (auth)
@@ -462,14 +462,14 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [ ] `POST /api/me/pc/boxes/:box/name` (auth, write)
 - [ ] `POST /api/me/pc/boxes/:box/archive` (auth, write)
 - [ ] `POST /api/me/pokemon/:pokemonId/lock` (auth, write)
-- [ ] `GET /api/users/:userId/showcase` (auth)
-- [ ] `GET /api/trainers` (auth)
+- [x] `GET /api/users/:userId/showcase` (auth) (P6b)
+- [x] `GET /api/trainers` (auth) (P6b)
 - [ ] `POST /api/me/showcase` (auth, write)
 - [ ] `POST /api/me/showcase/order` (auth, write)
 - [ ] `POST /api/me/pokemon/:pokemonId/nickname` (auth, write)
 - [ ] `POST /api/spawn/throw` (auth, write)
 - [ ] `POST /api/fishing/cast` (auth, write)
-- [ ] `GET /api/shop` (auth)
+- [x] `GET /api/shop` (auth) (P6b)
 - [ ] `POST /api/shop/buy` (auth, write)
 - [ ] `POST /api/drops/:dropId/claim` (auth, write)
 - [ ] `POST /api/me/sell` (auth, write)
@@ -495,6 +495,8 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - `DISCORD_API_BASE` et `DISCORD_AUTHORIZE_URL` (faux Discord de dev) disparaissent : les tests
   remplacent Discord par le trait `pcr_web::discord::Discord`.
 - Les redirections de connexion répondent `303` (`302` en v1) ; le navigateur suit de même.
+- Pseudos et avatars des dresseurs (Dresseurs, vitrines) : l'annuaire du serveur est relu au plus
+  toutes les `web.accessCacheSeconds` (cache du bot en v1). Un nouveau pseudo s'y voit après ce délai.
 
 ## 7. Clés de configuration (`DEFAULTS` v1 → GameConfig)
 

@@ -46,6 +46,23 @@ pub async fn list(
         .collect())
 }
 
+/// Combien chaque dresseur expose (au plus `slots`), les vitrines les plus garnies d'abord.
+pub async fn counts(conn: &mut SqliteConnection, slots: i64) -> Result<Vec<(i64, i64)>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT user_id, MIN(COUNT(*), ?) AS "count!: i64" FROM pokemon_owned
+            WHERE showcase_pos IS NOT NULL
+            GROUP BY user_id
+            ORDER BY 2 DESC, user_id"#,
+        slots
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| (row.user_id, row.count))
+        .collect())
+}
+
 /// Expose un Pokémon au bout de la vitrine : il est à `user`, pas déjà exposé, et il reste une place.
 /// `false` : l'une des trois conditions a manqué (`Refused` la dit).
 pub async fn add(

@@ -91,6 +91,14 @@ const INTENTS: Intents = Intents::GUILDS
     .union(Intents::GUILD_MEMBERS)
     .union(Intents::GUILD_INVITES);
 
+/// L'annuaire du serveur pour le site : son propre client HTTP, la même guilde.
+pub fn directory(app: &App, token: String) -> Arc<dyn pcr_app::members::Directory> {
+    Arc::new(members::DiscordMembers {
+        http: Arc::new(Client::new(token)),
+        guild: Id::new(app.instance.discord.guild_id),
+    })
+}
+
 /// Une boîte d'envoi vers Discord pour qui vit hors de la connexion (le site, qui lit les rôles des
 /// membres) : son propre client HTTP, la même guilde.
 pub fn outbox(app: &App, token: String) -> Arc<dyn pcr_app::outbox::Outbox> {

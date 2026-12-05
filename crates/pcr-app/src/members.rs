@@ -41,6 +41,20 @@ pub trait MembersPort: Send + Sync + std::fmt::Debug {
     fn roster(&self, role: i64) -> PortFuture<'_, Roster>;
 }
 
+/// Un membre tel que le site le montre : son pseudo sur le serveur et son avatar, comme une mention.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Card {
+    pub id: i64,
+    pub name: String,
+    /// L'adresse de son avatar (celui du serveur s'il en a un).
+    pub avatar: String,
+}
+
+/// L'annuaire du serveur pour le site : tous les membres, bots exclus.
+pub trait Directory: Send + Sync + std::fmt::Debug {
+    fn cards(&self) -> PortFuture<'_, Vec<Card>>;
+}
+
 /// Quel rôle on cherchait : le message d'un rôle introuvable n'est pas le même.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Wanted {

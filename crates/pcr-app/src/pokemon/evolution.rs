@@ -44,6 +44,28 @@ fn refused(text: &str) -> UseCaseError {
     UseCaseError::refused(rules::refused(text))
 }
 
+/// Les objets d'évolution du sac assez nombreux pour servir (clé, nombre) : trois bonbons ou rien,
+/// deux ne remplacent pas deux tiers d'un sacrifice. Le même tri pour l'écran et le site.
+fn usable_in(
+    config: &pcr_core::config::Pokemon,
+    bag: &[(String, i64)],
+) -> Vec<(&'static str, i64)> {
+    bag.iter()
+        .filter_map(|(key, held)| {
+            let item = items::get(config, key)?;
+            let quantity = item.item.evolution.as_ref()?.quantity;
+            (*held >= i64::from(quantity)).then_some((item.key, *held))
+        })
+        .collect()
+}
+
+/// Les objets d'évolution dont `user` a assez pour s'en servir (clé, nombre).
+pub async fn usable_helpers(app: &App, user: i64) -> Result<Vec<(&'static str, i64)>, DbError> {
+    let mut conn = app.db.reader().acquire().await?;
+    let bag = inventory::inventory(&mut conn, user).await?;
+    Ok(usable_in(&app.game_config().pokemon, &bag))
+}
+
 /// L'individu `pokemon` de `user` et ce qu'il a pour payer son évolution.
 pub async fn view(app: &App, user: i64, pokemon: i64) -> Result<View, UseCaseError> {
     let config = app.game_config();
@@ -79,12 +101,9 @@ pub async fn view(app: &App, user: i64, pokemon: i64) -> Result<View, UseCaseErr
     // Un sac illisible ne fait pas dire « tu n'en as pas » : l'écran omet ses objets.
     let usable = match inventory::inventory(&mut conn, user).await {
         Ok(bag) => Some(
-            bag.iter()
-                .filter_map(|(key, held)| {
-                    let item = items::get(&config.pokemon, key)?;
-                    let quantity = item.item.evolution.as_ref()?.quantity;
-                    (*held >= i64::from(quantity)).then_some(item.key)
-                })
+            usable_in(&config.pokemon, &bag)
+                .into_iter()
+                .map(|(key, _)| key)
                 .collect(),
         ),
         Err(error) => {
