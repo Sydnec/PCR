@@ -155,8 +155,8 @@ async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step
     }
 }
 
-/// Le Pokédex : la progression du Pokédex entier, le filtre et ce qu'il retient, la page, puis les
-/// boutons et les menus.
+/// Le Pokédex : la progression du Pokédex entier, le filtre et ce qu'il retient, les filtres, la
+/// page, puis les pages et les voisins.
 fn panel(dex: &Dex, name: &str) -> Component {
     let (percent, bar) = progress(dex.species, dex.total);
     let mut header = format!(
@@ -196,15 +196,20 @@ fn panel(dex: &Dex, name: &str) -> Component {
     if has(Obtention::Egg) {
         footer.push_str(" · 🥚 ne sort que d'un œuf");
     }
+    // Les filtres au-dessus de la liste, qu'on règle avant de lire ; les pages et les voisins en
+    // dessous, là où l'on arrive en fin de lecture.
     let mut container = ContainerBuilder::new()
         .accent_color(Some(RED))
-        .component(TextDisplayBuilder::new(header).build())
-        .component(TextDisplayBuilder::new(list).build())
-        .component(TextDisplayBuilder::new(footer).build());
-    for row in rows(dex) {
+        .component(TextDisplayBuilder::new(header).build());
+    for row in filters(dex) {
         container = container.component(row);
     }
-    container.build().into()
+    container
+        .component(TextDisplayBuilder::new(list).build())
+        .component(TextDisplayBuilder::new(footer).build())
+        .component(navigation(dex))
+        .build()
+        .into()
 }
 
 fn count(value: usize) -> i64 {
@@ -242,9 +247,28 @@ fn line(entry: &Entry) -> String {
     text
 }
 
-/// Les pages et les deux bascules, les menus de filtres (celui des générations dès qu'il y en a deux
-/// d'ouvertes), puis le classement et les lettres de Zarbi.
-fn rows(dex: &Dex) -> Vec<Component> {
+/// Les filtres : les deux bascules, puis les menus (celui des générations dès qu'il y en a deux
+/// d'ouvertes).
+fn filters(dex: &Dex) -> Vec<Component> {
+    let code = dex.filters.encode();
+    let toggles = ActionRowBuilder::new()
+        .component(toggle(dex, &code, Key::View))
+        .component(toggle(dex, &code, Key::Shiny))
+        .build()
+        .into();
+    let mut rows = vec![toggles];
+    for key in [Key::Rarity, Key::Generation, Key::Type, Key::Obtention] {
+        // Une seule génération ouverte : rien à choisir.
+        if key == Key::Generation && dex.catalog.choices(key).len() < 2 {
+            continue;
+        }
+        rows.push(select(dex, &code, key));
+    }
+    rows
+}
+
+/// Les pages, puis le classement et les lettres de Zarbi : cinq boutons au plus, une rangée.
+fn navigation(dex: &Dex) -> Component {
     let code = dex.filters.encode();
     let user = dex.user;
     let turn = |page, nav| {
@@ -257,7 +281,7 @@ fn rows(dex: &Dex) -> Vec<Component> {
         .encode()
     };
     let single = dex.page.pages <= 1;
-    let paging = ActionRowBuilder::new()
+    let mut row = ActionRowBuilder::new()
         .component(
             ButtonBuilder::new(ButtonStyle::Secondary)
                 .custom_id(turn(dex.page.previous(), Nav::Previous))
@@ -279,33 +303,21 @@ fn rows(dex: &Dex) -> Vec<Component> {
                 .disabled(single)
                 .build(),
         )
-        .component(toggle(dex, &code, Key::View))
-        .component(toggle(dex, &code, Key::Shiny))
-        .build()
-        .into();
-    let mut rows = vec![paging];
-    for key in [Key::Rarity, Key::Generation, Key::Type, Key::Obtention] {
-        // Une seule génération ouverte : rien à choisir.
-        if key == Key::Generation && dex.catalog.choices(key).len() < 2 {
-            continue;
-        }
-        rows.push(select(dex, &code, key));
-    }
-    let mut more = ActionRowBuilder::new().component(
-        ButtonBuilder::new(ButtonStyle::Secondary)
-            .custom_id(
-                Button::Ranking {
-                    user,
-                    filters: &code,
-                    page: dex.page.current,
-                }
-                .encode(),
-            )
-            .label("🏆 Classement")
-            .build(),
-    );
+        .component(
+            ButtonBuilder::new(ButtonStyle::Secondary)
+                .custom_id(
+                    Button::Ranking {
+                        user,
+                        filters: &code,
+                        page: dex.page.current,
+                    }
+                    .encode(),
+                )
+                .label("🏆 Classement")
+                .build(),
+        );
     if dex.unown {
-        more = more.component(
+        row = row.component(
             ButtonBuilder::new(ButtonStyle::Secondary)
                 .custom_id(
                     Button::Letters {
@@ -319,8 +331,7 @@ fn rows(dex: &Dex) -> Vec<Component> {
                 .build(),
         );
     }
-    rows.push(more.build().into());
-    rows
+    row.build().into()
 }
 
 /// Une bascule affiche la valeur retenue, en couleur, ou ce qu'elle montre au repos.
