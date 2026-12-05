@@ -62,6 +62,9 @@ pub struct App {
     pub(crate) last_throws: Arc<std::sync::Mutex<std::collections::HashMap<i64, i64>>>,
     /// Les illustrations réduites des images du bot (vitrine, `/zarbi`) : un cache.
     pub(crate) sprites: Arc<pokemon::images::Sprites>,
+    /// Un compteur que chaque changement public fait monter : le site en tire son signal « relis ».
+    /// Rien d'autre n'y vit, la base garde l'état.
+    changes: Arc<tokio::sync::watch::Sender<u64>>,
 }
 
 impl App {
@@ -79,6 +82,7 @@ impl App {
             restart: Arc::default(),
             last_throws: Arc::default(),
             sprites: Arc::default(),
+            changes: Arc::new(tokio::sync::watch::Sender::new(0)),
         }
     }
 
@@ -103,5 +107,14 @@ impl App {
     /// l'écrit sans attendre le rattrapage.
     pub fn public_messages_changed(&self) {
         self.public_messages.notify_one();
+        // Ce qui change un message public change aussi ce que le site montre.
+        self.changes
+            .send_modify(|version| *version = version.wrapping_add(1));
+    }
+
+    /// Les changements publics à venir (apparition, lancer, objet au sol, parc…), pour les pages
+    /// ouvertes du site.
+    pub fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.changes.subscribe()
     }
 }

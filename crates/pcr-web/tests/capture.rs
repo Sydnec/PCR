@@ -236,3 +236,53 @@ async fn sqlx_scalar(h: &Harness, query: &'static str) -> i64 {
         .await
         .expect("scalar")
 }
+
+#[tokio::test]
+async fn the_live_stream_says_refresh_after_a_public_change() {
+    use http_body_util::BodyExt as _;
+
+    let h = harness("capture-events").await;
+    assert_eq!(
+        h.get("/api/events", None).await.status(),
+        StatusCode::UNAUTHORIZED
+    );
+    let cookie = h.login(MEMBER).await;
+    let response = h.get("/api/events", Some(&cookie)).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()["content-type"], "text/event-stream");
+    let mut body = response.into_body();
+    h.app.public_messages_changed();
+    let frame = tokio::time::timeout(std::time::Duration::from_secs(5), body.frame())
+        .await
+        .expect("a signal")
+        .expect("a frame")
+        .expect("no error");
+    let text = String::from_utf8(frame.into_data().expect("data").to_vec()).expect("UTF-8");
+    assert!(text.contains("event: refresh"), "{text}");
+}
+
+#[tokio::test]
+async fn the_live_stream_closes_when_the_server_stops() {
+    use http_body_util::BodyExt as _;
+    use tower::ServiceExt as _;
+
+    let h = harness("capture-events-stop").await;
+    let cookie = h.login(MEMBER).await;
+    let (close, closing) = tokio::sync::watch::channel(false);
+    let site = pcr_web::Site::closing_on(h.app.clone(), h.discord.clone(), closing);
+    let request = axum::http::Request::get("/api/events")
+        .header(axum::http::header::COOKIE, &cookie)
+        .body(axum::body::Body::empty())
+        .expect("request");
+    let response = pcr_web::router(site)
+        .oneshot(request)
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let mut body = response.into_body();
+    close.send_replace(true);
+    let end = tokio::time::timeout(std::time::Duration::from_secs(5), body.frame())
+        .await
+        .expect("the stream ends instead of holding the shutdown");
+    assert!(end.is_none());
+}
