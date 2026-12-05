@@ -98,6 +98,12 @@ pub enum Edit {
     /// d'attente après une capture) ne doit pas ressusciter des boutons déjà retirés.
     Content(String),
     Panel(Vec<Component>),
+    /// Un message classique : un embed et ses rangées de boutons et de menus (le Pokédex, dont
+    /// les colonnes n'existent qu'en embed).
+    Embed {
+        embed: Box<twilight_model::channel::message::Embed>,
+        components: Vec<Component>,
+    },
     /// Un avis qui laisse le message du composant tel quel et part à sa suite, avec la visibilité de
     /// la réponse : une lecture ratée au clic d'un panneau ne doit pas effacer le panneau qu'on
     /// feuilletait (la v1 répondait à part). Sur une réponse nouvelle, c'est un texte.

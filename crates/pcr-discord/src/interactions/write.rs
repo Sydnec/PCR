@@ -46,6 +46,13 @@ pub(super) async fn write(
                 .components(Some(components))
                 .await
         }
+        Edit::Embed { embed, components } => {
+            request
+                .content(None)
+                .embeds(Some(std::slice::from_ref(embed.as_ref())))
+                .components(Some(components))
+                .await
+        }
         // Un panneau qui en remplace un autre efface l'image jointe de l'ancien (une vitrine) : sans
         // composant qui la cite, elle resterait collée au message.
         Edit::Panel(components) if update => {

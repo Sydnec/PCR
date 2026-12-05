@@ -1,12 +1,8 @@
 //! Le classement des dresseurs, ouvert depuis le Pokédex : par espèces distinctes du Pokédex ouvert,
-//! puis par shiny. Textes de la v1 ; il s'affiche dans le panneau privé d'où on l'ouvre, avec de quoi
-//! y revenir.
+//! puis par shiny. Textes de la v1 ; il s'ouvre dans un panneau privé à part, sous le Pokédex.
 
 use pcr_core::format;
-use twilight_model::channel::message::component::ButtonStyle;
-use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
-};
+use twilight_util::builder::message::{ContainerBuilder, TextDisplayBuilder};
 
 use super::RED;
 use crate::{Ctx, commands::classement, interactions::Edit};
@@ -14,8 +10,8 @@ use crate::{Ctx, commands::classement, interactions::Edit};
 const MEDALS: [&str; 3] = ["🥇", "🥈", "🥉"];
 const READ_FAILED: &str = "❌ Impossible de lire le classement.";
 
-/// Le classement, suivi du bouton `back` qui ramène au Pokédex.
-pub(crate) async fn show(ctx: &Ctx, back: &str) -> Edit {
+/// Le classement.
+pub(crate) async fn show(ctx: &Ctx) -> Edit {
     let ranking = match pcr_app::pokemon::dex::leaderboard(&ctx.app).await {
         Ok(ranking) => ranking,
         Err(error) => {
@@ -49,19 +45,10 @@ pub(crate) async fn show(ctx: &Ctx, back: &str) -> Edit {
             lines.join("\n")
         )
     };
-    let row = ActionRowBuilder::new()
-        .component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(back)
-                .label("◀ Pokédex")
-                .build(),
-        )
-        .build();
     Edit::Panel(vec![
         ContainerBuilder::new()
             .accent_color(Some(RED))
             .component(TextDisplayBuilder::new(text).build())
-            .component(row)
             .build()
             .into(),
     ])

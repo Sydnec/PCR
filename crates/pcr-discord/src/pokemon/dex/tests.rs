@@ -1,5 +1,5 @@
-//! Le panneau du Pokédex tient dans les limites de Discord, à la plus grande page que la config
-//! accepte.
+//! Le Pokédex tient dans les limites de Discord, à la plus grande page que la config accepte :
+//! celles d'un embed (description, champs, total) et celles des rangées d'un message classique.
 
 use pcr_app::pokemon::dex::Entry;
 use pcr_core::{
@@ -90,15 +90,47 @@ fn the_fullest_page_fits_in_discord_s_limits() {
         entries,
         unown: true,
     };
-    let (mut count, mut text, mut ids) = (0, 0, Vec::new());
-    walk(
-        &panel(&dex, &"W".repeat(32)),
-        &mut count,
-        &mut text,
-        &mut ids,
+    let (embed, components) = panel(&dex, &"W".repeat(32));
+    // Les limites d'un embed.
+    let chars = |text: &str| text.chars().count();
+    let description = embed.description.as_deref().map_or(0, chars);
+    assert!(
+        description <= 4096,
+        "{description} caractères de description"
     );
-    assert!(count <= 40, "{count} composants");
-    assert!(text <= 4000, "{text} caractères");
+    assert!(embed.fields.len() <= 25, "{} champs", embed.fields.len());
+    for field in &embed.fields {
+        assert!(
+            chars(&field.value) <= 1024,
+            "{} caractères",
+            chars(&field.value)
+        );
+    }
+    let total = embed.title.as_deref().map_or(0, chars)
+        + description
+        + embed
+            .footer
+            .as_ref()
+            .map_or(0, |footer| chars(&footer.text))
+        + embed
+            .fields
+            .iter()
+            .map(|field| chars(&field.name) + chars(&field.value))
+            .sum::<usize>();
+    assert!(total <= 6000, "{total} caractères d'embed");
+    // Un message classique : cinq rangées, cinq boutons par rangée.
+    assert!(components.len() <= 5, "{} rangées", components.len());
+    let (mut count, mut text, mut ids) = (0, 0, Vec::new());
+    for row in &components {
+        if let Component::ActionRow(row) = row {
+            assert!(
+                row.components.len() <= 5,
+                "{} boutons",
+                row.components.len()
+            );
+        }
+        walk(row, &mut count, &mut text, &mut ids);
+    }
     assert!(ids.iter().all(|id| id.chars().count() <= 100), "{ids:?}");
     let mut unique = ids.clone();
     unique.sort();

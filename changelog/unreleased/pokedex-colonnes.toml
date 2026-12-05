@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Pokédex sur deux colonnes"
-description = "Sur Discord, la page du Pokédex range ses espèces sur deux colonnes alignées : moitié moins haute à faire défiler."
-announce = true
