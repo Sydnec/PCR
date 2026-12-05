@@ -126,11 +126,14 @@ impl DiscordPublicMessages {
         let mentions = rendered.mentions();
         let response = match message.message_id {
             None => {
+                // Les drapeaux avant les composants : twilight valide les composants à leur ajout,
+                // selon les règles v1 si le drapeau v2 n'est pas encore posé, et refuse alors tout
+                // conteneur (« request fields have invalid values »).
                 self.http
                     .create_message(channel)
-                    .components(&rendered.components)
-                    .allowed_mentions(Some(&mentions))
                     .flags(MessageFlags::IS_COMPONENTS_V2)
+                    .allowed_mentions(Some(&mentions))
+                    .components(&rendered.components)
                     .await
             }
             Some(id) => {

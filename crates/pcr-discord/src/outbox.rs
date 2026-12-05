@@ -177,8 +177,8 @@ impl Outbox for DiscordOutbox {
             match self
                 .http
                 .create_message(dm.id)
-                .components(&components)
                 .flags(MessageFlags::IS_COMPONENTS_V2)
+                .components(&components)
                 .allowed_mentions(Some(&silent))
                 .await
             {
@@ -264,8 +264,8 @@ impl Outbox for DiscordOutbox {
             };
             self.http
                 .create_message(channel)
-                .components(&components)
                 .flags(MessageFlags::IS_COMPONENTS_V2)
+                .components(&components)
                 .allowed_mentions(Some(&mentions))
                 .await
                 .map_err(|e| e.to_string())?;

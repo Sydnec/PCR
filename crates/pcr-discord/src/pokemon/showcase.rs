@@ -298,9 +298,9 @@ pub(crate) async fn share(ctx: &Ctx, interaction: &Interaction, user: i64) -> Re
         let sent = ctx
             .http
             .create_message(channel)
-            .components(&components)
-            .attachments(&files)
             .flags(MessageFlags::IS_COMPONENTS_V2)
+            .attachments(&files)
+            .components(&components)
             .allowed_mentions(Some(&silent))
             .await;
         let mention = format!("<#{}>", channel.get());
