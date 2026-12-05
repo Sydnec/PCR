@@ -5,6 +5,7 @@
 //! Le verrou et le surnom ne portent pas de dresseur : ils agissent toujours sur la boîte de celui
 //! qui clique, et seul le propriétaire voit ces boutons.
 
+use super::many::Act;
 use crate::{ids, pokemon::dex::Nav};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +31,18 @@ pub enum Button {
         pokemon: i64,
         species: u16,
         page: usize,
+    },
+    /// `pk:boxm|<espèce>|<page>` : le menu à choix multiples de sa propre boîte ; les numéros
+    /// choisis arrivent avec le clic.
+    Select { species: u16, page: usize },
+    /// `pk:boxa|<action>|<espèce>|<page>|<masque>|<empreinte>` : une action sur la sélection de sa
+    /// propre boîte (`many`).
+    Many {
+        act: Act,
+        species: u16,
+        page: usize,
+        mask: u32,
+        check: u32,
     },
     /// `pk:boxf|<dresseur>` : la modale qui choisit l'espèce.
     Filter { user: i64 },
@@ -78,6 +91,17 @@ impl Button {
                 species: parsed.arg(2)?.parse().ok()?,
                 page: parsed.arg(3)?.parse().ok()?,
             },
+            "pk:boxm" => Self::Select {
+                species: parsed.arg(0)?.parse().ok()?,
+                page: parsed.arg(1)?.parse().ok()?,
+            },
+            "pk:boxa" => Self::Many {
+                act: Act::from_code(parsed.arg(0)?)?,
+                species: species()?,
+                page: page()?,
+                mask: parsed.arg(3)?.parse().ok()?,
+                check: parsed.arg(4)?.parse().ok()?,
+            },
             "pk:boxf" => Self::Filter {
                 user: parsed.id(0)?,
             },
@@ -122,6 +146,14 @@ impl Button {
                 species,
                 page,
             } => ids::encode("pk:ind", &[&user, &pokemon, &species, &page]),
+            Self::Select { species, page } => ids::encode("pk:boxm", &[&species, &page]),
+            Self::Many {
+                act,
+                species,
+                page,
+                mask,
+                check,
+            } => ids::encode("pk:boxa", &[&act.code(), &species, &page, &mask, &check]),
             Self::Filter { user } => ids::encode("pk:boxf", &[&user]),
             Self::FilterForm { user } => ids::encode("pk:boxfm", &[&user]),
             Self::Lock {

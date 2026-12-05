@@ -233,7 +233,7 @@ async fn box_component(
             species,
             page,
             ..
-        }) => pc::show(ctx, user, species, page),
+        }) => pc::show(ctx, viewer, user, species, page),
         Some(Pc::Pick {
             user,
             species,
@@ -253,6 +253,16 @@ async fn box_component(
             page,
         }) => pc::individual::open(ctx, viewer, user, pokemon, from(species, page)),
         Some(Pc::Filter { user }) => pc::filter_form(user),
+        Some(Pc::Select { species, page }) => {
+            pc::many::chosen(ctx, viewer, species, page, &component.values)
+        }
+        Some(Pc::Many {
+            act,
+            species,
+            page,
+            mask,
+            check,
+        }) => pc::many::act(ctx, viewer, act, species, page, mask, check),
         Some(Pc::Lock {
             pokemon,
             species,
@@ -306,7 +316,7 @@ pub fn modal(ctx: &Ctx, interaction: &Interaction, data: &ModalInteractionData) 
     match Pc::parse(&data.custom_id) {
         Some(Pc::FilterForm { user }) => {
             let typed = ui::modal_field(&data.components, pc::SPECIES_FIELD);
-            pc::filtered(ctx, user, typed)
+            pc::filtered(ctx, viewer, user, typed)
         }
         Some(Pc::RenameForm {
             pokemon,

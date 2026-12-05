@@ -6,7 +6,9 @@ La revente convertit en points ce qu'on a en trop — un doublon de Pokémon, ou
 catalogue fixe la valeur (`sellValue`). Un Pokémon se revend depuis sa fiche (`/pokemon` › Boîte) :
 le bouton **💰 Revendre** affiche son prix, et une confirmation rappelle qu'il quitte la boîte pour
 de bon. Un objet se revend depuis le Sac : le menu **💰 Revendre un objet** donne son nombre et son
-prix à l'unité, puis une fenêtre demande la quantité. Rien d'autre ne se revend : une ball offerte se
+prix à l'unité, puis une fenêtre demande la quantité. Plusieurs Pokémon d'une page de la boîte se revendent
+aussi d'un coup, par le menu « Choisir plusieurs Pokémon » : chacun selon ses règles, le dernier de
+son espèce reste. Rien d'autre ne se revend : une ball offerte se
 lance, elle ne se monnaie pas. Sur le [site](../site.md), un Pokémon se revend depuis sa fiche de la boîte, et un
 objet depuis le Sac, qui affiche son prix à l'unité : les mêmes règles, la même compensation.
 

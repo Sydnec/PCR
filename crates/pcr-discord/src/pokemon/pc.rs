@@ -4,6 +4,7 @@
 //! la v1, dont l'embed devient un conteneur. Tout se redessine depuis le `custom_id`.
 
 pub(crate) mod individual;
+pub(crate) mod many;
 
 use std::fmt::Write as _;
 
@@ -48,10 +49,10 @@ pub(super) const SPECIES_FIELD: &str = "espece";
 const OPTION_LABEL: usize = 100;
 
 /// Une page de la boîte de `owner`, à la place du panneau.
-pub(crate) fn show(ctx: &Ctx, owner: i64, species: u16, page: usize) -> Reply {
+pub(crate) fn show(ctx: &Ctx, viewer: i64, owner: i64, species: u16, page: usize) -> Reply {
     let ctx = ctx.clone();
     Reply::later_update(async move {
-        Ok(page_of(&ctx, owner, rules::filter_species(species), page).await)
+        Ok(page_of(&ctx, viewer, owner, rules::filter_species(species), page).await)
     })
 }
 
@@ -72,11 +73,11 @@ pub(crate) fn filter_form(owner: i64) -> Reply {
 }
 
 /// L'espèce saisie : la boîte filtrée, à sa première page ; une saisie inconnue laisse la boîte.
-pub(crate) fn filtered(ctx: &Ctx, owner: i64, typed: String) -> Reply {
+pub(crate) fn filtered(ctx: &Ctx, viewer: i64, owner: i64, typed: String) -> Reply {
     let ctx = ctx.clone();
     Reply::later_update(async move {
         Ok(match cases::filter(&ctx.app, &typed) {
-            Ok(species) => page_of(&ctx, owner, species, 0).await,
+            Ok(species) => page_of(&ctx, viewer, owner, species, 0).await,
             Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
             Err(UseCaseError::Db(error)) => {
                 tracing::error!(?error, "filtering a box failed");
@@ -87,8 +88,10 @@ pub(crate) fn filtered(ctx: &Ctx, owner: i64, typed: String) -> Reply {
 }
 
 /// Une page de la boîte, prête à remplacer le panneau ; une lecture ratée le laisse en place.
+/// `viewer` : celui qui regarde, seul à pouvoir agir sur plusieurs Pokémon de sa propre boîte.
 pub(super) async fn page_of(
     ctx: &Ctx,
+    viewer: i64,
     owner: i64,
     species: Option<&'static species::Species>,
     page: usize,
@@ -97,7 +100,7 @@ pub(super) async fn page_of(
         Ok(found) => {
             let name = trainer_name(ctx, owner).await;
             let config = ctx.app.game_config();
-            Edit::Panel(vec![panel(&config, &found, &name)])
+            Edit::Panel(vec![panel(&config, &found, &name, viewer == owner)])
         }
         // Au clic, le panneau reste : l'erreur part à sa suite.
         Err(error) => {
@@ -109,8 +112,8 @@ pub(super) async fn page_of(
 
 /// La boîte : son titre (avec l'espèce et son image quand elle filtre), une ligne par Pokémon, les
 /// pages, le filtre, le retour à l'aventure, et le menu des fiches. Chacun voit la même boîte : seule
-/// la fiche d'un Pokémon distingue son propriétaire.
-pub(crate) fn panel(config: &GameConfig, found: &BoxPage, name: &str) -> Component {
+/// la fiche d'un Pokémon et le menu des actions groupées (`mine`) distinguent son propriétaire.
+pub(crate) fn panel(config: &GameConfig, found: &BoxPage, name: &str, mine: bool) -> Component {
     let mut title = format!("### 📦 Boîte de {name}");
     if let Some(species) = found.species {
         let _ = write!(title, " — {}", species.name);
@@ -154,6 +157,9 @@ pub(crate) fn panel(config: &GameConfig, found: &BoxPage, name: &str) -> Compone
         .component(paging(found));
     if !found.individuals.is_empty() {
         container = container.component(picker(config, found));
+        if mine {
+            container = container.component(many::menu(found));
+        }
     }
     container.build().into()
 }

@@ -293,3 +293,26 @@ async fn a_lot_keeps_what_sold_before_a_failure_and_stops_there() {
     assert_eq!(ids(&t, ASH).await, "2,3,4");
     t.close().await;
 }
+
+#[tokio::test]
+async fn a_lot_quote_keeps_the_last_locked_and_others_out() {
+    let t = TestApp::new("sell-quote-many", NOW).await;
+    give(&t, 1, ASH, PIDGEY, "").await;
+    give(&t, 2, ASH, PIDGEY, "").await;
+    give(&t, 3, ASH, PIDGEY, "locked").await;
+    give(&t, 4, ASH, MEWTWO, "").await;
+    give(&t, 9, MISTY, PIDGEY, "").await;
+    let price = i64::from(t.app.game_config().pokemon.sell.by_rarity.commun);
+    // Trois Roucool dont un verrouillé : les deux libres partent, le verrouillé reste.
+    assert_eq!(
+        quote_many(&t.app, ASH, &[1, 2, 3, 9]).await.expect("quote"),
+        (2 * price, 2)
+    );
+    // Seul de son espèce, Mewtwo reste ; un numéro répété ne compte qu'une fois.
+    assert_eq!(
+        quote_many(&t.app, ASH, &[4, 1, 1]).await.expect("quote"),
+        (price, 1)
+    );
+    // Rien n'a été écrit.
+    assert_eq!(ids(&t, ASH).await, "1,2,3,4");
+}

@@ -12,6 +12,7 @@ use crate::{clock, config::Pokemon};
 
 mod button;
 pub mod layout;
+pub mod many;
 pub use button::Button;
 
 /// Le surnom saisi, nettoyé : `None` le retire. `cut` : la limite a rogné la saisie, et la réponse le

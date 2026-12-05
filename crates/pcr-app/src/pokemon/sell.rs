@@ -83,6 +83,51 @@ pub async fn quote(app: &App, user: i64, id: i64) -> Result<i64, UseCaseError> {
     Ok(price)
 }
 
+/// Ce que rapporterait la revente des individus `ids` (points, nombre vendu), avant la
+/// confirmation, sans rien écrire : les mêmes refus que [`individual`], et le dernier de chaque espèce
+/// reste même quand toute l'espèce est choisie (le récapitulatif de la boîte sur Discord).
+pub async fn quote_many(app: &App, user: i64, ids: &[i64]) -> Result<(i64, usize), DbError> {
+    let config = app.game_config();
+    let mut conn = app.db.reader().acquire().await?;
+    let mut leaving: std::collections::HashMap<i64, i64> = std::collections::HashMap::new();
+    let (mut points, mut count) = (0_i64, 0_usize);
+    let mut seen = std::collections::HashSet::new();
+    for &id in ids.iter().filter(|id| seen.insert(**id)) {
+        let Some(found) = boxes::get(&mut conn, id)
+            .await?
+            .filter(|found| found.user == user && !found.locked)
+        else {
+            continue;
+        };
+        let Some(species) = u16::try_from(found.species).ok().and_then(species::get) else {
+            continue;
+        };
+        let price = i64::from(rules::pokemon_price(&config.pokemon, species, found.shiny));
+        if price <= 0 {
+            continue;
+        }
+        let whole_species = Group {
+            species: found.species,
+            shiny: None,
+            id: None,
+            sex: None,
+            fertile: None,
+            with_locked: true,
+        };
+        let owned = boxes::count_group(&mut conn, user, whole_species)
+            .await?
+            .owned;
+        let gone = leaving.entry(found.species).or_default();
+        if owned - *gone < 2 {
+            continue;
+        }
+        *gone += 1;
+        points = points.saturating_add(price);
+        count += 1;
+    }
+    Ok((points, count))
+}
+
 /// Revend le Pokémon `id` de la boîte de `user`, s'il n'est ni verrouillé ni le dernier de son
 /// espèce, et si son espèce a un prix. Tout se revérifie ici : la confirmation a pu attendre.
 pub async fn individual(app: &App, user: i64, id: i64) -> Result<Sold, UseCaseError> {
