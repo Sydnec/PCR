@@ -6,7 +6,7 @@
 //! (« pokemon.spawn.shinyOdds ») ; `edit` les applique et les valide. Aucun identifiant Discord ici :
 //! une copie prod → dev reste inerte (les emoji serveur des balls ne s'affichent simplement pas).
 
-mod bounds;
+pub mod bounds;
 mod community;
 pub mod edit;
 mod items;

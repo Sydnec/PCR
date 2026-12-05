@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use super::{
     pc::pokemon_ids,
-    throw::{js_number, positive_id},
+    throw::{js_number, parse_int, positive_id},
 };
 use crate::{
     Site,
@@ -92,16 +92,7 @@ fn quantity(value: Option<&Value>) -> i64 {
                 .filter(|n| n.is_finite())
                 .map(|n| n.trunc() as i64)
         }),
-        Some(Value::String(s)) => {
-            let s = s.trim_start();
-            let digits = s
-                .char_indices()
-                .take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && (*c == '-' || *c == '+')))
-                .map(|(i, c)| i + c.len_utf8())
-                .last()
-                .unwrap_or(0);
-            s[..digits].parse::<i64>().ok()
-        }
+        Some(Value::String(s)) => parse_int(s),
         _ => None,
     };
     parsed.map_or(1, |n| n.max(1))

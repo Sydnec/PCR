@@ -155,14 +155,7 @@ fn list_branch(tree: &Value, prefix: &str) -> String {
 /// Des surcharges en base écartées font retomber leurs réglages sur les défauts sans un mot :
 /// c'est ici qu'on viendrait constater qu'un réglage « n'a pas pris », c'est donc ici qu'on le dit.
 fn alert_line(ctx: &Ctx, before: &str) -> String {
-    let snapshot = ctx.app.config.load();
-    if snapshot.rejected.is_empty() {
-        return String::new();
-    }
-    let keys: Vec<String> = snapshot.rejected.iter().map(|k| format!("`{k}`")).collect();
-    format!(
-        "{before}⚠️ Réglages en base ignorés (réglage disparu ou valeur invalide) : {}. \
-         Leurs valeurs par défaut s'appliquent.",
-        keys.join(", ")
-    )
+    render::rejected_alert(&ctx.app.config.load().rejected)
+        .map(|alert| format!("{before}{alert}"))
+        .unwrap_or_default()
 }

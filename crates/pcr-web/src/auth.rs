@@ -99,12 +99,14 @@ impl FromRequestParts<Site> for Admin {
         if member.admin {
             Ok(Self(member))
         } else {
-            Err(ApiError::new(
-                StatusCode::FORBIDDEN,
-                "Réservé à l'administrateur du site.",
-            ))
+            Err(admin_only())
         }
     }
+}
+
+/// Le refus d'une route d'administration à un autre membre.
+pub fn admin_only() -> ApiError {
+    ApiError::new(StatusCode::FORBIDDEN, "Réservé à l'administrateur du site.")
 }
 
 /// Un chemin du site, jamais une adresse complète : sans quoi la connexion servirait de tremplin

@@ -13,6 +13,20 @@ pub fn type_name(value: &Value) -> &'static str {
     }
 }
 
+/// L'alerte des surcharges en base écartées (réglage disparu, valeur invalide) : `/admin config-voir`
+/// et l'administration du site la montrent, là où l'on vient constater qu'un réglage « n'a pas pris ».
+pub fn rejected_alert(rejected: &[String]) -> Option<String> {
+    if rejected.is_empty() {
+        return None;
+    }
+    let keys: Vec<String> = rejected.iter().map(|key| format!("`{key}`")).collect();
+    Some(format!(
+        "⚠️ Réglages en base ignorés (réglage disparu ou valeur invalide) : {}. Leurs valeurs par \
+         défaut s'appliquent.",
+        keys.join(", ")
+    ))
+}
+
 /// Forme courte, sur une ligne : pour une liste ou un libellé d'autocomplétion.
 pub fn preview(value: &Value) -> String {
     match value {
