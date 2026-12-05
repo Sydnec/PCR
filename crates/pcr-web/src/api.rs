@@ -8,8 +8,10 @@ mod collection;
 mod evolution;
 mod me;
 mod rules;
+mod safari;
 mod shop;
 mod showcase;
+mod spawn;
 mod species;
 
 use axum::{
@@ -42,6 +44,7 @@ pub fn routes() -> Router<Site> {
         .route("/api/users/{user}/showcase", get(showcase::view))
         .route("/api/trainers", get(showcase::trainers))
         .route("/api/shop", get(shop::view))
+        .route("/api/spawn", get(spawn::spawn))
         .route("/api/species/{species}/evolution", get(evolution::plan))
         .route("/api/auth/login", get(auth::login))
         .route("/api/auth/callback", get(auth::callback))

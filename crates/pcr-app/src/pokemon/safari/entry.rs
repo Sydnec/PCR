@@ -71,7 +71,28 @@ pub struct Offer {
     /// Le refus qu'un achat rencontrerait (délai, solde), dit avant de demander confirmation. Jamais
     /// avec un ticket, qui passe outre les deux.
     pub refusal: Option<String>,
+    /// La prochaine entrée achetable (ms), délai en cours ; ticket ou pas.
+    pub retry_at: Option<i64>,
+    /// Ce qui bloque l'achat en points, pour le site (`refusal` en est le texte).
+    pub blocked: Option<Blocked>,
     pub choices: Vec<GenerationChoice>,
+}
+
+/// Pourquoi l'entrée payante est refusée.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Blocked {
+    Cooldown,
+    Balance,
+}
+
+impl Blocked {
+    /// La clé du site (`blocked`), celle de la v1.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Cooldown => "cooldown",
+            Self::Balance => "balance",
+        }
+    }
 }
 
 fn enabled(config: &GameConfig) -> bool {
@@ -115,19 +136,34 @@ pub async fn offer(app: &App, user: i64) -> Result<Offer, DbError> {
     };
     let free_park = visits::free_park_for(&mut conn, user, now_ms).await?;
     let tickets = tickets(&mut conn, &config, user).await?;
-    let refusal = if tickets > 0 {
+    let safari = &config.pokemon.safari;
+    let last = visits::last_paid(&mut conn, user).await?;
+    let retry_at = rules::paid_retry_at(safari, last, now_ms);
+    let price = rules::entry_price(safari);
+    let balance = points::balance_in(&mut conn, user).await?;
+    let blocked = if tickets > 0 {
         None
+    } else if retry_at.is_some() {
+        Some(Blocked::Cooldown)
     } else {
-        paid_refusal(&mut conn, &config, user, now_ms).await?
+        (balance < price).then_some(Blocked::Balance)
+    };
+    // Le texte du refus se tire des mêmes lectures : l'offre ne se contredit jamais.
+    let refusal = match (blocked, retry_at) {
+        (Some(Blocked::Cooldown), Some(retry_at)) => Some(text::cooldown(retry_at)),
+        (Some(Blocked::Balance), _) => Some(text::too_expensive(price, balance)),
+        _ => None,
     };
     Ok(Offer {
         enabled: enabled(&config),
         ongoing,
         free_park,
-        price: rules::entry_price(&config.pokemon.safari),
-        balance: points::balance_in(&mut conn, user).await?,
+        price,
+        balance,
         tickets,
         refusal,
+        retry_at,
+        blocked,
         choices: rules::generation_choices(&Draw::new(&config.pokemon, generation)),
     })
 }

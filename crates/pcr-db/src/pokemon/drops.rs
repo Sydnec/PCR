@@ -89,3 +89,37 @@ pub async fn is_captor(conn: &mut SqliteConnection, id: i64, user: i64) -> Resul
     .await?
     .is_some())
 }
+
+/// Un objet au sol, vu par un dresseur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Open {
+    pub id: i64,
+    pub item_key: String,
+    pub dropped_at: i64,
+    /// `user` a capturé le Pokémon qui l'a lâché : il n'est pas pour lui.
+    pub captor: bool,
+}
+
+/// Les objets qui attendent d'être ramassés, les plus récents d'abord.
+pub async fn open_for(conn: &mut SqliteConnection, user: i64) -> Result<Vec<Open>, DbError> {
+    let rows = sqlx::query!(
+        r#"SELECT d.id, d.item_key, d.dropped_at,
+                  EXISTS (SELECT 1 FROM pokemon_spawns s
+                           WHERE s.id = d.spawn_id AND s.caught_by = ?) AS "captor!: bool"
+             FROM pokemon_drops d
+            WHERE d.status = 'OPEN'
+            ORDER BY d.id DESC"#,
+        user
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| Open {
+            id: row.id,
+            item_key: row.item_key,
+            dropped_at: row.dropped_at,
+            captor: row.captor,
+        })
+        .collect())
+}
