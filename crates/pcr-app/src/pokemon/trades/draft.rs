@@ -25,11 +25,13 @@ use super::{MESSAGE, Proposal, accept::creature_of, create, trade_of};
 use crate::{App, error::UseCaseError};
 
 mod check;
+mod compose;
 mod find;
 mod propose;
 #[cfg(test)]
 mod tests;
 
+pub use compose::{Composed, Composition, compose};
 pub use find::{Found, find_items, find_species, individuals};
 pub use propose::{Proposed, propose};
 

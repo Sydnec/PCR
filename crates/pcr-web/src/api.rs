@@ -21,6 +21,7 @@ mod showcase;
 mod spawn;
 mod species;
 mod throw;
+mod trades;
 mod types;
 
 use axum::{
@@ -65,6 +66,10 @@ pub fn routes() -> Router<Site> {
         .route("/api/trainers", get(showcase::trainers))
         .route("/api/shop", get(shop::view))
         .route("/api/shop/buy", post(shop::buy))
+        .route("/api/me/trades", get(trades::list).post(trades::propose))
+        .route("/api/me/trades/{trade}/accept", post(trades::accept))
+        .route("/api/me/trades/{trade}/decline", post(trades::decline))
+        .route("/api/me/trades/{trade}/cancel", post(trades::cancel))
         .route("/api/me/sell", post(sell::pokemon))
         .route("/api/me/sell-many", post(sell::many))
         .route("/api/me/sell-item", post(sell::item))

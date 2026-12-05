@@ -101,6 +101,29 @@ pub async fn pending_between(
     Ok(rows.into_iter().map(|row| row!(row)).collect())
 }
 
+/// Les offres encore ouvertes qui regardent `user` au moment `now_ms` : les siennes, celles qui lui
+/// sont adressées et celles ouvertes à tous, les plus récentes d'abord (au plus `limit`).
+pub async fn pending_for(
+    conn: &mut SqliteConnection,
+    user: i64,
+    now_ms: i64,
+    limit: i64,
+) -> Result<Vec<Row>, DbError> {
+    let rows = sqlx::query!(
+        "SELECT * FROM pokemon_trades
+          WHERE status = 'PENDING' AND expires_at > ?
+            AND (from_user_id = ? OR to_user_id = ? OR (open_offer = 1 AND to_user_id IS NULL))
+          ORDER BY id DESC LIMIT ?",
+        now_ms,
+        user,
+        user,
+        limit
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(rows.into_iter().map(|row| row!(row)).collect())
+}
+
 /// Une offre à enregistrer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewTrade<'a> {
