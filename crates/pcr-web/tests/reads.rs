@@ -145,3 +145,25 @@ async fn an_evolution_plan_reads_without_a_session() {
     assert_eq!(none.status(), StatusCode::CONFLICT);
     assert_eq!(json_of(none).await["error"], "Raichu n'a pas d'évolution.");
 }
+
+#[tokio::test]
+async fn the_rules_page_is_computed_from_the_draws() {
+    let h = harness("reads-rules").await;
+    let rules = json_of(h.get("/api/rules", None).await).await;
+    assert_eq!(rules["generation"], 2);
+    let shares: f64 = rules["spawn"]["rarities"]
+        .as_array()
+        .expect("rarities")
+        .iter()
+        .filter_map(|rarity| rarity["share"].as_f64())
+        .sum();
+    assert!((shares - 1.0).abs() < 1e-9, "{shares}");
+    assert_eq!(rules["capture"]["balls"][0]["key"], "poke");
+    assert!(
+        rules["evolution"]["stages"]
+            .as_array()
+            .is_some_and(|s| !s.is_empty())
+    );
+    assert_eq!(rules["fishing"]["enabled"], true);
+    assert_eq!(rules["points"]["ranks"][0], 750);
+}

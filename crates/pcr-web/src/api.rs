@@ -7,6 +7,7 @@
 mod collection;
 mod evolution;
 mod me;
+mod rules;
 mod shop;
 mod showcase;
 mod species;
@@ -30,6 +31,7 @@ pub fn routes() -> Router<Site> {
         .route("/api/species", get(species::list))
         .route("/api/species/{species}", get(species::one))
         .route("/api/catalogue", get(species::catalogue))
+        .route("/api/rules", get(rules::rules))
         .route("/api/me/lineage/{species}", get(species::mine))
         .route("/api/users/{user}/pokedex", get(collection::pokedex))
         .route("/api/users/{user}/box", get(collection::boxed))
