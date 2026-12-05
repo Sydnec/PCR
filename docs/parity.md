@@ -193,7 +193,8 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   troisième personne (« Son Pokédex », « Dans sa boîte ») ; une espèce se tape par son numéro
   (l'autocomplétion) ou son nom entier (la v1 : le numéro seul) ;
 - le dresseur affiché est nommé par son pseudo sur le serveur (la v1 : son nom de compte) ; les trois
-  colonnes de l'embed deviennent une liste, une espèce par ligne (composants v2).
+  colonnes de l'embed deviennent deux colonnes alignées dans un bloc de code (les composants v2
+  n'ont pas de colonnes ; trois débordent sur mobile), sans le gras des espèces possédées.
 
 Écarts assumés de Mon aventure et du Centre (P4f, détail dans [pokemon/README.md](pokemon/README.md)) :
 
