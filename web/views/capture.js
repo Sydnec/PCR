@@ -681,6 +681,13 @@ export async function render(ctx) {
     if (!document.hidden) refresh();
   }, state.refreshSeconds * 1000);
 
+  // En direct : le serveur dit « relis » après chaque changement public. Le navigateur
+  // se reconnecte seul après une coupure ; la relecture périodique couvre l'entre-deux.
+  const live = typeof EventSource === "function" ? new EventSource("/api/events") : null;
+  live?.addEventListener("refresh", () => {
+    if (!document.hidden) refresh();
+  });
+
   // L'horloge des comptes à rebours. À zéro, la touche s'est enfuie : on relit tout de
   // suite, une fois par touche — une horloge en avance sur le serveur la trouverait
   // encore là, et la relecture habituelle prendra le relais.
@@ -701,6 +708,7 @@ export async function render(ctx) {
   document.addEventListener("visibilitychange", onVisible);
   ctx.onLeave(() => {
     clearInterval(timer);
+    live?.close();
     clearInterval(clock);
     clearTimeout(coolTimer);
     document.removeEventListener("visibilitychange", onVisible);

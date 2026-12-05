@@ -35,9 +35,11 @@ que soit la porte. L'annonce du salon suit : le journal des lancers et la captur
 comme d'habitude. La Master Ball demande une confirmation, comme sur Discord, et le site affiche son prix à
 toi : il monte à chaque achat (voir [la capture](pokemon/capture.md)).
 
-La page relit l'apparition toutes les `web.spawnRefreshSeconds` (5 par défaut), seulement quand
-elle est ouverte et visible, et avec elle le solde et les balls en poche : des points gagnés sur
-Discord s'affichent sans recharger. Changer de page relit aussi le solde. Les apparitions naissent toujours de l'activité du salon Discord.
+La page se met à jour **en direct** : dès qu'un Pokémon apparaît, est lancé, capturé ou s'enfuit, ou
+qu'un objet tombe ou se ramasse, elle relit l'apparition. En secours, elle la relit aussi toutes les
+`web.spawnRefreshSeconds` (5 par défaut), seulement quand elle est ouverte et visible, et avec elle
+le solde et les balls en poche : des points gagnés sur Discord s'affichent sans recharger.
+Changer de page relit aussi le solde. Les apparitions naissent toujours de l'activité du salon Discord.
 
 ## Parc safari
 

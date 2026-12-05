@@ -6,6 +6,7 @@
 
 mod collection;
 mod drops;
+mod events;
 mod evolution;
 mod fishing;
 mod me;
@@ -48,6 +49,7 @@ pub fn routes() -> Router<Site> {
         .route("/api/trainers", get(showcase::trainers))
         .route("/api/shop", get(shop::view))
         .route("/api/spawn", get(spawn::spawn))
+        .route("/api/events", get(events::events))
         .route("/api/spawn/throw", post(throw::throw))
         .route("/api/fishing/cast", post(fishing::cast))
         .route("/api/drops/{drop}/claim", post(drops::claim))
