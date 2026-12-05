@@ -133,3 +133,21 @@ fn a_generation_announces_what_it_brings_from_the_data() {
     }
     assert!(!opening::opened_title(2).contains('<'));
 }
+
+#[test]
+fn the_third_generation_announces_its_babies_and_fish_without_reopening_eggs() {
+    let config = config();
+    let body = opening::opened_body(&config, 3);
+    for s in starter::choices(&config, 3) {
+        assert!(body.contains(s.name), "{body}");
+    }
+    assert!(
+        body.contains("Nouveaux bébés : Azurill et Okéoké"),
+        "{body}"
+    );
+    assert!(!body.contains("Les œufs s'ouvrent"), "{body}");
+    assert!(body.contains("Wailmer"), "{body}");
+    assert!(!body.contains("La **pêche** ouvre"), "{body}");
+    assert!(body.contains("Dent Océan"), "{body}");
+    assert!(body.contains("Charme Chroma (3e gén.)"), "{body}");
+}
