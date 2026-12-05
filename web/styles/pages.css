@@ -19,6 +19,33 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* La loterie du jour, sous le solde : un bandeau qui invite à jouer, puis l'issue. */
+.lottery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lottery h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.lottery p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.lottery-won {
+  font-weight: 700;
+}
+
 /* Les objets en cartes : l'image, le nom et l'effet, le compte en pastille. */
 .items {
   display: grid;

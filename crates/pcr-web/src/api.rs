@@ -11,6 +11,7 @@ mod eggs;
 mod events;
 mod evolution;
 mod fishing;
+mod lottery;
 mod me;
 mod pc;
 mod rules;
@@ -70,6 +71,7 @@ pub fn routes() -> Router<Site> {
         .route("/api/me/trades/{trade}/accept", post(trades::accept))
         .route("/api/me/trades/{trade}/decline", post(trades::decline))
         .route("/api/me/trades/{trade}/cancel", post(trades::cancel))
+        .route("/api/me/lottery", get(lottery::status).post(lottery::play))
         .route("/api/me/sell", post(sell::pokemon))
         .route("/api/me/sell-many", post(sell::many))
         .route("/api/me/sell-item", post(sell::item))

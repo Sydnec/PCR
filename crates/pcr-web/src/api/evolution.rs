@@ -31,6 +31,9 @@ pub struct Wanted {
     #[serde(rename = "targetId")]
     target_id: Option<String>,
     helper: Option<String>,
+    /// L'individu de la fiche : dit si Métamorph peut combler les sacrifices qui lui manquent.
+    #[serde(rename = "pokemonId")]
+    pokemon_id: Option<String>,
 }
 
 pub async fn plan(
@@ -49,7 +52,7 @@ pub async fn plan(
         .ok_or_else(|| ApiError::refused("Espèce inconnue."))?;
     // Connecté, les objets dont le dresseur a assez pour s'en servir. Une lecture ratée omet
     // l'information plutôt que de dire « tu n'en as aucun ».
-    let owned: Option<HashMap<&str, i64>> = match member {
+    let owned: Option<HashMap<&str, i64>> = match &member {
         Some(member) => evolve::usable_helpers(&site.app, member.id)
             .await
             .inspect_err(|error| tracing::warn!(?error, "reading evolution helpers failed"))
@@ -78,6 +81,9 @@ pub async fn plan(
         // Illisible, comme `NaN` en v1 : aucun choix.
         .and_then(|raw| raw.parse::<u16>().ok());
     let helper = wanted.helper.filter(|key| !key.is_empty());
+    let individual = member
+        .as_ref()
+        .zip(wanted.pokemon_id.and_then(|raw| raw.parse::<i64>().ok()));
     let plan = evolution::plan(
         pokemon,
         generation,
@@ -105,7 +111,51 @@ pub async fn plan(
         "points": plan.points,
         "helper": plan.helper.map(|helper| json!({ "key": helper.key, "quantity": helper.quantity })),
         "helpers": helpers,
+        "ditto": match (individual, helper) {
+            (Some((member, pokemon)), None) => ditto_way(&site, member.id, pokemon, species, &plan).await,
+            _ => Value::Null,
+        },
     })))
+}
+
+/// Métamorph en renfort pour l'individu `pokemon`, comme la fiche de Discord le propose : seulement
+/// quand ses exemplaires ne suffisent pas. Une lecture ratée omet la proposition.
+async fn ditto_way(
+    site: &Site,
+    user: i64,
+    pokemon: i64,
+    species: &species::Species,
+    plan: &evolution::Plan,
+) -> Value {
+    let Ok(view) = evolve::view(&site.app, user, pokemon).await else {
+        return Value::Null;
+    };
+    let config = site.app.game_config();
+    let (Some(ditto), Some(fill)) = (
+        species::ditto(view.generation),
+        evolution::ditto_fill(&config.pokemon, plan, &view.stock),
+    ) else {
+        return Value::Null;
+    };
+    if view.species.id != species.id {
+        return Value::Null;
+    }
+    let stock = view.stock;
+    json!({
+        "key": Helper::Ditto.code(),
+        "speciesId": ditto.id,
+        "dittos": fill.dittos,
+        "held": stock.dittos,
+        "text": evolution::ditto_line(
+            species.name,
+            fill.dittos,
+            &evolution::shiny_note(fill.dittos, stock.ditto_free_normal),
+            fill.missing,
+            fill.real,
+            &evolution::shiny_note(fill.real, stock.sacrificeable_normal),
+            stock.dittos,
+        ),
+    })
 }
 
 /// `POST /api/me/evolve` : l'individu désigné évolue, comme le bouton de sa fiche. `speciesId` est

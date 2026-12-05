@@ -1,0 +1,4 @@
+type = "feature"
+name = "Loterie et Métamorph sur le site"
+description = "La loterie du jour se joue depuis le Sac du site, et la fiche d'un Pokémon propose Métamorph en renfort pour évoluer quand il te manque des exemplaires, ainsi qu'un bouton pour l'échanger."
+announce = false

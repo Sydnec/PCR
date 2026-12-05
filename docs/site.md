@@ -15,7 +15,7 @@ rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa
 | **Boîte** | Ton PC : des boîtes de cases où tu ranges tes Pokémon comme tu veux. Une case ne montre que le sprite ; un clic ouvre la fiche (provenance, place, lignée, valeur), d'où l'on **surnomme**, **déplace**, **verrouille**, **expose en vitrine**, **revend** ou **fait évoluer** le Pokémon. |
 | **Pokédex** | Toutes les espèces des générations ouvertes, celles qu'on possède en couleur, avec une recherche et des **filtres** (rareté, génération, type, obtention, shiny possédé) rangés sous le bouton « Filtres », qui dit combien sont posés, et qui restent dans l'adresse. La fiche d'une espèce montre sa lignée, ce que tu en possèdes et les sexes que tu en as déjà. |
 | **Boutique** | Les balls spéciales (Appât Ball, Catalyseur Ball), comme la Boutique du Centre Pokémon : prix, effet, ce que tu en as sur le maximum, ce que tu en as acheté aujourd'hui sur le quota du jour, et l'achat par quantité. L'onglet n'apparaît qu'à l'ouverture de la 2ᵉ génération. Sur la Capture, toutes les balls s'affichent d'un coup, sans le bouton **Balls spéciales** de Discord, dans le même ordre : les ordinaires, la Master Ball, puis ces balls. |
-| **Sac** | Le solde et les objets. Un objet qui se revend montre son prix à l'unité et un bouton **Revendre** : on choisit la quantité, le total s'affiche avant de confirmer, comme le menu **💰 Revendre un objet** du Sac sur Discord. |
+| **Sac** | Le solde, la **loterie du jour** (le tirage du bouton Loterie du Centre ; l'onglet porte une pastille tant qu'il reste à jouer) et les objets. Un objet qui se revend montre son prix à l'unité et un bouton **Revendre** : on choisit la quantité, le total s'affiche avant de confirmer, comme le menu **💰 Revendre un objet** du Sac sur Discord. |
 | **Œuf** | L'œuf qui couve, ou le formulaire pour en **pondre** un. |
 | **Échanges** | Les offres encore ouvertes : celles qui t'attendent (l'onglet en porte le compte), celles ouvertes à tous et les tiennes, chacune avec ce que chaque côté donne et son échéance. On y **accepte**, **refuse**, **annule** ou **contre-propose** comme avec les boutons du message de l'offre, et on y **propose un échange** : avec qui (ou ouvert à tous), ce que tu donnes (un Pokémon de ta boîte, des points, un objet de ton sac) et ce que tu demandes (une espèce, des points, un objet, ou « à son choix » pour une offre ouverte à tous). Voir [Échanges](#échanges). |
 | **Vitrine** | Ta vitrine, comme `/pk vitrine` : les Pokémon que tu exposes, à ranger en glissant l'un sur l'autre (ou « Déplacer » puis la place voulue, au doigt) ou à retirer. Les vitrines des autres se regardent dans **Dresseurs**. Un Pokémon s'expose depuis sa fiche dans la boîte, avec l'étoile. La publier dans un salon se fait sur Discord. |
@@ -23,8 +23,7 @@ rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa
 | **Infos** | Les règles en bref, rangées par thème avec un sommaire : gagner des points (points, loterie), attraper (apparitions et raretés, chances de capture par ball et par difficulté, boutique, Charme Chroma), safari et pêche (cannes et leurs prises les plus probables), faire grandir sa collection (starter de génération, évolution, œufs, verrou, objets), échanger et revendre, et les commandes `/pk` par thème. Chaque carte donne d'abord ses chiffres clés, puis le détail. Une génération programmée est annoncée avec sa date ; ses règles (pêche, boutique, starter) n'apparaissent qu'à son ouverture. Chaque chiffre vient des réglages en cours. |
 
 Le site ne fait rien que Discord ne fasse pas : tout reste faisable avec `/pk`, sauf le rangement
-du PC (places, noms des boîtes, surnoms), réservé au site parce qu'il ne change rien au jeu. Il ne
-gère pas encore la loterie ni Métamorph comme joker d'évolution, qui se font sur Discord.
+du PC (places, noms des boîtes, surnoms), réservé au site parce qu'il ne change rien au jeu.
 
 Sur un écran large, les onglets et ton porte-monnaie (solde et balls en poche) tiennent dans une
 colonne rouge à gauche, réduite à leurs pictogrammes sur un écran moyen ; sur un téléphone, le
@@ -91,10 +90,12 @@ Des boîtes de `pokemon.pc.slotsPerBox` cases (30), sur `columns` colonnes (6). 
 `minBoxes` (8), et toujours une vide, non archivée, après la dernière occupée, jusqu'à `maxBoxes` (60).
 
 La fiche d'un Pokémon réunit ses actions en haut, sous son nom : le champ du surnom, l'interrupteur
-du verrou, puis des boutons à icône (déplacer, revendre, faire évoluer, nommés dans leur bulle).
+du verrou, puis des boutons à icône (déplacer, revendre, faire évoluer, échanger, nommés dans leur bulle).
 Revendre et faire évoluer ouvrent une bande qui dit ce qu'il en coûte, à valider ou annuler ; sur
 une lignée à embranchement, la forme s'y choisit en cliquant sur son sprite, et un objet d'évolution
-qu'on a en poche (Super Bonbon, Évolyte, Catalyseur…) en cliquant sur son image. Un bouton grisé l'est
+qu'on a en poche (Super Bonbon, Évolyte, Catalyseur…) en cliquant sur son image. Quand il manque
+des exemplaires à sacrifier, **Métamorph en renfort** s'y propose comme sur Discord, avec ce qu'il en
+part. Échanger ouvre la proposition d'échange avec ce Pokémon à donner. Un bouton grisé l'est
 parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note sous la barre le dit.
 
 - **Ranger** : glisser un Pokémon sur une case, ou choisir « Déplacer » dans sa fiche puis

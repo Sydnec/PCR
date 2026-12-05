@@ -3,6 +3,8 @@
 //! une transaction : une panne rend la journée (la v1 la rendait après coup), et dix clics simultanés
 //! n'obtiennent qu'un tirage.
 
+use std::fmt::Write as _;
+
 use jiff::Timestamp;
 use pcr_core::pokemon::{
     bag::{self, DISABLED, Overflow},
@@ -45,6 +47,36 @@ pub struct Prize {
 pub struct Drawn {
     pub outcome: Outcome,
     pub next_at: Timestamp,
+}
+
+impl Outcome {
+    /// L'issue en toutes lettres, textes de la v1 : Discord et le site la disent pareil, chacun
+    /// ajoute l'heure du prochain tirage à sa façon.
+    pub fn text(&self) -> String {
+        match self {
+            Self::Played => rules::PLAYED.to_owned(),
+            Self::Nothing => rules::NOTHING.to_owned(),
+            Self::Won(prize) => {
+                let mut text = rules::won(&prize.emoji, prize.quantity, &prize.label);
+                if let Some(notice) = &prize.notice {
+                    let _ = write!(text, " {notice}");
+                }
+                if let Some(description) = &prize.description {
+                    let _ = write!(text, "\n*{description}*");
+                }
+                text
+            }
+        }
+    }
+
+    /// Le nom de l'issue que le site reçoit.
+    pub fn status(&self) -> &'static str {
+        match self {
+            Self::Played => "played",
+            Self::Nothing => "nothing",
+            Self::Won(_) => "won",
+        }
+    }
 }
 
 /// Le tirage du jour de `user`. Refusé quand le jeu ou la loterie sont coupés.

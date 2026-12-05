@@ -5,8 +5,9 @@
    PICTURE le Pokémon lui-même, en grand, sur sa scène (Capture) ou rangé dans sa case (Boîte).
    COLOUR fond blanc pur, encre presque noire ; rouge de coque dominant, jaune de sélection
           pour ce qu'on vise ou coche, bleu nuit pour les surfaces sombres.
-   TYPE   pile système (la politique de sécurité ne sert aucune police externe), titres en 800
-          resserrés, chiffres tabulaires.
+   TYPE   Nunito, servie par le site lui-même (la politique de sécurité refuse toute police
+          externe) : ronde et lisible en petit, elle donne au PC un ton de jeu que la pile
+          système n'a pas. Titres en 800 resserrés, chiffres tabulaires.
    LAYOUT écran large : coque à gauche, contenu jusqu'à 1240 px. Téléphone : en-tête compact avec
           le porte-monnaie, onglets en barre basse. */
 
@@ -108,12 +109,25 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Variable (200 à 1000) : un seul fichier pour toutes les graisses. Le latin seul suffit au
+   français (œ compris) ; le reste retombe sur la pile système. Licence : web/fonts/OFL.txt. */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/fonts/nunito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font:
-    15px/1.5 system-ui,
+    15px/1.5 Nunito,
+    system-ui,
     -apple-system,
     "Segoe UI",
     Roboto,

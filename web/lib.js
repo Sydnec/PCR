@@ -231,6 +231,12 @@ export function richText(text) {
     .split("\n")
     .forEach((line, index) => {
       if (index) nodes.push(h("br"));
+      // Une ligne entière en italique (« *description de l'objet* ») : la note de Discord.
+      const note = /^\*([^*]+)\*$/.exec(line);
+      if (note) {
+        nodes.push(h("em", {}, richText(note[1])));
+        return;
+      }
       for (const part of line.split(pattern)) {
         if (!part) continue;
         // Un gras peut porter un emoji (« **✨ Pikachu** ») : on le rend aussi.

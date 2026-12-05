@@ -61,6 +61,7 @@ const ctx = {
   rarities: [],
   refreshMe,
   refreshTradeBadge,
+  refreshLotteryBadge,
   onLive,
   setWallet,
   navigate,
@@ -309,6 +310,21 @@ async function refreshTradeBadge() {
   }
 }
 
+// La pastille de l'onglet Sac : la loterie du jour reste à jouer, comme le rappel
+// de /solde sur Discord.
+async function refreshLotteryBadge() {
+  const link = document.querySelector('#nav a[href="/sac"]');
+  if (!link) return;
+  link.querySelector(".nav-badge")?.remove();
+  if (!ctx.me) return;
+  try {
+    const { pending } = await api("/api/me/lottery");
+    if (pending) link.append(h("span", { class: "nav-badge", title: "Ta loterie du jour t'attend" }, "1"));
+  } catch {
+    // Rien : pas de pastille.
+  }
+}
+
 async function boot() {
   decorateNav();
   const [, species, catalogue] = await Promise.all([
@@ -325,6 +341,7 @@ async function boot() {
   registerItemImages([...catalogue.balls, ...catalogue.items]);
   await render();
   refreshTradeBadge();
+  refreshLotteryBadge();
 }
 
 boot().catch((error) => {
