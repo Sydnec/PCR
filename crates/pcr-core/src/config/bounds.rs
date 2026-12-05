@@ -57,6 +57,7 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     // À 0, chaque onglet ouvert relirait l'apparition en boucle.
     ("web.spawnRefreshSeconds", Some(2.0), Some(60.0)),
     ("web.accessDenialCacheSeconds", Some(0.0), Some(3600.0)),
+    ("web.accessCacheSeconds", Some(0.0), Some(600.0)),
     // Au clic, Discord ne laisse que 15 minutes pour répondre.
     (
         "links.translation.lookupTimeoutSeconds",

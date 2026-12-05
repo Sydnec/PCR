@@ -161,21 +161,19 @@ l'identifiant à chaque requête : le lien masqué n'est qu'un confort.
 ## Mise en ligne
 
 ```
-Navigateur → Cloudflare → VM cloudflared → VM Nginx Proxy Manager → VM du bot (WEB_PORT)
+Navigateur → Cloudflare → VM cloudflared → VM Nginx Proxy Manager → VM du bot (web.listen)
 ```
 
 1. **Discord** (portail développeur → OAuth2) : noter le *Client Secret* et ajouter la redirection
    `https://pokepcr.simonbourlier.fr/api/auth/callback`.
-2. **VM du bot**, dans `.env` :
+2. **VM du bot** : dans `/etc/pcr/instance.toml`,
    ```
-   WEB_PORT=8787
-   WEB_HOST=<IP locale de la VM du bot>
-   WEB_BASE_URL=https://pokepcr.simonbourlier.fr
-   DISCORD_CLIENT_SECRET=<Client Secret>
-   WEB_SESSION_SECRET=<openssl rand -hex 32>
+   [web]
+   listen = "<IP locale de la VM du bot>:8787"
+   public_url = "https://pokepcr.simonbourlier.fr"
    ```
-   `WEB_HOST` est indispensable ici : par défaut, le serveur n'écoute que la machine elle-même, et
-   Nginx Proxy Manager est sur une autre. Redémarrer ensuite le bot.
+   et dans `/etc/pcr/pcr.env`, `DISCORD_CLIENT_SECRET=<Client Secret>`. L'IP locale est
+   indispensable ici : Nginx Proxy Manager est sur une autre machine. Redémarrer ensuite le bot.
    Ouvrir ce port **à la seule VM du proxy** (avec ufw, par exemple :
    `sudo ufw allow from <IP de la VM NPM> to any port 8787 proto tcp`).
 3. **Nginx Proxy Manager**, un *Proxy Host* :
@@ -194,7 +192,7 @@ Pour vérifier : `https://pokepcr.simonbourlier.fr/api/health` répond `{"ok":tr
 ## Sécurité du montage
 
 - L'API ne se fie à aucun en-tête du proxy (ni IP ni `X-Forwarded-*`) : tout passe par la
-  connexion Discord et le cookie signé. Atteindre le port en direct ne donne rien de plus que le
+  connexion Discord et le cookie de session. Atteindre le port en direct ne donne rien de plus que le
   site. Le pare-feu le réserve quand même au proxy.
 - Entre le proxy et le bot, le trafic passe en HTTP sur le réseau local, cookie de session
   compris. C'est acceptable sur un réseau de confiance ; sinon, isoler les VM dans un VLAN.

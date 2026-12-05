@@ -58,7 +58,8 @@ mod tests {
 
     /// Le `DEFAULTS` de la v1, écrit par la v1 elle-même (`JSON.stringify`).
     const V1_DEFAULTS: &str = include_str!("v1_defaults.json");
-    /// Les branches que la v2 ajoute : la v1 codait ces règles en dur, avec la même valeur.
+    /// Les branches (chemins pointés) que la v2 ajoute : la v1 codait ces règles en dur, ou ne les
+    /// avait pas.
     const V2_ONLY: &[&str] = &[
         "messagePoints",
         "reminders",
@@ -66,6 +67,7 @@ mod tests {
         "randomizabaise",
         "cotd",
         "advent",
+        "web.accessCacheSeconds",
     ];
 
     /// JavaScript ne distingue pas 1 de 1.0 : on compare les nombres en flottants.
@@ -87,8 +89,13 @@ mod tests {
     fn defaults_are_exactly_the_v1_defaults() {
         let v1: Value = serde_json::from_str(V1_DEFAULTS).expect("v1 defaults");
         let mut v2 = serde_json::to_value(GameConfig::default()).expect("serialize");
-        for key in V2_ONLY {
-            v2.as_object_mut().expect("tree").remove(*key);
+        for path in V2_ONLY {
+            let (parent, key) = path.rsplit_once('.').unwrap_or(("", path));
+            let mut node = &mut v2;
+            for part in parent.split('.').filter(|part| !part.is_empty()) {
+                node = node.get_mut(part).expect("v2 section");
+            }
+            node.as_object_mut().expect("tree").remove(key);
         }
         assert_eq!(normalize(v2), normalize(v1));
     }

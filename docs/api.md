@@ -6,38 +6,41 @@ L'API du [site web](site.md). Elle tourne dans le même processus que le bot, su
 appelle **les mêmes fonctions que les commandes Discord** : le site et Discord ne peuvent pas se
 contredire, et tout ce que fait l'un reste faisable par l'autre.
 
-Elle est **éteinte par défaut** : rien ne démarre sans `WEB_PORT`. Le même serveur sert le site
-(`web/`) pour tout ce qui n'est pas sous `/api/`.
+Elle tourne toujours avec le bot. Le même serveur sert le site (`web/`, embarqué dans le binaire)
+pour tout ce qui n'est pas sous `/api/`.
 
 ## Mise en service
 
-La mise en ligne pas à pas est dans [site.md](site.md#mise-en-ligne). Les variables de `.env`
-(voir `.env.example`) :
+La mise en ligne pas à pas est dans [site.md](site.md#mise-en-ligne). Dans `instance.toml`,
+section `[web]` :
 
-- `WEB_PORT` — port d'écoute, sur `127.0.0.1` (`WEB_HOST` pour changer : l'IP locale si le
-  proxy est sur une autre machine) ;
-- `WEB_BASE_URL` — adresse publique du site, sans barre finale ;
-- `DISCORD_CLIENT_SECRET` — avec `CLIENT_ID`, `GUILD_ID` et `DEFAULT_ROLE_ID`, déjà présents ;
-- `WEB_SESSION_SECRET` — au moins 32 caractères aléatoires. Le changer déconnecte tout le monde.
+- `listen` — adresse et port d'écoute (l'IP locale si le proxy est sur une autre machine) ;
+- `public_url` — adresse publique du site, sans barre finale ; le retour de Discord vit dessous ;
+- `discord.application_id`, `discord.guild_id` et `discord.default_role_id` servent aussi au site,
+  `discord.admin_user_id` en est l'administrateur.
+
+Dans l'environnement (`/etc/pcr/pcr.env`) : `DISCORD_CLIENT_SECRET`. Sans lui, le site sert ses
+pages, mais personne ne peut se connecter.
 
 Réglages à chaud (`/admin config`) : `web.sessionHours` (168), `web.writesPerMinute` (60),
-`web.spawnRefreshSeconds` (5, de 2 à 60), `web.accessDenialCacheSeconds` (60, de 0 à 3 600).
+`web.spawnRefreshSeconds` (5, de 2 à 60), `web.accessDenialCacheSeconds` (60, de 0 à 3 600),
+`web.accessCacheSeconds` (60, de 0 à 600).
 
 ## Connexion
 
 Le compte web **est** le compte Discord (portée `identify` seulement), et seuls les membres du
 serveur qui portent le rôle `DEFAULT_ROLE_ID` obtiennent une session. C'est revérifié à chaque
-requête connectée, par le cache du bot : un membre parti ou privé du rôle reçoit un `401` qui
-efface sa session. Si Discord ne répond pas, c'est un `502`, et la session reste. Un membre parti
-n'étant plus dans le cache, son refus est retenu `web.accessDenialCacheSeconds` pour ne pas
-interroger Discord à chaque requête : s'il revient sur le serveur, il entre au plus tard après ce
-délai. Rendre le rôle à un membre présent prend effet aussitôt.
+requête connectée : un membre parti ou privé du rôle reçoit un `401` qui ferme sa session. Si
+Discord ne répond pas, c'est un `502`, et la session reste. Pour ne pas interroger Discord à chaque
+clic, un accès accordé est retenu `web.accessCacheSeconds` (un membre privé du rôle sort au plus tard après ce
+délai), et le refus d'un membre parti `web.accessDenialCacheSeconds` (s'il revient sur le serveur,
+il entre au plus tard après ce délai). Rendre le rôle à un membre présent prend effet aussitôt.
 
 | Route | Effet |
 |---|---|
 | `GET /api/auth/login?back=/page` | Redirige vers Discord ; revient ensuite sur `/page` (chemin du site uniquement). |
-| `GET /api/auth/callback` | Retour de Discord : pose le cookie de session (`pcr_session`, HttpOnly, SameSite=Lax). En cas d'échec, renvoie sur `/?connexion=expiree`, `refusee`, `discord` ou `membre`. |
-| `POST /api/auth/logout` | Efface la session. |
+| `GET /api/auth/callback` | Retour de Discord : pose le cookie de session (`pcr_session`, HttpOnly, SameSite=Lax). En cas d'échec, renvoie sur `/?connexion=expiree`, `refusee`, `discord`, `membre` ou `role`. |
+| `POST /api/auth/logout` | Ferme la session (`204`). |
 
 ## Lecture
 
@@ -176,10 +179,11 @@ exemplaire, solde insuffisant…), `413` corps trop gros, `415` corps non JSON, 
 
 ## Sécurité
 
-- Sessions : jetons signés HMAC-SHA256, rien en mémoire ni en base ; comparaison à temps constant.
-  Chaque jeton porte son usage (session ou état OAuth) : l'un ne passe pas pour l'autre.
-- `state` OAuth2 signé, lié au navigateur, valable 10 minutes.
+- Sessions : un jeton aléatoire de 32 octets dans le cookie, seule son empreinte SHA-256 en base.
+  Aucun secret à garder : se déconnecter ou perdre l'accès ferme vraiment la session. Les
+  sessions échues sont purgées chaque heure.
+- `state` OAuth2 aléatoire, gardé dans un cookie lié au navigateur, valable 10 minutes.
 - Écritures : corps JSON obligatoire, `Origin` vérifié quand il est présent, 16 Ko maximum, limite
   par minute et par dresseur.
-- Le serveur n'écoute que `127.0.0.1` par défaut : il est fait pour vivre derrière le proxy.
+- Le serveur est fait pour vivre derrière le proxy : réserver son port au proxy par le pare-feu.
 - Le site est servi avec une politique de sécurité stricte (voir [site.md](site.md#fonctionnement)).

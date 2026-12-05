@@ -1442,13 +1442,20 @@ name = "pcr-web"
 version = "2.0.0-dev"
 dependencies = [
  "axum",
+ "futures-util",
+ "http-body-util",
+ "jiff",
  "pcr-app",
  "pcr-core",
+ "pcr-db",
+ "ring",
  "serde",
  "serde_json",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
+ "url",
 ]
 
 [[package]]

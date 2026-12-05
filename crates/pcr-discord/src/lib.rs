@@ -91,6 +91,15 @@ const INTENTS: Intents = Intents::GUILDS
     .union(Intents::GUILD_MEMBERS)
     .union(Intents::GUILD_INVITES);
 
+/// Une boîte d'envoi vers Discord pour qui vit hors de la connexion (le site, qui lit les rôles des
+/// membres) : son propre client HTTP, la même guilde.
+pub fn outbox(app: &App, token: String) -> Arc<dyn pcr_app::outbox::Outbox> {
+    Arc::new(outbox::DiscordOutbox {
+        http: Arc::new(Client::new(token)),
+        guild: Id::new(app.instance.discord.guild_id),
+    })
+}
+
 /// Se connecte à Discord, enregistre les commandes de guilde et traite les événements jusqu'à l'arrêt.
 pub async fn run(
     app: App,

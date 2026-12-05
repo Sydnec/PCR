@@ -210,7 +210,28 @@ async fn serve(instance: Instance) -> anyhow::Result<()> {
     });
 
     let stats = tokio::spawn(pcr_app::stats::run(app.clone(), stopped.clone()));
-    let mut web = tokio::spawn(pcr_web::serve(app.clone(), changed(stopped.clone())));
+    // Le site se connecte par Discord ; sans `DISCORD_CLIENT_SECRET`, il sert quand même, sans
+    // connexion possible.
+    let client_secret = std::env::var("DISCORD_CLIENT_SECRET").ok();
+    if client_secret.is_none() {
+        tracing::warn!("DISCORD_CLIENT_SECRET is not set: nobody can log in to the site");
+    }
+    let http = pcr_app::http::Http::new()
+        .inspect_err(|error| tracing::error!(%error, "no HTTP client for the site login"))
+        .ok();
+    let site_discord = Arc::new(pcr_web::discord::Live {
+        outbox: pcr_discord::outbox(&app, token.clone()),
+        http,
+        client_id: app.instance.discord.application_id,
+        client_secret,
+        public_url: app.instance.web.public_url.clone(),
+    });
+    let sessions = tokio::spawn(pcr_app::site::run(app.clone(), stopped.clone()));
+    let mut web = tokio::spawn(pcr_web::serve(
+        app.clone(),
+        site_discord,
+        changed(stopped.clone()),
+    ));
     let mut discord = tokio::spawn(pcr_discord::run(app, token, stopped));
     // La première tâche qui s'arrête (signal, ou site incapable d'écouter) arrête l'autre : jamais de
     // bot sans site ni de site sans bot qui tournerait sans que personne le sache.
@@ -230,6 +251,9 @@ async fn serve(instance: Instance) -> anyhow::Result<()> {
     // Le dernier lot de stats part avant l'arrêt.
     if let Err(error) = stats.await {
         tracing::error!(?error, "stats task panicked");
+    }
+    if let Err(error) = sessions.await {
+        tracing::error!(?error, "web sessions task panicked");
     }
     db.close().await;
     discord.context("discord task panicked")??;

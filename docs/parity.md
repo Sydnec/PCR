@@ -429,13 +429,13 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Au démarrage : message des rôles, annonce de version, nettoyage `voice_time` (à chaque connexion, avec les membres alors en vocal)
 - [x] **Nouveau** : bascule de la base de stats au 1er janvier (chaque compteur va au fichier de l'année de Paris où il a eu lieu)
 - [ ] **Nouveau** : récap annuel (P7)
-- [ ] **Nouveau** : purge des sessions du site expirées (`web_sessions`)
+- [x] **Nouveau** : purge des sessions du site expirées (`web_sessions`, chaque heure ; P6a)
 
 ## 6. Routes web (formes JSON v1 conservées)
 
-- [ ] `GET /api/auth/login` · `GET /api/auth/callback` · `POST /api/auth/logout`
-- [ ] `GET /api/health`
-- [ ] `GET /api/me` (auth)
+- [x] `GET /api/auth/login` · `GET /api/auth/callback` · `POST /api/auth/logout` (P6a)
+- [x] `GET /api/health` (P6a)
+- [x] `GET /api/me` (auth) (P6a)
 - [ ] `GET /api/species`
 - [ ] `GET /api/catalogue`
 - [ ] `GET /api/rules`
@@ -481,6 +481,20 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [ ] Vues SPA : `/`, `/capture`, `/safari`, `/boite`, `/pokedex`, `/sac`, `/boutique`, `/oeuf`, `/vitrine`, `/dresseurs`, `/infos`, `/admin`
 - [ ] **Nouveau** : `GET /api/events` (SSE), polling conservé en secours
 
+Écarts assumés du socle du site (P6a, détail dans [api.md](api.md)) :
+- Sessions en base (`web_sessions`, empreinte SHA-256 d'un jeton aléatoire) au lieu de jetons signés
+  par `WEB_SESSION_SECRET` : plus de secret à garder ; une déconnexion ou une perte d'accès ferme la
+  session côté serveur. Les sessions v1 ne survivent pas à la bascule : chacun se reconnecte une fois.
+- Le bot v2 ne garde pas de cache des membres : l'accès accordé est retenu `web.accessCacheSeconds`
+  (nouvelle clé, 60). Un membre privé du rôle garde le site au plus ce délai (immédiat en v1) ; le reste (502 si Discord ne répond
+  pas, refus d'un membre parti retenu `web.accessDenialCacheSeconds`) est inchangé.
+- Réglages : `instance.toml` (`[web] listen`, `public_url`) et `DISCORD_CLIENT_SECRET` dans
+  l'environnement remplacent `WEB_PORT`, `WEB_HOST`, `WEB_BASE_URL` et `WEB_SESSION_SECRET`. Le site
+  est embarqué dans le binaire et tourne toujours.
+- `DISCORD_API_BASE` et `DISCORD_AUTHORIZE_URL` (faux Discord de dev) disparaissent : les tests
+  remplacent Discord par le trait `pcr_web::discord::Discord`.
+- Les redirections de connexion répondent `303` (`302` en v1) ; le navigateur suit de même.
+
 ## 7. Clés de configuration (`DEFAULTS` v1 → GameConfig)
 
 Toutes déclarées dans `crates/pcr-core/src/config/` avec les défauts v1 (test d'égalité avec le
@@ -515,7 +529,7 @@ deux messages récompensés que la v1 codait en dur.
 - [x] `pokemon.lottery` (3) : `enabled`, `winChance`, `lotDecay`
 - [x] `pokemon.safari` (28) : `enabled`, `randomChancePerHour`, `minHoursBetweenParks`, `parkDurationHours`, `spawnPauseHours`, `sessionMinDurationMinutes`, `actionsPerSession`, `liveRecentActions`, `liveRefreshMs`, `liveSettleMs`, `entryPrice`, `entryCooldownHours`, `ball.label`, `ball.emoji`, `ball.sprite`, `ball.multiplier`, `baitMultiplier`, `baitMaxMultiplier`, `fleeFailChance`, `wildFleeChance`, `wildFleeChancePerBait`, `shinyOdds`, `weightsByStage.1`, `weightsByStage.2`, `weightsByStage.3`, `veryRareWeight`, `legendaryWeight`, `speciesFactors.201`
 - [x] `pokemon.seasonRecap` (10) : `enabled`, `topSize`, `podiumSize`, `minThrowsForLuck`, `minLotteryDraws`, `minSpawnsForFleeRate`, `publishWithinHours`, `retryMinutes`, `recordRetries`, `recordRetryDelayMs`
-- [x] `web` (4) : `sessionHours`, `writesPerMinute`, `accessDenialCacheSeconds`, `spawnRefreshSeconds`
+- [x] `web` (4) : `sessionHours`, `writesPerMinute`, `accessDenialCacheSeconds`, `spawnRefreshSeconds` (+ `accessCacheSeconds`, nouvelle, P6a)
 - [x] `publicMessages` (4) : `retries`, `retryDelayMs`, `repairGraceSeconds`, `repairWindowHours`
 - [x] `links` (4) : `translation.enabled`, `translation.lookupTimeoutSeconds`, `translation.translateTimeoutSeconds`, `translation.maxTweets`
 - [x] `redistribution` (3) : `enabled`, `intervalHours`, `contributionPercent`

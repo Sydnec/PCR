@@ -1,12 +1,13 @@
 //! Un client HTTP minimal pour les pages que le bot lit (saints et fêtes du jour) : GET, redirections
-//! suivies, délai et taille bornés. Il reprend la pile de twilight (hyper, rustls, certificats
+//! suivies, délai et taille bornés ; et les deux appels de la connexion au site par Discord (un POST
+//! de formulaire, un GET authentifié), sans redirection. Il reprend la pile de twilight (hyper, rustls, certificats
 //! vérifiés par le système) : aucune dépendance de plus.
 
 use std::time::Duration;
 
 use bytes::Bytes;
 use http::{Request, Uri, header};
-use http_body_util::{BodyExt as _, Empty, Limited};
+use http_body_util::{BodyExt as _, Full, Limited};
 use hyper_rustls::HttpsConnector;
 use hyper_util::{
     client::legacy::{Client, connect::HttpConnector},
@@ -20,7 +21,7 @@ const MAX_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct Http {
-    client: Client<HttpsConnector<HttpConnector>, Empty<Bytes>>,
+    client: Client<HttpsConnector<HttpConnector>, Full<Bytes>>,
 }
 
 impl Http {
@@ -69,6 +70,62 @@ impl Http {
         }
     }
 
+    /// Un formulaire envoyé en POST (`application/x-www-form-urlencoded`) : le statut et le texte de
+    /// la réponse. Les champs sont déjà encodés par l'appelant.
+    pub async fn post_form(
+        &self,
+        url: &str,
+        form: String,
+        user_agent: &str,
+        timeout: Duration,
+    ) -> Result<Page, String> {
+        let request = Request::post(url)
+            .header(header::USER_AGENT, user_agent)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Full::new(Bytes::from(form)))
+            .map_err(|e| format!("{url}: {e}"))?;
+        tokio::time::timeout(timeout, self.send(request))
+            .await
+            .map_err(|_| format!("{url}: timed out"))?
+    }
+
+    /// Un GET avec un en-tête `Authorization`, sans suivre de redirection.
+    pub async fn get_authorized(
+        &self,
+        url: &str,
+        authorization: &str,
+        user_agent: &str,
+        timeout: Duration,
+    ) -> Result<Page, String> {
+        let request = Request::get(url)
+            .header(header::USER_AGENT, user_agent)
+            .header(header::AUTHORIZATION, authorization)
+            .body(Full::new(Bytes::new()))
+            .map_err(|e| format!("{url}: {e}"))?;
+        tokio::time::timeout(timeout, self.send(request))
+            .await
+            .map_err(|_| format!("{url}: timed out"))?
+    }
+
+    async fn send(&self, request: Request<Full<Bytes>>) -> Result<Page, String> {
+        let uri = request.uri().clone();
+        let response = self
+            .client
+            .request(request)
+            .await
+            .map_err(|e| format!("{uri}: {e}"))?;
+        let status = response.status().as_u16();
+        let body = Limited::new(response.into_body(), MAX_BYTES)
+            .collect()
+            .await
+            .map_err(|e| format!("{uri}: {e}"))?
+            .to_bytes();
+        Ok(Page {
+            status,
+            body: String::from_utf8_lossy(&body).into_owned(),
+        })
+    }
+
     async fn fetch(&self, url: &str, user_agent: &str) -> Result<Page, String> {
         let (status, body) = self.fetch_raw(url, user_agent).await?;
         Ok(Page {
@@ -82,7 +139,7 @@ impl Http {
         for _ in 0..=REDIRECTS {
             let request = Request::get(uri.clone())
                 .header(header::USER_AGENT, user_agent)
-                .body(Empty::new())
+                .body(Full::new(Bytes::new()))
                 .map_err(|e| format!("{uri}: {e}"))?;
             let response = self
                 .client
