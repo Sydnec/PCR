@@ -61,8 +61,8 @@ pub struct Options {
 pub enum MigrateError {
     #[error("{} already exists: migrate-v1 never replaces a v2 database", .0.display())]
     TargetExists(PathBuf),
-    #[error("unexpected v1 schema in {schema}: {}", .gaps.join(", "))]
-    Schema { schema: String, gaps: Vec<String> },
+    #[error("unexpected v1 schema: {}", .gaps.join(", "))]
+    Schema { gaps: Vec<String> },
     #[error("converting {table}: {source}")]
     Step {
         table: &'static str,
@@ -159,8 +159,11 @@ async fn convert_game(
     attach(&mut conn, points, "v1").await?;
     attach(&mut conn, botdata, "v1y").await?;
     let converted = async {
-        schema::check(&mut conn, "v1", schema::POINTS_DDL).await?;
-        schema::check(&mut conn, "v1y", schema::BOTDATA_DDL).await?;
+        let mut gaps = schema::gaps(&mut conn, "v1", "points.db", schema::POINTS_DDL).await?;
+        gaps.extend(schema::gaps(&mut conn, "v1y", "botdata", schema::BOTDATA_DDL).await?);
+        if !gaps.is_empty() {
+            return Err(MigrateError::Schema { gaps });
+        }
 
         let mut tx = conn.begin().await?;
         // L'ordre des tables ne suit pas toujours les clés étrangères (une contre-offre peut citer

@@ -285,10 +285,60 @@ async fn a_v1_schema_that_drifted_from_the_frozen_one_is_refused() {
     .await;
     let error = fixture.migrate().await.expect_err("unknown column");
     assert!(
-        matches!(&error, MigrateError::Schema { gaps, .. } if gaps == &["unknown column points.streak"]),
+        matches!(&error, MigrateError::Schema { gaps, .. } if gaps == &["points.db: unknown column points.streak"]),
         "{error}"
     );
     assert!(fixture.nothing_written());
+}
+
+#[tokio::test]
+async fn every_gap_of_both_databases_is_reported_at_once() {
+    // Un écart dans chaque base : les deux sortent du premier essai, pas un par relance.
+    let fixture = Fixture::new(
+        "gaps",
+        Tweak::Both(
+            "ALTER TABLE points ADD COLUMN streak INTEGER",
+            "ALTER TABLE voice_time ADD COLUMN last_session INTEGER",
+        ),
+    )
+    .await;
+    let error = fixture.migrate().await.expect_err("unknown columns");
+    assert!(
+        matches!(&error, MigrateError::Schema { gaps } if gaps == &[
+            "points.db: unknown column points.streak",
+            "botdata: unknown column voice_time.last_session",
+        ]),
+        "{error}"
+    );
+    assert!(fixture.nothing_written());
+}
+
+#[tokio::test]
+async fn the_old_species_counters_of_the_prod_database_are_ignored() {
+    // La base de prod garde `pokemon_collection` (compteurs d'avant les individus, déjà convertis
+    // par la v1 en 1.15.0) : elle passe le contrôle de schéma et n'ajoute aucun Pokémon.
+    let reference = Fixture::new("collection-ref", Tweak::None).await;
+    reference.migrate().await.expect("conversion");
+    let fixture = Fixture::new(
+        "collection",
+        Tweak::Points(
+            "CREATE TABLE pokemon_collection (
+               user_id TEXT NOT NULL, species_id INTEGER NOT NULL,
+               is_shiny INTEGER NOT NULL DEFAULT 0, count INTEGER NOT NULL DEFAULT 0,
+               first_caught_at INTEGER, last_caught_at INTEGER,
+               PRIMARY KEY (user_id, species_id, is_shiny));
+             CREATE INDEX idx_pokemon_collection_user ON pokemon_collection(user_id);
+             INSERT INTO pokemon_collection VALUES ('111111111111111111', 25, 0, 7, 1, 2);",
+        ),
+    )
+    .await;
+    fixture.migrate().await.expect("conversion");
+    let expected = open(&reference.targets.pcr_db).await;
+    let game = open(&fixture.targets.pcr_db).await;
+    let owned = "SELECT count(*) FROM pokemon_owned";
+    assert_eq!(value(&game, owned).await, value(&expected, owned).await);
+    expected.close().await;
+    game.close().await;
 }
 
 #[tokio::test]

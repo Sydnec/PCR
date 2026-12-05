@@ -17,6 +17,7 @@ pub(super) enum Tweak {
     None,
     Points(&'static str),
     Botdata(&'static str),
+    Both(&'static str, &'static str),
 }
 
 pub(super) struct Fixture {
@@ -39,6 +40,7 @@ impl Fixture {
             Tweak::None => (None, None),
             Tweak::Points(sql) => (Some(sql), None),
             Tweak::Botdata(sql) => (None, Some(sql)),
+            Tweak::Both(points, botdata) => (Some(points), Some(botdata)),
         };
         build(&points, schema::POINTS_DDL, FIXTURE_POINTS, points_tweak).await;
         build(

@@ -572,7 +572,7 @@ Schéma : `crates/pcr-db/migrations/{game,stats}/0001_init.sql`. Conversion : `p
 - [x] `bet_options` · `bet_participations` · `bets` · `birthdays` · `economy_state` · `points` · `points_log` · `points_redistributions` · `pokemon_ball_units` · `pokemon_drops` · `pokemon_eggs` · `pokemon_fusions` · `pokemon_generations` · `pokemon_inventory` · `pokemon_item_log` · `pokemon_lottery` · `pokemon_lottery_draws` · `pokemon_owned` · `pokemon_pc_boxes` · `pokemon_safari_catches` · `pokemon_safari_events` · `pokemon_safari_parks` · `pokemon_safari_sessions` · `pokemon_sales` · `pokemon_season_recaps` · `pokemon_shop_daily` · `pokemon_shop_purchases` · `pokemon_showcase_shares` · `pokemon_spawns` · `pokemon_starter_rewards` · `pokemon_starters` · `pokemon_state` · `pokemon_throws` · `pokemon_trade_drafts` · `pokemon_trades`
 - [x] `reminders` (venait de `botdata-<année>.db`, perdait les rappels au 1er janvier)
 - [x] **Nouvelles** : `config_overrides` (remplace `config.json`), `job_runs`, `public_messages`, `web_sessions`
-- ~~`pokemon_data_migrations`, `pokemon_migrations`~~ (marqueurs v1)
+- ~~`pokemon_data_migrations`, `pokemon_migrations`~~ (marqueurs v1) · ~~`pokemon_collection`~~ (compteurs d'avant les individus, déjà convertis par la v1 en 1.15.0, gardés par la base de prod)
 
 `stats-<année>.db` (annuelle, jamais supprimée automatiquement) :
 

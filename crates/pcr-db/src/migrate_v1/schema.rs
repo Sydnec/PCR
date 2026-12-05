@@ -15,49 +15,47 @@ use super::MigrateError;
 pub(super) const POINTS_DDL: &str = include_str!("v1_points.sql");
 pub(super) const BOTDATA_DDL: &str = include_str!("v1_botdata.sql");
 
-/// Tables que la v1 a pu laisser derrière elle et que la conversion ignore : `pokemon_migrations`,
-/// supprimée au démarrage par la v1 mais présente dans les vieilles bases.
-const TOLERATED: [&str; 1] = ["pokemon_migrations"];
+/// Tables que la v1 a pu laisser derrière elle et que la conversion ignore :
+/// - `pokemon_migrations`, supprimée au démarrage par la v1 mais présente dans les vieilles bases ;
+/// - `pokemon_collection`, l'ancien compteur par espèce. La v1 a converti son contenu en individus
+///   (`pokemon_owned`) en 1.15.0, puis a cessé de la créer, mais la base de prod l'a gardée comme
+///   sauvegarde. Plus aucun code v1 ne la lisait : la reprendre compterait deux fois chaque Pokémon.
+const TOLERATED: [&str; 2] = ["pokemon_migrations", "pokemon_collection"];
 
 type Shape = BTreeMap<String, BTreeSet<String>>;
 
-/// Vérifie que la base attachée sous `schema` a exactement la forme de `ddl`.
-pub(super) async fn check(
+/// Les écarts entre la base attachée sous `schema` et la forme de `ddl`, préfixés par `label` :
+/// les deux bases se vérifient avant de refuser, pour que tous les écarts sortent d'un coup.
+pub(super) async fn gaps(
     conn: &mut SqliteConnection,
     schema: &str,
+    label: &str,
     ddl: &'static str,
-) -> Result<(), MigrateError> {
+) -> Result<Vec<String>, MigrateError> {
     let expected = reference(ddl).await?;
     let found = shape(conn, schema).await?;
 
     let mut gaps = Vec::new();
     for (table, columns) in &expected {
         match found.get(table) {
-            None => gaps.push(format!("missing table {table}")),
+            None => gaps.push(format!("{label}: missing table {table}")),
             Some(have) => {
                 for column in columns.difference(have) {
-                    gaps.push(format!("missing column {table}.{column}"));
+                    gaps.push(format!("{label}: missing column {table}.{column}"));
                 }
                 for column in have.difference(columns) {
-                    gaps.push(format!("unknown column {table}.{column}"));
+                    gaps.push(format!("{label}: unknown column {table}.{column}"));
                 }
             }
         }
     }
     for table in found.keys() {
         if !expected.contains_key(table) && !TOLERATED.contains(&table.as_str()) {
-            gaps.push(format!("unknown table {table}"));
+            gaps.push(format!("{label}: unknown table {table}"));
         }
     }
 
-    if gaps.is_empty() {
-        Ok(())
-    } else {
-        Err(MigrateError::Schema {
-            schema: schema.to_owned(),
-            gaps,
-        })
-    }
+    Ok(gaps)
 }
 
 /// La forme du schéma de référence, construite dans une base en mémoire jetable.
