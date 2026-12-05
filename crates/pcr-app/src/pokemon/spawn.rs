@@ -32,6 +32,7 @@ use tokio::sync::watch;
 use super::drops;
 use crate::{App, error::UseCaseError};
 
+pub mod site;
 pub(crate) mod stats;
 mod view;
 

@@ -37,7 +37,7 @@ use super::{
 use crate::App;
 
 mod held;
-mod panel;
+pub(crate) mod panel;
 mod pay;
 mod stats;
 

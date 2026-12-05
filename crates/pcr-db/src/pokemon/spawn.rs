@@ -34,6 +34,16 @@ impl Status {
         })
     }
 
+    /// La valeur en base, celle que le site lit.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Active => "ACTIVE",
+            Self::Fishing => "FISHING",
+            Self::Caught => "CAUGHT",
+            Self::Fled => "FLED",
+        }
+    }
+
     pub fn is_ended(self) -> bool {
         matches!(self, Self::Caught | Self::Fled)
     }
@@ -172,6 +182,20 @@ pub async fn get(conn: &mut SqliteConnection, id: i64) -> Result<Option<Spawn>, 
     let row = sqlx::query!("SELECT * FROM pokemon_spawns WHERE id = ?", id)
         .fetch_optional(conn)
         .await?;
+    Ok(match row {
+        Some(row) => Some(spawn_from!(row)),
+        None => None,
+    })
+}
+
+/// La dernière apparition finie du salon (capturée ou enfuie) ; une pêche n'en est pas une.
+pub async fn last_ended(conn: &mut SqliteConnection) -> Result<Option<Spawn>, DbError> {
+    let row = sqlx::query!(
+        "SELECT * FROM pokemon_spawns
+          WHERE status <> 'ACTIVE' AND fished = 0 ORDER BY id DESC LIMIT 1"
+    )
+    .fetch_optional(conn)
+    .await?;
     Ok(match row {
         Some(row) => Some(spawn_from!(row)),
         None => None,
@@ -401,6 +425,8 @@ pub struct Throw {
     pub user_id: i64,
     pub ball: String,
     pub caught: bool,
+    /// `CATCH` ou `MISS`, tel qu'en base.
+    pub result: String,
 }
 
 /// Les `limit` derniers lancers, du plus ancien au plus récent, remboursés exclus.
@@ -422,6 +448,7 @@ pub async fn recent_throws(
         user_id: row.user_id,
         ball: row.ball,
         caught: row.result == "CATCH",
+        result: row.result,
     })
     .collect();
     rows.reverse();

@@ -52,7 +52,7 @@ pub async fn panel(app: &App, user: i64) -> Vec<PanelBall> {
 }
 
 /// Combien de lancers de `ball` le dresseur a en poche : ceux de l'objet que le lancer consommera.
-fn in_pocket(config: &GameConfig, rows: &[(String, i64)], ball: &str) -> i64 {
+pub(crate) fn in_pocket(config: &GameConfig, rows: &[(String, i64)], ball: &str) -> i64 {
     catalogue::ball_item(&config.pokemon, ball)
         .and_then(|item| {
             rows.iter()
@@ -152,7 +152,7 @@ pub async fn special_menu(app: &App, user: i64, spawn: i64) -> SpecialMenu {
 
 /// Le prix de la prochaine ball payée en points par ce dresseur : il monte à chaque achat pour une
 /// ball au prix personnel, et se lit dans le journal des lancers.
-async fn personal_price(
+pub(crate) async fn personal_price(
     conn: &mut Conn,
     user: i64,
     key: &str,

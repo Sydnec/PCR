@@ -20,7 +20,7 @@ use pcr_db::{
 use super::sheet::{self, Sheet};
 use crate::App;
 
-mod entry;
+pub mod entry;
 mod park;
 mod play;
 mod share;

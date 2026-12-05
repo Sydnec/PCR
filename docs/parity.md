@@ -447,7 +447,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/me/egg` (auth) (P6b)
 - [x] `GET /api/me/egg/parents` (auth) (P6b)
 - [x] `GET /api/species/:speciesId/evolution` (P6b)
-- [ ] `GET /api/spawn` (auth)
+- [x] `GET /api/spawn` (auth) (P6c)
 - [ ] `GET /api/safari` (auth)
 - [ ] `GET /api/me/pc` (auth)
 - [x] `GET /api/me/pokemon?ids=` (auth) (P6b)
