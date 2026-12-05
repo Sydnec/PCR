@@ -20,7 +20,7 @@ section! {
         lock_by_default "lockByDefault": LockByDefault = LockByDefault::default(),
         shiny_charm "shinyCharm": ShinyCharm = ShinyCharm::default(),
         /// Les premières espèces des lignées de starter.
-        starter_lines "starterLines": Vec<u16> = vec![1, 4, 7, 152, 155, 158],
+        starter_lines "starterLines": Vec<u16> = vec![1, 4, 7, 152, 155, 158, 252, 255, 258],
         starters "starters": Starters = Starters::default(),
         fishing "fishing": Fishing = Fishing::default(),
         eggs "eggs": Eggs = Eggs::default(),
@@ -53,7 +53,7 @@ section! {
         legendary_weight "legendaryWeight": f64 = 8.0,
         /// Multiplie le poids des espèces de la dernière génération ouverte.
         generation_boost "generationBoost": f64 = 2.0,
-        /// Facteur de poids par espèce (Zarbi, 201 : ses 26 formes se partagent une seule entrée).
+        /// Facteur de poids par espèce (Zarbi, 201 : ses formes se partagent une seule entrée).
         species_factors "speciesFactors": BTreeMap<u16, f64> = BTreeMap::from([(201, 2.0)]),
         /// Raretés dont l'apparition mentionne le rôle à prévenir.
         ping_rarities "pingRarities": Vec<String> = vec!["TRES_RARE".into(), "LEGENDAIRE".into()],
@@ -250,7 +250,7 @@ section! {
 section! {
     pub struct Starters {
         /// Les starters proposés à l'ouverture de chaque génération.
-        choices "choices": BTreeMap<u8, Vec<u16>> = BTreeMap::from([(2, vec![152, 155, 158])]),
+        choices "choices": BTreeMap<u8, Vec<u16>> = BTreeMap::from([(2, vec![152, 155, 158]), (3, vec![252, 255, 258])]),
         /// Les paliers de Pokédex de la génération qui récompensent son starter.
         rewards "rewards": Vec<StarterReward> = vec![
             StarterReward { percent: 33, stage: 2, shiny: false },

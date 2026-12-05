@@ -275,8 +275,8 @@ mod tests {
         );
         // Au-delà de la dernière génération des données.
         assert_eq!(
-            refusal("pokemon.generation", "3"),
-            "`3` dépasse le maximum autorisé (2)."
+            refusal("pokemon.generation", "4"),
+            "`4` dépasse le maximum autorisé (3)."
         );
         assert_eq!(
             refusal("pokemon.capture.globalMultiplier", "-1"),

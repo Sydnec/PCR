@@ -357,12 +357,23 @@ mod tests {
             "Bulbizarre n'est pas proposé"
         );
         assert_eq!(next_generation(&config, 1), Some(2));
-        assert_eq!(next_generation(&config, 2), None);
+        assert_eq!(next_generation(&config, 2), Some(3));
         assert_eq!(
             none_open(&config, 1),
             "Aucune génération ouverte ne propose de starter pour l'instant : le choix arrive avec \
              la 2e génération."
         );
+    }
+
+    #[test]
+    fn the_third_generation_offers_its_own_starters_next_to_the_second() {
+        let config = Pokemon::default();
+        assert_eq!(generations(&config, 3), [2, 3]);
+        let names: Vec<&str> = choices(&config, 3).iter().map(|s| s.name).collect();
+        assert_eq!(names, ["Arcko", "Poussifeu", "Gobou"]);
+        assert_eq!(generation_of(&config, 3, 255), Some(3));
+        assert_eq!(generation_of(&config, 2, 255), None, "génération fermée");
+        assert_eq!(next_generation(&config, 3), None);
     }
 
     #[test]
