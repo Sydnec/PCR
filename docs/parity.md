@@ -438,7 +438,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/me` (auth) (P6a)
 - [x] `GET /api/species` (P6b)
 - [x] `GET /api/catalogue` (P6b)
-- [ ] `GET /api/rules`
+- [x] `GET /api/rules` (P6b ; `commands` vide : la v2 se joue par panneaux, sans `/pk` à lister)
 - [x] `GET /api/species/:speciesId` (P6b)
 - [x] `GET /api/me/lineage/:speciesId` (auth) (P6b)
 - [x] `GET /api/users/:userId/pokedex` (auth) (P6b)

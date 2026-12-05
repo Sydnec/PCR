@@ -22,9 +22,9 @@ tracing.workspace = true
 futures-util.workspace = true
 ring.workspace = true
 url.workspace = true
+jiff.workspace = true
 
 [dev-dependencies]
 pcr-db.workspace = true
 http-body-util.workspace = true
-jiff.workspace = true
 tower.workspace = true
