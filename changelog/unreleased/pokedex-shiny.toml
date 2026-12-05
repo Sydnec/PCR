@@ -1,0 +1,4 @@
+type = "feature"
+name = "Voir le shiny depuis le Pokédex"
+description = "Sur le site, la fiche d'une espèce que tu as déjà dans ton Pokédex a un bouton Shiny pour voir sa version chromatique."
+announce = false

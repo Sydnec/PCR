@@ -182,6 +182,17 @@
   object-fit: contain;
 }
 
+/* Le bouton qui montre le shiny d'une espèce déjà dans le Pokédex : jaune de sélection pressé. */
+.shiny-toggle {
+  margin-top: 8px;
+}
+
+.button.shiny-toggle[aria-pressed="true"] {
+  border-color: var(--select);
+  background: var(--select);
+  color: var(--select-text);
+}
+
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
