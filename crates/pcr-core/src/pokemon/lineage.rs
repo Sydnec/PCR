@@ -107,6 +107,37 @@ pub fn chain(species: &'static Species, generation: u8) -> Vec<&'static Species>
     chain
 }
 
+/// Comment on obtient une espèce que l'on ne croise pas à l'état sauvage (🔒) : de quoi elle évolue,
+/// avec quel objet quand l'objet est seul à la donner (la Roche Royale pour Tarpaud), et l'évolution
+/// gratuite d'un individu reçu en échange. Un échange entre dresseurs la donne toujours aussi.
+/// `None` : pas d'espèce dont elle évolue dans les générations ouvertes.
+pub fn evolution_hint(species: &Species, generation: u8, config: &Pokemon) -> Option<String> {
+    let parent = species
+        .evolves_from
+        .and_then(|id| species::available(id, generation))?;
+    let gated = item_only_targets(parent, config);
+    let how = match gated.get(&species.id) {
+        Some(items) => format!(
+            "en faisant évoluer {} avec l'objet {}",
+            parent.name,
+            items.join(" ou l'objet ")
+        ),
+        None if trade_evolution_target(parent, generation, config)
+            .is_some_and(|target| target.id == species.id) =>
+        {
+            format!(
+                "en faisant évoluer {} (gratuit pour un {} reçu en échange)",
+                parent.name, parent.name
+            )
+        }
+        None => format!("en faisant évoluer {}", parent.name),
+    };
+    Some(format!(
+        "🔒 **{}** : introuvable à l'état sauvage, il s'obtient {how}, ou par échange.",
+        species.name
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,5 +234,33 @@ mod tests {
             Some(&vec!["Roche Royale"])
         );
         assert!(species_evolving_with(&config, "catalyseur").contains(&95));
+    }
+
+    #[test]
+    fn an_evolution_hint_names_the_parent_and_the_item() {
+        let config = crate::config::GameConfig::default();
+        let hint = |name| evolution_hint(named(name), 2, &config.pokemon);
+        assert_eq!(
+            hint("Tarpaud").as_deref(),
+            Some(
+                "🔒 **Tarpaud** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
+                 Têtarte avec l'objet Roche Royale, ou par échange."
+            )
+        );
+        assert_eq!(
+            hint("Alakazam").as_deref(),
+            Some(
+                "🔒 **Alakazam** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
+                 Kadabra (gratuit pour un Kadabra reçu en échange), ou par échange."
+            )
+        );
+        assert_eq!(
+            hint("Florizarre").as_deref(),
+            Some(
+                "🔒 **Florizarre** : introuvable à l'état sauvage, il s'obtient en faisant évoluer \
+                 Herbizarre, ou par échange."
+            )
+        );
+        assert_eq!(hint("Bulbizarre"), None);
     }
 }

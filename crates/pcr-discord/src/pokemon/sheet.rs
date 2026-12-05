@@ -7,11 +7,12 @@ use std::fmt::Write as _;
 
 use pcr_app::pokemon::sheet::{Link, Sheet};
 use pcr_core::{
-    config::GameConfig,
+    config::{GameConfig, Pokemon},
     format,
     pokemon::{
         capture,
         display::{self, dex_number},
+        lineage,
         species::Sex,
         weights::Obtention,
     },
@@ -76,7 +77,7 @@ pub(crate) fn panel(config: &GameConfig, sheet: &Sheet, owner: Owner<'_>) -> Com
                 .build(),
         )
         .component(TextDisplayBuilder::new(lines.join("\n")).build());
-    let legend = legend(&sheet.chain);
+    let legend = legend(&config.pokemon, sheet);
     if !legend.is_empty() {
         container = container
             .component(TextDisplayBuilder::new(format!("-# {}", legend.join("\n-# "))).build());
@@ -251,15 +252,21 @@ pub(crate) fn forms(sheet: &Sheet) -> Option<String> {
     Some(format!("{status}\n{tally}"))
 }
 
-/// Ce que signifient 🔒 et 🥚 : sans légende, elles ne disent rien à qui les découvre.
-pub(crate) fn legend(chain: &[Link]) -> Vec<&'static str> {
-    let has = |obtention| chain.iter().any(|link| link.obtention == obtention);
-    let mut legend = Vec::new();
-    if has(Obtention::Evolution) {
-        legend.push("🔒 Introuvable à l'état sauvage : par évolution, ou par échange.");
-    }
-    if has(Obtention::Egg) {
-        legend.push("🥚 Ne sort que d'un œuf, pondu par un couple de parents.");
+/// Ce que signifient 🔒 et 🥚 : sans légende, elles ne disent rien à qui les découvre. Une espèce
+/// à 🔒 dit de quoi elle évolue, et avec quel objet (Tarpaud : la Roche Royale).
+pub(crate) fn legend(config: &Pokemon, sheet: &Sheet) -> Vec<String> {
+    let mut legend: Vec<String> = sheet
+        .chain
+        .iter()
+        .filter(|link| link.obtention == Obtention::Evolution)
+        .filter_map(|link| lineage::evolution_hint(link.species, sheet.generation, config))
+        .collect();
+    if sheet
+        .chain
+        .iter()
+        .any(|link| link.obtention == Obtention::Egg)
+    {
+        legend.push("🥚 Ne sort que d'un œuf, pondu par un couple de parents.".to_owned());
     }
     legend
 }

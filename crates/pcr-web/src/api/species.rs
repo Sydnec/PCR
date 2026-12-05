@@ -14,7 +14,7 @@ use pcr_core::{
         sell,
         species::{self, Species},
         throw,
-        weights::Draw,
+        weights::{Draw, Obtention},
     },
 };
 use serde_json::{Map, Value, json};
@@ -52,6 +52,10 @@ pub fn species_json(
         // Le taux effectif (plancher compris) : c'est celui que le site affiche.
         "catchRate": capture::effective_catch_rate(&config.capture, u32::from(species.catch_rate)),
         "obtention": draw.obtention(species).key(),
+        // Pour une espèce à 🔒 : de quoi elle évolue et avec quel objet, comme la fiche Discord.
+        "obtainedBy": (draw.obtention(species) == Obtention::Evolution)
+            .then(|| lineage::evolution_hint(species, generation, config))
+            .flatten(),
         "sellValue": sell::pokemon_price(config, species, false),
         "sellValueShiny": sell::pokemon_price(config, species, true),
         "evolvesFrom": species

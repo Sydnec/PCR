@@ -138,7 +138,7 @@ fn encounter_panel(
         visit.session.encounter_no,
     )];
     if sheet.chain.len() > 1 {
-        footer.extend(sheet::legend(&sheet.chain).into_iter().map(str::to_owned));
+        footer.extend(sheet::legend(config, sheet));
     }
     let image = MediaGallery {
         id: None,
