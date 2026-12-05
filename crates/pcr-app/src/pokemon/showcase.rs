@@ -158,7 +158,7 @@ pub async fn claim_share(app: &App, user: i64) -> Result<Share, UseCaseError> {
     let config = app.game_config();
     let slots = rules::slots(&config.pokemon);
     let now_ms = app.clock.now().as_millisecond();
-    let cooldown = rules::share_retry_at(&config.pokemon, 0);
+    let cooldown = rules::share_cooldown_ms(&config.pokemon);
     let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
     let showcase = read(&mut tx, user, slots).await?;
     if showcase.pokemon.is_empty() {

@@ -107,7 +107,8 @@ pub(super) fn panel(
         container = container.component(TextDisplayBuilder::new(lines.join("\n")).build());
         if let Audience::Owner { selected } = audience {
             container = container.component(picker(&known, &names, selected));
-            if let Some(row) = selected.and_then(|id| moves(showcase, id)) {
+            let order: Vec<i64> = known.iter().map(|(found, _)| found.id).collect();
+            if let Some(row) = selected.and_then(|id| moves(&order, id)) {
                 container = container.component(row);
             }
         }
@@ -159,9 +160,10 @@ fn picker(
         .into()
 }
 
-/// Les flèches et le retrait du Pokémon choisi ; `None` s'il n'est plus exposé.
-fn moves(showcase: &Showcase, id: i64) -> Option<Component> {
-    let index = showcase.pokemon.iter().position(|found| found.id == id)?;
+/// Les flèches et le retrait du Pokémon choisi, d'après l'ordre de la liste (`order`) ; `None` s'il
+/// n'est plus exposé.
+fn moves(order: &[i64], id: i64) -> Option<Component> {
+    let index = order.iter().position(|found| *found == id)?;
     let arrow = |label: &str, place: usize, disabled: bool| {
         ButtonBuilder::new(ButtonStyle::Secondary)
             .custom_id(Button::Move { pokemon: id, place }.encode())
@@ -172,11 +174,7 @@ fn moves(showcase: &Showcase, id: i64) -> Option<Component> {
     Some(
         ActionRowBuilder::new()
             .component(arrow("⬅️ Avancer", index.max(1), index == 0))
-            .component(arrow(
-                "➡️ Reculer",
-                index + 2,
-                index + 1 >= showcase.pokemon.len(),
-            ))
+            .component(arrow("➡️ Reculer", index + 2, index + 1 >= order.len()))
             .component(
                 ButtonBuilder::new(ButtonStyle::Danger)
                     .custom_id(Button::Remove { pokemon: id }.encode())

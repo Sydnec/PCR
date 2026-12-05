@@ -175,7 +175,8 @@ async fn cell(
     Ok(cell)
 }
 
-/// Les cellules de `urls`, dans l'ordre ; une illustration injoignable rend son erreur.
+/// Les cellules de `urls`, dans l'ordre ; une illustration injoignable rend son erreur. Une même
+/// illustration (six Pikachu) ne se télécharge qu'une fois.
 async fn cells(
     sprites: &Sprites,
     web: &dyn Web,
@@ -183,11 +184,24 @@ async fn cells(
     size: usize,
     timeout: Duration,
 ) -> Vec<Result<Cell, String>> {
-    join_all(
-        urls.iter()
+    let mut distinct: Vec<&String> = Vec::new();
+    for url in urls {
+        if !distinct.contains(&url) {
+            distinct.push(url);
+        }
+    }
+    let fetched = join_all(
+        distinct
+            .iter()
             .map(|url| cell(sprites, web, url, size, timeout)),
     )
-    .await
+    .await;
+    urls.iter()
+        .map(|url| {
+            let at = distinct.iter().position(|known| *known == url).unwrap_or(0);
+            fetched[at].clone()
+        })
+        .collect()
 }
 
 fn size_of(value: u32) -> usize {

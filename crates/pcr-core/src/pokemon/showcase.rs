@@ -144,9 +144,14 @@ pub fn share_cooldown(retry_ms: i64) -> String {
     )
 }
 
+/// Le délai entre deux envois d'une vitrine, en ms.
+pub fn share_cooldown_ms(config: &Pokemon) -> i64 {
+    i64::from(config.showcase.share_cooldown_minutes) * 60_000
+}
+
 /// L'heure du prochain envoi après un envoi à `shared_ms`.
 pub fn share_retry_at(config: &Pokemon, shared_ms: i64) -> i64 {
-    shared_ms + i64::from(config.showcase.share_cooldown_minutes) * 60_000
+    shared_ms + share_cooldown_ms(config)
 }
 
 /// `channel` : la mention du salon.
