@@ -142,7 +142,7 @@ pub(crate) async fn repair(ctx: Ctx) {
 }
 
 /// Le panneau : un bloc par génération, puis le retour à l'aventure.
-fn panel(app: &App, user: i64, views: &[GenerationView]) -> Component {
+pub(crate) fn panel(app: &App, user: i64, views: &[GenerationView]) -> Component {
     let mut container = ContainerBuilder::new().accent_color(Some(GREEN));
     if views.is_empty() {
         let text = format!("### 🌱 Starter de génération\n{}", cases::none_open(app));

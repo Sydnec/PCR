@@ -13,6 +13,8 @@ mod links;
 mod members;
 mod messages;
 mod outbox;
+#[cfg(test)]
+mod panels_test;
 mod pokemon;
 mod polls;
 mod public_messages;

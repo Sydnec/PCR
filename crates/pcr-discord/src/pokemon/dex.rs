@@ -144,7 +144,7 @@ async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step
 /// Le Pokédex : l'embed de la v1 (la progression du Pokédex entier, le filtre et ce qu'il retient,
 /// la page en trois colonnes, la légende en pied), puis les pages, les bascules et le classement,
 /// et les menus de filtres. Les composants d'un message classique vont toujours sous l'embed.
-fn panel(dex: &Dex, name: &str) -> (Embed, Vec<Component>) {
+pub(crate) fn panel(dex: &Dex, name: &str) -> (Embed, Vec<Component>) {
     let (percent, bar) = progress(dex.species, dex.total);
     let mut description = format!(
         "{bar}\n**{}**/{} espèces ({percent} %) · ✨ **{}** · **{}** captures au total",

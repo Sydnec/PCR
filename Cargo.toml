@@ -65,6 +65,7 @@ twilight-http = "0.18.0"
 twilight-interactions = "0.18.0"
 twilight-model = "0.18.0"
 twilight-util = { version = "0.18.0", features = ["builder", "permission-calculator"] }
+twilight-validate = "0.18.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

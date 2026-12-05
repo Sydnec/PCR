@@ -65,7 +65,7 @@ pub(crate) type RenderFuture<'a> = std::pin::Pin<
 >;
 
 /// Le rendu d'un type de message ; `None` tant que sa fonctionnalité n'est pas portée.
-fn renderer(kind: &str) -> Option<Render> {
+pub(crate) fn renderer(kind: &str) -> Option<Render> {
     match kind {
         bets::MESSAGE => Some(render::bet),
         bets::RESULT_MESSAGE => Some(render::result),

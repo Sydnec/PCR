@@ -23,3 +23,9 @@ twilight-http.workspace = true
 twilight-interactions.workspace = true
 twilight-model.workspace = true
 twilight-util.workspace = true
+
+[dev-dependencies]
+jiff.workspace = true
+pcr-db.workspace = true
+sqlx.workspace = true
+twilight-validate.workspace = true

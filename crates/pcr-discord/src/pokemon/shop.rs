@@ -90,7 +90,7 @@ pub(crate) fn bought(ctx: &Ctx, user: i64, ball: String, typed: &str) -> Reply {
 }
 
 /// Le catalogue : une ligne par ball, son effet, puis le solde et les règles d'achat.
-fn panel(view: &View) -> Component {
+pub(crate) fn panel(view: &View) -> Component {
     let number = |n: u32| format::number(i64::from(n));
     let lines: Vec<String> = view
         .balls
