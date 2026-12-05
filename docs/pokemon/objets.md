@@ -18,6 +18,8 @@ noieraient la table.
 | ☀️ Pierre Soleil | 0,34 % (1 sur 297), dès la 2ᵉ gén. | Ortide devient Joliflor plutôt que Rafflesia ; tient lieu d'un sacrifice | 500 |
 | 👑 Roche Royale | 0,34 % (1 sur 297), dès la 2ᵉ gén. | Têtarte devient Tarpaud, Ramoloss devient Roigada ; tient lieu d'un sacrifice | 500 |
 | ⚙️ Catalyseur | 0,34 % (1 sur 297), dès la 2ᵉ gén. | le seul moyen de faire évoluer Onix, Insécateur, Hypocéan et Porygon ; tient lieu d'un sacrifice | 500 |
+| 🦷 Dent Océan | 0,34 % (1 sur 297), dès la 3ᵉ gén. | Coquiperl devient Serpang ; tient lieu d'un sacrifice | 500 |
+| 🐚 Écaille Océan | 0,34 % (1 sur 297), dès la 3ᵉ gén. | Coquiperl devient Rosabyss ; tient lieu d'un sacrifice | 500 |
 | 💎 Pépite | 0,84 % (1 sur 119) | rien, sinon se revendre | 4 000 |
 | 🎟️ Ticket Safari | 0,34 % (1 sur 297) | une entrée du parc, sans passer par la caisse | — |
 
@@ -101,9 +103,12 @@ en poche, et le site une image à cliquer dans la bande d'évolution.
 - **Certaines formes ne s'obtiennent qu'avec leur objet** (`evolution.targets` :
   `{ espèce: forme }`). Sans Pierre Soleil, Ortide devient Rafflesia ; sans Roche Royale, Têtarte
   devient Tartard et Ramoloss Flagadoss — l'objet change la forme, il ne débloque pas l'évolution.
-  Sans Catalyseur, Onix, Insécateur, Hypocéan et Porygon n'évoluent pas du tout. Dans les jeux, ces
+  Sans Catalyseur, Onix, Insécateur, Hypocéan et Porygon n'évoluent pas du tout, ni Coquiperl sans
+  Dent Océan (Serpang) ou Écaille Océan (Rosabyss). Dans les jeux, ces
   quatre-là évoluent en changeant de dresseur avec un objet tenu : ici, l'objet suffit, et
   l'échange ne les fait plus évoluer. Kadabra, Machopeur, Gravalanch et Spectrum, eux, évoluent
-  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)).
-- **Les trois objets de la 2ᵉ génération** (`generation: 2`) n'entrent dans les mains des Pokémon
-  et dans la loterie qu'à son ouverture (voir [Générations](README.md#générations)).
+  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)), comme
+  Barpau en Milobellus dès la 3ᵉ génération (les données suivent la 5ᵉ, faute de concours de
+  beauté).
+- **Les trois objets de la 2ᵉ génération** (`generation: 2`) et les deux de la 3ᵉ (`generation: 3`)
+  n'entrent dans les mains des Pokémon et dans la loterie qu'à l'ouverture de leur génération (voir [Générations](README.md#générations)).

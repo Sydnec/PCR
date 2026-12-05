@@ -20,6 +20,9 @@ use crate::{
 
 /// La couleur du sac en v1.
 const OCHRE: u32 = 0xc2_7c_0e;
+/// Ce que Discord accepte dans un seul bloc de texte : le sac plein le dépasse depuis les objets de
+/// la 3ᵉ génération, il s'écrit donc en plusieurs blocs.
+const BLOCK_MAX: usize = 2000;
 const READ_FAILED: &str = "❌ Erreur base de données.";
 
 /// Le sac de `owner` à la place de l'aventure ; un refus ou une lecture ratée la laisse en place.
@@ -46,74 +49,10 @@ pub(super) async fn edit(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
 /// Le sac : `name` est celui d'un autre dresseur (échappé), `None` pour le sien, qu'il tutoie et où
 /// il revend.
 pub(crate) fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
-    let mut text = name.map_or_else(
-        || "### 🎒 Ton inventaire".to_owned(),
-        |name| format!("### 🎒 Inventaire de {name}"),
-    );
-    let specials = bag.specials.as_deref().unwrap_or_default();
-    if bag.items.is_empty() && specials.is_empty() {
-        text.push('\n');
-        text.push_str(if name.is_some() {
-            "*Son inventaire est vide.*"
-        } else {
-            "*Ton inventaire est vide.* Les objets se trouvent, ils ne s'achètent pas."
-        });
-    } else {
-        let total: i64 = bag.items.iter().map(|item| item.count).sum();
-        if bag.items.is_empty() {
-            text.push_str("\n*Aucun objet, seulement des balls de la boutique.*");
-        } else {
-            let plural = if total > 1 { "s" } else { "" };
-            let _ = write!(
-                text,
-                "\n**{}** objet{plural} en poche.",
-                format::number(total)
-            );
-        }
-        for item in &bag.items {
-            let count = format::number(item.count);
-            match &item.known {
-                Some(known) => {
-                    let _ = write!(text, "\n**{} {} ×{count}**", known.emoji, known.label);
-                    if let Some(description) = &known.description {
-                        let _ = write!(text, "\n{description}");
-                    }
-                    // La valeur de revente n'est écrite qu'une fois, là où elle est décidée.
-                    if known.sell_value > 0 {
-                        let _ = write!(
-                            text,
-                            "\n*Se revend **{}** points pièce.*",
-                            format::number(i64::from(known.sell_value))
-                        );
-                    }
-                }
-                None => {
-                    let _ = write!(
-                        text,
-                        "\n**❔ `{}` ×{count}**\n*Objet retiré du catalogue.*",
-                        item.key
-                    );
-                }
-            }
-        }
-        // Les balls de la boutique, à part : ce ne sont pas des objets du catalogue, et leur date
-        // d'achat décide de leur usage.
-        if !specials.is_empty() {
-            text.push_str("\n**Balls spéciales**");
-            for ball in specials {
-                let _ = write!(
-                    text,
-                    "\n{} {} ×{}",
-                    ball.emoji,
-                    ball.label,
-                    format::number(ball.held)
-                );
-            }
-        }
+    let mut container = ContainerBuilder::new().accent_color(Some(OCHRE));
+    for block in blocks(&entries(bag, name)) {
+        container = container.component(TextDisplayBuilder::new(block).build());
     }
-    let mut container = ContainerBuilder::new()
-        .accent_color(Some(OCHRE))
-        .component(TextDisplayBuilder::new(text).build());
     if name.is_none()
         && let Some(menu) = super::sell::item_menu(bag, owner)
     {
@@ -127,6 +66,93 @@ pub(crate) fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
         )
         .build()
         .into()
+}
+
+/// Les blocs de texte du sac : ses entrées mises bout à bout, un saut de ligne entre deux, et un
+/// nouveau bloc quand la suivante ferait déborder le courant. Une entrée n'est jamais coupée.
+fn blocks(entries: &[String]) -> Vec<String> {
+    let mut blocks: Vec<String> = Vec::new();
+    for entry in entries {
+        match blocks.last_mut() {
+            Some(block) if block.chars().count() + 1 + entry.chars().count() <= BLOCK_MAX => {
+                block.push('\n');
+                block.push_str(entry);
+            }
+            _ => blocks.push(entry.clone()),
+        }
+    }
+    blocks
+}
+
+/// Les entrées du sac, dans l'ordre : le titre et le compte, chaque objet, les balls spéciales.
+fn entries(bag: &Bag, name: Option<&str>) -> Vec<String> {
+    let mut text = name.map_or_else(
+        || "### 🎒 Ton inventaire".to_owned(),
+        |name| format!("### 🎒 Inventaire de {name}"),
+    );
+    let specials = bag.specials.as_deref().unwrap_or_default();
+    if bag.items.is_empty() && specials.is_empty() {
+        text.push('\n');
+        text.push_str(if name.is_some() {
+            "*Son inventaire est vide.*"
+        } else {
+            "*Ton inventaire est vide.* Les objets se trouvent, ils ne s'achètent pas."
+        });
+        return vec![text];
+    }
+    let total: i64 = bag.items.iter().map(|item| item.count).sum();
+    if bag.items.is_empty() {
+        text.push_str("\n*Aucun objet, seulement des balls de la boutique.*");
+    } else {
+        let plural = if total > 1 { "s" } else { "" };
+        let _ = write!(
+            text,
+            "\n**{}** objet{plural} en poche.",
+            format::number(total)
+        );
+    }
+    let mut entries = vec![text];
+    for item in &bag.items {
+        let count = format::number(item.count);
+        let entry = match &item.known {
+            Some(known) => {
+                let mut entry = format!("**{} {} ×{count}**", known.emoji, known.label);
+                if let Some(description) = &known.description {
+                    let _ = write!(entry, "\n{description}");
+                }
+                // La valeur de revente n'est écrite qu'une fois, là où elle est décidée.
+                if known.sell_value > 0 {
+                    let _ = write!(
+                        entry,
+                        "\n*Se revend **{}** points pièce.*",
+                        format::number(i64::from(known.sell_value))
+                    );
+                }
+                entry
+            }
+            None => format!(
+                "**❔ `{}` ×{count}**\n*Objet retiré du catalogue.*",
+                item.key
+            ),
+        };
+        entries.push(entry);
+    }
+    // Les balls de la boutique, à part : ce ne sont pas des objets du catalogue, et leur date
+    // d'achat décide de leur usage.
+    if !specials.is_empty() {
+        let mut entry = "**Balls spéciales**".to_owned();
+        for ball in specials {
+            let _ = write!(
+                entry,
+                "\n{} {} ×{}",
+                ball.emoji,
+                ball.label,
+                format::number(ball.held)
+            );
+        }
+        entries.push(entry);
+    }
+    entries
 }
 
 #[cfg(test)]
@@ -179,5 +205,10 @@ mod tests {
             })
             .sum();
         assert!(text <= 4000, "{text} caractères");
+        for component in &container.components {
+            if let Component::TextDisplay(display) = component {
+                assert!(display.content.chars().count() <= BLOCK_MAX);
+            }
+        }
     }
 }

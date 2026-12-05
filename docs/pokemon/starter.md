@@ -2,7 +2,7 @@
 
 # 🌱 Starter de génération
 
-À l'ouverture de la **2ᵉ génération** (la 1ʳᵉ n'en a pas : elle était là avant), chaque dresseur choisit **un starter parmi trois** — Germignon, Héricendre ou Kaiminus — avec le bouton **🌱 Starter** de Mon aventure (`/pokemon`).
+À l'ouverture de la **2ᵉ génération** (la 1ʳᵉ n'en a pas : elle était là avant), chaque dresseur choisit **un starter parmi trois** — Germignon, Héricendre ou Kaiminus — avec le bouton **🌱 Starter** de Mon aventure (`/pokemon`). La **3ᵉ génération** en propose trois autres : Arcko, Poussifeu ou Gobou, un choix de plus, qui ne remplace pas celui de la 2ᵉ.
 
 - **Le choix est définitif**, un par dresseur et par génération. Un bouton par starter, puis une confirmation avant de le prendre.
 - **Le stade 1 est donné tout de suite**, comme premier Pokémon de la génération (origine « starter de génération »).

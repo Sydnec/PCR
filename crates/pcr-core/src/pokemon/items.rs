@@ -314,7 +314,11 @@ mod tests {
             charm_item(&config, 1).map(|item| item.key),
             Some("charme_chroma_1")
         );
-        assert!(charm_item(&config, 3).is_none());
+        assert_eq!(
+            charm_item(&config, 3).map(|item| item.key),
+            Some("charme_chroma_3")
+        );
+        assert!(charm_item(&config, 4).is_none());
     }
 
     #[test]
@@ -338,6 +342,16 @@ mod tests {
     }
 
     #[test]
+    fn generation_3_items_open_with_their_generation() {
+        let config = Pokemon::default();
+        for key in ["dent_ocean", "ecaille_ocean"] {
+            let item = get(&config, key).expect(key);
+            assert!(Table::Held.weight(&item, &config, 3) > 0.0, "{key}: held");
+            assert_eq!(Table::Held.weight(&item, &config, 2), 0.0, "{key}: closed");
+        }
+    }
+
+    #[test]
     fn opening_a_generation_takes_nothing_from_the_items_already_there() {
         let config = Pokemon::default();
         for table in [Table::Held, Table::Lottery] {
@@ -350,16 +364,18 @@ mod tests {
                     .map(|item| chance * table.weight(&item, &config, generation) / total)
                     .collect::<Vec<_>>()
             };
-            let (before, after) = (shares(1), shares(2));
-            for (old, new) in before.iter().zip(&after) {
-                if *old > 0.0 {
-                    close(*new, *old);
+            for opened in [2, 3] {
+                let (before, after) = (shares(opened - 1), shares(opened));
+                for (old, new) in before.iter().zip(&after) {
+                    if *old > 0.0 {
+                        close(*new, *old);
+                    }
                 }
+                assert!(
+                    table.chance(&config, opened) > table.chance(&config, opened - 1),
+                    "{table:?} {opened}"
+                );
             }
-            assert!(
-                table.chance(&config, 2) > table.chance(&config, 1),
-                "{table:?}"
-            );
         }
         close(
             Table::Held.chance(&config, 1),

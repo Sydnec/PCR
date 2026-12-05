@@ -70,7 +70,15 @@ mod tests {
         "advent",
         "annualRecap",
         "web.accessCacheSeconds",
+        // La 3e génération, que la v1 n'a jamais connue.
+        "pokemon.starters.choices.3",
+        "pokemon.items.dent_ocean",
+        "pokemon.items.ecaille_ocean",
+        "pokemon.items.charme_chroma_3",
     ];
+    /// Les lignées de starter que la v2 ajoute à `starterLines` (une liste : elles ne s'écartent pas
+    /// par chemin comme les branches ci-dessus).
+    const V2_STARTER_LINES: &[u64] = &[252, 255, 258];
 
     /// JavaScript ne distingue pas 1 de 1.0 : on compare les nombres en flottants.
     fn normalize(value: Value) -> Value {
@@ -99,6 +107,10 @@ mod tests {
             }
             node.as_object_mut().expect("tree").remove(key);
         }
+        v2["pokemon"]["starterLines"]
+            .as_array_mut()
+            .expect("starterLines")
+            .retain(|id| !id.as_u64().is_some_and(|id| V2_STARTER_LINES.contains(&id)));
         assert_eq!(normalize(v2), normalize(v1));
     }
 }

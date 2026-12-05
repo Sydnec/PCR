@@ -1,6 +1,6 @@
 {
-  "maxGeneration": 2,
-  "generatedAt": "2026-09-25",
+  "maxGeneration": 3,
+  "generatedAt": "2026-12-05",
   "source": "PokéAPI CSV dataset (github.com/PokeAPI/pokeapi, data/v2/csv)",
   "species": [
     {
@@ -3924,7 +3924,7 @@
       "slug": "marill",
       "generation": 2,
       "catchRate": 190,
-      "stage": 1,
+      "stage": 2,
       "isLegendary": false,
       "isMythical": false,
       "isBaby": false,
@@ -3934,7 +3934,7 @@
         "Eau",
         "Fée"
       ],
-      "evolvesFrom": null,
+      "evolvesFrom": 298,
       "evolvesInto": [
         184
       ],
@@ -3947,7 +3947,7 @@
       "slug": "azumarill",
       "generation": 2,
       "catchRate": 75,
-      "stage": 2,
+      "stage": 3,
       "isLegendary": false,
       "isMythical": false,
       "isBaby": false,
@@ -4447,6 +4447,16 @@
           "key": "z",
           "name": "Z",
           "generation": 2
+        },
+        {
+          "key": "exclamation",
+          "name": "!",
+          "generation": 3
+        },
+        {
+          "key": "question",
+          "name": "?",
+          "generation": 3
         }
       ]
     },
@@ -4456,7 +4466,7 @@
       "slug": "wobbuffet",
       "generation": 2,
       "catchRate": 45,
-      "stage": 1,
+      "stage": 2,
       "isLegendary": false,
       "isMythical": false,
       "isBaby": false,
@@ -4465,7 +4475,7 @@
       "types": [
         "Psy"
       ],
-      "evolvesFrom": null,
+      "evolvesFrom": 360,
       "evolvesInto": [],
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/202.png",
       "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/202.png"
@@ -5505,6 +5515,2893 @@
       "evolvesInto": [],
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/251.png",
       "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/251.png"
+    },
+    {
+      "id": 252,
+      "name": "Arcko",
+      "slug": "treecko",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        253
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/252.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/252.png"
+    },
+    {
+      "id": 253,
+      "name": "Massko",
+      "slug": "grovyle",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": 252,
+      "evolvesInto": [
+        254
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/253.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/253.png"
+    },
+    {
+      "id": 254,
+      "name": "Jungko",
+      "slug": "sceptile",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": 253,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/254.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/254.png"
+    },
+    {
+      "id": 255,
+      "name": "Poussifeu",
+      "slug": "torchic",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Feu"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        256
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/255.png"
+    },
+    {
+      "id": 256,
+      "name": "Galifeu",
+      "slug": "combusken",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Feu",
+        "Combat"
+      ],
+      "evolvesFrom": 255,
+      "evolvesInto": [
+        257
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/256.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/256.png"
+    },
+    {
+      "id": 257,
+      "name": "Braségali",
+      "slug": "blaziken",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Feu",
+        "Combat"
+      ],
+      "evolvesFrom": 256,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/257.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/257.png"
+    },
+    {
+      "id": 258,
+      "name": "Gobou",
+      "slug": "mudkip",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        259
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/258.png"
+    },
+    {
+      "id": 259,
+      "name": "Flobio",
+      "slug": "marshtomp",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Sol"
+      ],
+      "evolvesFrom": 258,
+      "evolvesInto": [
+        260
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/259.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/259.png"
+    },
+    {
+      "id": 260,
+      "name": "Laggron",
+      "slug": "swampert",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Sol"
+      ],
+      "evolvesFrom": 259,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/260.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/260.png"
+    },
+    {
+      "id": 261,
+      "name": "Medhyèna",
+      "slug": "poochyena",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Ténèbres"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        262
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/261.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/261.png"
+    },
+    {
+      "id": 262,
+      "name": "Grahyèna",
+      "slug": "mightyena",
+      "generation": 3,
+      "catchRate": 127,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Ténèbres"
+      ],
+      "evolvesFrom": 261,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/262.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/262.png"
+    },
+    {
+      "id": 263,
+      "name": "Zigzaton",
+      "slug": "zigzagoon",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        264
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/263.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/263.png"
+    },
+    {
+      "id": 264,
+      "name": "Linéon",
+      "slug": "linoone",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 263,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/264.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/264.png"
+    },
+    {
+      "id": 265,
+      "name": "Chenipotte",
+      "slug": "wurmple",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        266,
+        268
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/265.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/265.png"
+    },
+    {
+      "id": 266,
+      "name": "Armulys",
+      "slug": "silcoon",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte"
+      ],
+      "evolvesFrom": 265,
+      "evolvesInto": [
+        267
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/266.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/266.png"
+    },
+    {
+      "id": 267,
+      "name": "Charmillon",
+      "slug": "beautifly",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Vol"
+      ],
+      "evolvesFrom": 266,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/267.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/267.png"
+    },
+    {
+      "id": 268,
+      "name": "Blindalys",
+      "slug": "cascoon",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte"
+      ],
+      "evolvesFrom": 265,
+      "evolvesInto": [
+        269
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/268.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/268.png"
+    },
+    {
+      "id": 269,
+      "name": "Papinox",
+      "slug": "dustox",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Poison"
+      ],
+      "evolvesFrom": 268,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/269.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/269.png"
+    },
+    {
+      "id": 270,
+      "name": "Nénupiot",
+      "slug": "lotad",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        271
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/270.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/270.png"
+    },
+    {
+      "id": 271,
+      "name": "Lombre",
+      "slug": "lombre",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Plante"
+      ],
+      "evolvesFrom": 270,
+      "evolvesInto": [
+        272
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/271.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/271.png"
+    },
+    {
+      "id": 272,
+      "name": "Ludicolo",
+      "slug": "ludicolo",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Plante"
+      ],
+      "evolvesFrom": 271,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/272.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/272.png"
+    },
+    {
+      "id": 273,
+      "name": "Grainipiot",
+      "slug": "seedot",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        274
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/273.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/273.png"
+    },
+    {
+      "id": 274,
+      "name": "Pifeuil",
+      "slug": "nuzleaf",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Ténèbres"
+      ],
+      "evolvesFrom": 273,
+      "evolvesInto": [
+        275
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/274.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/274.png"
+    },
+    {
+      "id": 275,
+      "name": "Tengalice",
+      "slug": "shiftry",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Ténèbres"
+      ],
+      "evolvesFrom": 274,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/275.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/275.png"
+    },
+    {
+      "id": 276,
+      "name": "Nirondelle",
+      "slug": "taillow",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal",
+        "Vol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        277
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/276.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/276.png"
+    },
+    {
+      "id": 277,
+      "name": "Hélédelle",
+      "slug": "swellow",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal",
+        "Vol"
+      ],
+      "evolvesFrom": 276,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/277.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/277.png"
+    },
+    {
+      "id": 278,
+      "name": "Goélise",
+      "slug": "wingull",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Vol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        279
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/278.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/278.png"
+    },
+    {
+      "id": 279,
+      "name": "Bekipan",
+      "slug": "pelipper",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Vol"
+      ],
+      "evolvesFrom": 278,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/279.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/279.png"
+    },
+    {
+      "id": 280,
+      "name": "Tarsal",
+      "slug": "ralts",
+      "generation": 3,
+      "catchRate": 235,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy",
+        "Fée"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        281
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/280.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/280.png"
+    },
+    {
+      "id": 281,
+      "name": "Kirlia",
+      "slug": "kirlia",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy",
+        "Fée"
+      ],
+      "evolvesFrom": 280,
+      "evolvesInto": [
+        282
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/281.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/281.png"
+    },
+    {
+      "id": 282,
+      "name": "Gardevoir",
+      "slug": "gardevoir",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy",
+        "Fée"
+      ],
+      "evolvesFrom": 281,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/282.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/282.png"
+    },
+    {
+      "id": 283,
+      "name": "Arakdo",
+      "slug": "surskit",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        284
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/283.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/283.png"
+    },
+    {
+      "id": 284,
+      "name": "Maskadra",
+      "slug": "masquerain",
+      "generation": 3,
+      "catchRate": 75,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Vol"
+      ],
+      "evolvesFrom": 283,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/284.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/284.png"
+    },
+    {
+      "id": 285,
+      "name": "Balignon",
+      "slug": "shroomish",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        286
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/285.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/285.png"
+    },
+    {
+      "id": 286,
+      "name": "Chapignon",
+      "slug": "breloom",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Combat"
+      ],
+      "evolvesFrom": 285,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/286.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/286.png"
+    },
+    {
+      "id": 287,
+      "name": "Parecool",
+      "slug": "slakoth",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        288
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/287.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/287.png"
+    },
+    {
+      "id": 288,
+      "name": "Vigoroth",
+      "slug": "vigoroth",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 287,
+      "evolvesInto": [
+        289
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/288.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/288.png"
+    },
+    {
+      "id": 289,
+      "name": "Monaflèmit",
+      "slug": "slaking",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 288,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/289.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/289.png"
+    },
+    {
+      "id": 290,
+      "name": "Ningale",
+      "slug": "nincada",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Sol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        291,
+        292
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/290.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/290.png"
+    },
+    {
+      "id": 291,
+      "name": "Ninjask",
+      "slug": "ninjask",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Vol"
+      ],
+      "evolvesFrom": 290,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/291.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/291.png"
+    },
+    {
+      "id": 292,
+      "name": "Munja",
+      "slug": "shedinja",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte",
+        "Spectre"
+      ],
+      "evolvesFrom": 290,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/292.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/292.png"
+    },
+    {
+      "id": 293,
+      "name": "Chuchmur",
+      "slug": "whismur",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        294
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/293.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/293.png"
+    },
+    {
+      "id": 294,
+      "name": "Ramboum",
+      "slug": "loudred",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 293,
+      "evolvesInto": [
+        295
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/294.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/294.png"
+    },
+    {
+      "id": 295,
+      "name": "Brouhabam",
+      "slug": "exploud",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 294,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/295.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/295.png"
+    },
+    {
+      "id": 296,
+      "name": "Makuhita",
+      "slug": "makuhita",
+      "generation": 3,
+      "catchRate": 180,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 2,
+      "tradeEvolution": false,
+      "types": [
+        "Combat"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        297
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/296.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/296.png"
+    },
+    {
+      "id": 297,
+      "name": "Hariyama",
+      "slug": "hariyama",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 2,
+      "tradeEvolution": false,
+      "types": [
+        "Combat"
+      ],
+      "evolvesFrom": 296,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/297.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/297.png"
+    },
+    {
+      "id": 298,
+      "name": "Azurill",
+      "slug": "azurill",
+      "generation": 3,
+      "catchRate": 150,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": true,
+      "genderRate": 6,
+      "tradeEvolution": false,
+      "types": [
+        "Normal",
+        "Fée"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        183
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/298.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/298.png"
+    },
+    {
+      "id": 299,
+      "name": "Tarinor",
+      "slug": "nosepass",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Roche"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/299.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/299.png"
+    },
+    {
+      "id": 300,
+      "name": "Skitty",
+      "slug": "skitty",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 6,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        301
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/300.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/300.png"
+    },
+    {
+      "id": 301,
+      "name": "Delcatty",
+      "slug": "delcatty",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 6,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": 300,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/301.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/301.png"
+    },
+    {
+      "id": 302,
+      "name": "Ténéfix",
+      "slug": "sableye",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Ténèbres",
+        "Spectre"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/302.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/302.png"
+    },
+    {
+      "id": 303,
+      "name": "Mysdibule",
+      "slug": "mawile",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Fée"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/303.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/303.png"
+    },
+    {
+      "id": 304,
+      "name": "Galekid",
+      "slug": "aron",
+      "generation": 3,
+      "catchRate": 180,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Roche"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        305
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/304.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/304.png"
+    },
+    {
+      "id": 305,
+      "name": "Galegon",
+      "slug": "lairon",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Roche"
+      ],
+      "evolvesFrom": 304,
+      "evolvesInto": [
+        306
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/305.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/305.png"
+    },
+    {
+      "id": 306,
+      "name": "Galeking",
+      "slug": "aggron",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Roche"
+      ],
+      "evolvesFrom": 305,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/306.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/306.png"
+    },
+    {
+      "id": 307,
+      "name": "Méditikka",
+      "slug": "meditite",
+      "generation": 3,
+      "catchRate": 180,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Combat",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        308
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/307.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/307.png"
+    },
+    {
+      "id": 308,
+      "name": "Charmina",
+      "slug": "medicham",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Combat",
+        "Psy"
+      ],
+      "evolvesFrom": 307,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/308.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/308.png"
+    },
+    {
+      "id": 309,
+      "name": "Dynavolt",
+      "slug": "electrike",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Électrik"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        310
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/309.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/309.png"
+    },
+    {
+      "id": 310,
+      "name": "Élecsprint",
+      "slug": "manectric",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Électrik"
+      ],
+      "evolvesFrom": 309,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/310.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/310.png"
+    },
+    {
+      "id": 311,
+      "name": "Posipi",
+      "slug": "plusle",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Électrik"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/311.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/311.png"
+    },
+    {
+      "id": 312,
+      "name": "Négapi",
+      "slug": "minun",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Électrik"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/312.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/312.png"
+    },
+    {
+      "id": 313,
+      "name": "Muciole",
+      "slug": "volbeat",
+      "generation": 3,
+      "catchRate": 150,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 0,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/313.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/313.png"
+    },
+    {
+      "id": 314,
+      "name": "Lumivole",
+      "slug": "illumise",
+      "generation": 3,
+      "catchRate": 150,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 8,
+      "tradeEvolution": false,
+      "types": [
+        "Insecte"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/314.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/314.png"
+    },
+    {
+      "id": 315,
+      "name": "Rosélia",
+      "slug": "roselia",
+      "generation": 3,
+      "catchRate": 150,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Poison"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/315.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/315.png"
+    },
+    {
+      "id": 316,
+      "name": "Gloupti",
+      "slug": "gulpin",
+      "generation": 3,
+      "catchRate": 225,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Poison"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        317
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/316.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/316.png"
+    },
+    {
+      "id": 317,
+      "name": "Avaltout",
+      "slug": "swalot",
+      "generation": 3,
+      "catchRate": 75,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Poison"
+      ],
+      "evolvesFrom": 316,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/317.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/317.png"
+    },
+    {
+      "id": 318,
+      "name": "Carvanha",
+      "slug": "carvanha",
+      "generation": 3,
+      "catchRate": 225,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Ténèbres"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        319
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/318.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/318.png"
+    },
+    {
+      "id": 319,
+      "name": "Sharpedo",
+      "slug": "sharpedo",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Ténèbres"
+      ],
+      "evolvesFrom": 318,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/319.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/319.png"
+    },
+    {
+      "id": 320,
+      "name": "Wailmer",
+      "slug": "wailmer",
+      "generation": 3,
+      "catchRate": 125,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        321
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/320.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/320.png"
+    },
+    {
+      "id": 321,
+      "name": "Wailord",
+      "slug": "wailord",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": 320,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/321.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/321.png"
+    },
+    {
+      "id": 322,
+      "name": "Chamallot",
+      "slug": "numel",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Feu",
+        "Sol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        323
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/322.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/322.png"
+    },
+    {
+      "id": 323,
+      "name": "Camérupt",
+      "slug": "camerupt",
+      "generation": 3,
+      "catchRate": 150,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Feu",
+        "Sol"
+      ],
+      "evolvesFrom": 322,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/323.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/323.png"
+    },
+    {
+      "id": 324,
+      "name": "Chartor",
+      "slug": "torkoal",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Feu"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/324.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/324.png"
+    },
+    {
+      "id": 325,
+      "name": "Spoink",
+      "slug": "spoink",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        326
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/325.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/325.png"
+    },
+    {
+      "id": 326,
+      "name": "Groret",
+      "slug": "grumpig",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy"
+      ],
+      "evolvesFrom": 325,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/326.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/326.png"
+    },
+    {
+      "id": 327,
+      "name": "Spinda",
+      "slug": "spinda",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/327.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/327.png"
+    },
+    {
+      "id": 328,
+      "name": "Kraknoix",
+      "slug": "trapinch",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Sol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        329
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/328.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/328.png"
+    },
+    {
+      "id": 329,
+      "name": "Vibraninf",
+      "slug": "vibrava",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Sol",
+        "Dragon"
+      ],
+      "evolvesFrom": 328,
+      "evolvesInto": [
+        330
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/329.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/329.png"
+    },
+    {
+      "id": 330,
+      "name": "Libégon",
+      "slug": "flygon",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Sol",
+        "Dragon"
+      ],
+      "evolvesFrom": 329,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/330.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/330.png"
+    },
+    {
+      "id": 331,
+      "name": "Cacnea",
+      "slug": "cacnea",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        332
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/331.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/331.png"
+    },
+    {
+      "id": 332,
+      "name": "Cacturne",
+      "slug": "cacturne",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Ténèbres"
+      ],
+      "evolvesFrom": 331,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/332.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/332.png"
+    },
+    {
+      "id": 333,
+      "name": "Tylton",
+      "slug": "swablu",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal",
+        "Vol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        334
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/333.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/333.png"
+    },
+    {
+      "id": 334,
+      "name": "Altaria",
+      "slug": "altaria",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon",
+        "Vol"
+      ],
+      "evolvesFrom": 333,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/334.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/334.png"
+    },
+    {
+      "id": 335,
+      "name": "Mangriff",
+      "slug": "zangoose",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/335.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/335.png"
+    },
+    {
+      "id": 336,
+      "name": "Séviper",
+      "slug": "seviper",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Poison"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/336.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/336.png"
+    },
+    {
+      "id": 337,
+      "name": "Séléroc",
+      "slug": "lunatone",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/337.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/337.png"
+    },
+    {
+      "id": 338,
+      "name": "Solaroc",
+      "slug": "solrock",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/338.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/338.png"
+    },
+    {
+      "id": 339,
+      "name": "Barloche",
+      "slug": "barboach",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Sol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        340
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/339.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/339.png"
+    },
+    {
+      "id": 340,
+      "name": "Barbicha",
+      "slug": "whiscash",
+      "generation": 3,
+      "catchRate": 75,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Sol"
+      ],
+      "evolvesFrom": 339,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/340.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/340.png"
+    },
+    {
+      "id": 341,
+      "name": "Écrapince",
+      "slug": "corphish",
+      "generation": 3,
+      "catchRate": 205,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        342
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/341.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/341.png"
+    },
+    {
+      "id": 342,
+      "name": "Colhomard",
+      "slug": "crawdaunt",
+      "generation": 3,
+      "catchRate": 155,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Ténèbres"
+      ],
+      "evolvesFrom": 341,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/342.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/342.png"
+    },
+    {
+      "id": 343,
+      "name": "Balbuto",
+      "slug": "baltoy",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Sol",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        344
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/343.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/343.png"
+    },
+    {
+      "id": 344,
+      "name": "Kaorine",
+      "slug": "claydol",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Sol",
+        "Psy"
+      ],
+      "evolvesFrom": 343,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/344.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/344.png"
+    },
+    {
+      "id": 345,
+      "name": "Lilia",
+      "slug": "lileep",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Plante"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        346
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/345.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/345.png"
+    },
+    {
+      "id": 346,
+      "name": "Vacilys",
+      "slug": "cradily",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Plante"
+      ],
+      "evolvesFrom": 345,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/346.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/346.png"
+    },
+    {
+      "id": 347,
+      "name": "Anorith",
+      "slug": "anorith",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Insecte"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        348
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/347.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/347.png"
+    },
+    {
+      "id": 348,
+      "name": "Armaldo",
+      "slug": "armaldo",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche",
+        "Insecte"
+      ],
+      "evolvesFrom": 347,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/348.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/348.png"
+    },
+    {
+      "id": 349,
+      "name": "Barpau",
+      "slug": "feebas",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        350
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/349.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/349.png"
+    },
+    {
+      "id": 350,
+      "name": "Milobellus",
+      "slug": "milotic",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": true,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": 349,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/350.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/350.png"
+    },
+    {
+      "id": 351,
+      "name": "Morphéo",
+      "slug": "castform",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/351.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/351.png"
+    },
+    {
+      "id": 352,
+      "name": "Kecleon",
+      "slug": "kecleon",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Normal"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/352.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/352.png"
+    },
+    {
+      "id": 353,
+      "name": "Polichombr",
+      "slug": "shuppet",
+      "generation": 3,
+      "catchRate": 225,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Spectre"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        354
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/353.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/353.png"
+    },
+    {
+      "id": 354,
+      "name": "Branette",
+      "slug": "banette",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Spectre"
+      ],
+      "evolvesFrom": 353,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/354.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/354.png"
+    },
+    {
+      "id": 355,
+      "name": "Skelénox",
+      "slug": "duskull",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Spectre"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        356
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/355.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/355.png"
+    },
+    {
+      "id": 356,
+      "name": "Téraclope",
+      "slug": "dusclops",
+      "generation": 3,
+      "catchRate": 90,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Spectre"
+      ],
+      "evolvesFrom": 355,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/356.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/356.png"
+    },
+    {
+      "id": 357,
+      "name": "Tropius",
+      "slug": "tropius",
+      "generation": 3,
+      "catchRate": 200,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Plante",
+        "Vol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/357.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/357.png"
+    },
+    {
+      "id": 358,
+      "name": "Éoko",
+      "slug": "chimecho",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/358.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/358.png"
+    },
+    {
+      "id": 359,
+      "name": "Absol",
+      "slug": "absol",
+      "generation": 3,
+      "catchRate": 30,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Ténèbres"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/359.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/359.png"
+    },
+    {
+      "id": 360,
+      "name": "Okéoké",
+      "slug": "wynaut",
+      "generation": 3,
+      "catchRate": 125,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": true,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        202
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/360.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/360.png"
+    },
+    {
+      "id": 361,
+      "name": "Stalgamin",
+      "slug": "snorunt",
+      "generation": 3,
+      "catchRate": 190,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Glace"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        362
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/361.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/361.png"
+    },
+    {
+      "id": 362,
+      "name": "Oniglali",
+      "slug": "glalie",
+      "generation": 3,
+      "catchRate": 75,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Glace"
+      ],
+      "evolvesFrom": 361,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/362.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/362.png"
+    },
+    {
+      "id": 363,
+      "name": "Obalie",
+      "slug": "spheal",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Glace",
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        364
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/363.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/363.png"
+    },
+    {
+      "id": 364,
+      "name": "Phogleur",
+      "slug": "sealeo",
+      "generation": 3,
+      "catchRate": 120,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Glace",
+        "Eau"
+      ],
+      "evolvesFrom": 363,
+      "evolvesInto": [
+        365
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/364.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/364.png"
+    },
+    {
+      "id": 365,
+      "name": "Kaimorse",
+      "slug": "walrein",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Glace",
+        "Eau"
+      ],
+      "evolvesFrom": 364,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/365.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/365.png"
+    },
+    {
+      "id": 366,
+      "name": "Coquiperl",
+      "slug": "clamperl",
+      "generation": 3,
+      "catchRate": 255,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        367,
+        368
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/366.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/366.png"
+    },
+    {
+      "id": 367,
+      "name": "Serpang",
+      "slug": "huntail",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": true,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": 366,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/367.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/367.png"
+    },
+    {
+      "id": 368,
+      "name": "Rosabyss",
+      "slug": "gorebyss",
+      "generation": 3,
+      "catchRate": 60,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": true,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": 366,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/368.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/368.png"
+    },
+    {
+      "id": 369,
+      "name": "Relicanth",
+      "slug": "relicanth",
+      "generation": 3,
+      "catchRate": 25,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 1,
+      "tradeEvolution": false,
+      "types": [
+        "Eau",
+        "Roche"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/369.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/369.png"
+    },
+    {
+      "id": 370,
+      "name": "Lovdisc",
+      "slug": "luvdisc",
+      "generation": 3,
+      "catchRate": 225,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 6,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/370.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/370.png"
+    },
+    {
+      "id": 371,
+      "name": "Draby",
+      "slug": "bagon",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        372
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/371.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/371.png"
+    },
+    {
+      "id": 372,
+      "name": "Drackhaus",
+      "slug": "shelgon",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon"
+      ],
+      "evolvesFrom": 371,
+      "evolvesInto": [
+        373
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/372.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/372.png"
+    },
+    {
+      "id": 373,
+      "name": "Drattak",
+      "slug": "salamence",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 4,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon",
+        "Vol"
+      ],
+      "evolvesFrom": 372,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/373.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/373.png"
+    },
+    {
+      "id": 374,
+      "name": "Terhal",
+      "slug": "beldum",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [
+        375
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/374.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/374.png"
+    },
+    {
+      "id": 375,
+      "name": "Métang",
+      "slug": "metang",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 2,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Psy"
+      ],
+      "evolvesFrom": 374,
+      "evolvesInto": [
+        376
+      ],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/375.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/375.png"
+    },
+    {
+      "id": 376,
+      "name": "Métalosse",
+      "slug": "metagross",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 3,
+      "isLegendary": false,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Psy"
+      ],
+      "evolvesFrom": 375,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/376.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/376.png"
+    },
+    {
+      "id": 377,
+      "name": "Regirock",
+      "slug": "regirock",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Roche"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/377.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/377.png"
+    },
+    {
+      "id": 378,
+      "name": "Regice",
+      "slug": "regice",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Glace"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/378.png"
+    },
+    {
+      "id": 379,
+      "name": "Registeel",
+      "slug": "registeel",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Acier"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/379.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/379.png"
+    },
+    {
+      "id": 380,
+      "name": "Latias",
+      "slug": "latias",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 8,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/380.png"
+    },
+    {
+      "id": 381,
+      "name": "Latios",
+      "slug": "latios",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": 0,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/381.png"
+    },
+    {
+      "id": 382,
+      "name": "Kyogre",
+      "slug": "kyogre",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Eau"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/382.png"
+    },
+    {
+      "id": 383,
+      "name": "Groudon",
+      "slug": "groudon",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Sol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/383.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/383.png"
+    },
+    {
+      "id": 384,
+      "name": "Rayquaza",
+      "slug": "rayquaza",
+      "generation": 3,
+      "catchRate": 45,
+      "stage": 1,
+      "isLegendary": true,
+      "isMythical": false,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Dragon",
+        "Vol"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/384.png"
+    },
+    {
+      "id": 385,
+      "name": "Jirachi",
+      "slug": "jirachi",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": true,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Acier",
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/385.png"
+    },
+    {
+      "id": 386,
+      "name": "Deoxys",
+      "slug": "deoxys",
+      "generation": 3,
+      "catchRate": 3,
+      "stage": 1,
+      "isLegendary": false,
+      "isMythical": true,
+      "isBaby": false,
+      "genderRate": -1,
+      "tradeEvolution": false,
+      "types": [
+        "Psy"
+      ],
+      "evolvesFrom": null,
+      "evolvesInto": [],
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/386.png",
+      "spriteShiny": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/386.png"
     }
   ]
 }

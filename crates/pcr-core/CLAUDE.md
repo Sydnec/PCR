@@ -20,7 +20,7 @@
   « Traduire », noms de langues, échappement), `purge` (lien de message, âge d'un identifiant, bilan),
   `roles` (libre-service, message des rôles, couleur), `threads` (liste des fils).
 - À venir : un module par fonctionnalité (`lottery`, `safari`…).
-- Données Pokémon : `data/pokemon.json` (251 espèces : `id`, `name` FR, `slug`, `generation`, `catchRate`,
+- Données Pokémon : `data/pokemon.json` (386 espèces : `id`, `name` FR, `slug`, `generation`, `catchRate`,
   `stage`, `isLegendary`, `isMythical`, `isBaby`, `genderRate`, `tradeEvolution`, `types`,
   `evolvesFrom/Into`, `sprite`, `forms`) et `data/fishing.json` (`rods.{old,good,super}` = paires
   `[speciesId, poids]`) : converties en tableaux statiques par `build.rs`, qui refuse une donnée mal formée.

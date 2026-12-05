@@ -21,6 +21,12 @@ Chaque canne tire dans sa table, issue des **rencontres officielles** d'Or, Arge
 | Super Canne | 14 espèces, Magicarpe 38 %, Poissirène 19 %, Ptitard 15 %… |
 | Méga Canne | 20 espèces, Poissirène 20 %, Ptitard 19 %, Magicarpe 16 %… |
 
+**Dès la 3ᵉ génération**, ses espèces s'ajoutent aux tables avec leurs taux de Rubis, Saphir et
+Émeraude, sans rien changer aux taux des autres entre elles : Wailmer, Barloche, Écrapince,
+Carvanha, Lovdisc, Sharpedo et Barbicha, plus Barpau (ajouté à la main, 0,5 % à la Super Canne,
+1 % à la Méga Canne : il n'a pas de zone dans les données). Elles font alors environ 16 % des
+prises de la Super Canne et 47 % de la Méga Canne, et rien ne change pour la Canne.
+
 Les tables sont dans `data/fishing.json` (aucun appel réseau en production).
 
 ## Plus rares à l'état sauvage

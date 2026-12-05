@@ -52,17 +52,32 @@ section! {
         pierre_soleil "pierre_soleil": Item = Item::evolution_stone(
             Item::named("Pierre Soleil", "☀️", "sun-stone",
                 "Un Ortide qui évolue avec elle devient Joliflor plutôt que Rafflesia. Elle tient lieu d'un sacrifice."),
+            2,
             &[(44, 182)],
         ),
         roche_royale "roche_royale": Item = Item::evolution_stone(
             Item::named("Roche Royale", "👑", "kings-rock",
                 "Têtarte devient Tarpaud plutôt que Tartard, Ramoloss devient Roigada plutôt que Flagadoss. Elle tient lieu d'un sacrifice."),
+            2,
             &[(61, 186), (79, 199)],
         ),
         catalyseur "catalyseur": Item = Item::evolution_stone(
             Item::named("Catalyseur", "⚙️", "up-grade",
                 "Sans lui, Onix, Insécateur, Hypocéan et Porygon n'évoluent pas. Il tient lieu d'un sacrifice."),
+            2,
             &[(95, 208), (123, 212), (117, 230), (137, 233)],
+        ),
+        dent_ocean "dent_ocean": Item = Item::evolution_stone(
+            Item::named("Dent Océan", "🦷", "deep-sea-tooth",
+                "Un Coquiperl qui évolue avec elle devient Serpang. Elle tient lieu d'un sacrifice."),
+            3,
+            &[(366, 367)],
+        ),
+        ecaille_ocean "ecaille_ocean": Item = Item::evolution_stone(
+            Item::named("Écaille Océan", "🐚", "deep-sea-scale",
+                "Un Coquiperl qui évolue avec elle devient Rosabyss. Elle tient lieu d'un sacrifice."),
+            3,
+            &[(366, 368)],
         ),
         pepite "pepite": Item = Item {
             sell_value: Some(4000),
@@ -115,13 +130,18 @@ section! {
             ..Item::named("Charme Chroma (2e gén.)", "🌟", "shiny-charm",
                 "Pokédex de la 2e génération complété : chances de shiny doublées sur ses Pokémon.")
         },
+        charme_chroma_3 "charme_chroma_3": Item = Item {
+            charm: Some(Charm { generation: 3 }),
+            ..Item::named("Charme Chroma (3e gén.)", "🌟", "shiny-charm",
+                "Pokédex de la 3e génération complété : chances de shiny doublées sur ses Pokémon.")
+        },
     }
 }
 
 impl Items {
     /// Le catalogue dans l'ordre de déclaration, celui de la v1 : le sac, les tables de tirage et
     /// les menus le suivent (un tri par clé mettrait « `ball_hyper` » avant « `ball_poke` »).
-    pub fn entries(&self) -> [(&'static str, &Item); 16] {
+    pub fn entries(&self) -> [(&'static str, &Item); 19] {
         [
             ("ball_poke", &self.ball_poke),
             ("ball_super", &self.ball_super),
@@ -131,6 +151,8 @@ impl Items {
             ("pierre_soleil", &self.pierre_soleil),
             ("roche_royale", &self.roche_royale),
             ("catalyseur", &self.catalyseur),
+            ("dent_ocean", &self.dent_ocean),
+            ("ecaille_ocean", &self.ecaille_ocean),
             ("pepite", &self.pepite),
             ("ticket_safari", &self.ticket_safari),
             ("ball_master", &self.ball_master),
@@ -139,6 +161,7 @@ impl Items {
             ("mega_canne", &self.mega_canne),
             ("charme_chroma_1", &self.charme_chroma_1),
             ("charme_chroma_2", &self.charme_chroma_2),
+            ("charme_chroma_3", &self.charme_chroma_3),
         ]
     }
 }
@@ -205,13 +228,14 @@ impl Item {
         }
     }
 
-    /// Une pierre d'évolution de 2e génération : vaut 500 à la revente, tient lieu d'un sacrifice,
-    /// et change la cible de l'évolution des espèces de `targets` (espèce → nouvelle cible).
-    fn evolution_stone(named: Self, targets: &[(u16, u16)]) -> Self {
+    /// Un objet d'évolution trouvable à partir de `generation` : vaut 500 à la revente, tient lieu
+    /// d'un sacrifice, et change la cible de l'évolution des espèces de `targets` (espèce → nouvelle
+    /// cible).
+    fn evolution_stone(named: Self, generation: u8, targets: &[(u16, u16)]) -> Self {
         Self {
             sell_value: Some(500),
             drop_weight: Some(20.0),
-            generation: Some(2),
+            generation: Some(generation),
             evolution: Some(EvolutionItem {
                 copies: 1,
                 quantity: 1,

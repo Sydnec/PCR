@@ -3,7 +3,7 @@
 use crate::{
     config::Pokemon,
     format,
-    pokemon::{charms, fishing, generation, items, species, starter},
+    pokemon::{charms, eggs, fishing, generation, items, species, starter},
 };
 
 fn n(value: i64) -> String {
@@ -55,18 +55,7 @@ pub fn opened_body(config: &Pokemon, generation: u8) -> String {
             names(&legendaries)
         ));
     }
-    let babies: Vec<String> = all
-        .iter()
-        .filter(|s| s.baby)
-        .map(|s| s.name.to_owned())
-        .collect();
-    if !babies.is_empty() {
-        lines.push(format!(
-            "🥚 Les œufs s'ouvrent : {} ne naissent que d'un œuf : pond depuis la fiche d'un \
-             parent (🥚 Pondre), avec un couple de parents.",
-            names(&babies)
-        ));
-    }
+    lines.extend(babies_line(config, generation, &all));
     // La Canne de base est donnée à tous : elle ne « tombe » pas, la pêche a sa ligne.
     let new_items: Vec<String> = items::all(config)
         .filter(|i| i.generation(config) == generation && !fishing::is_base(i))
@@ -81,6 +70,7 @@ pub fn opened_body(config: &Pokemon, generation: u8) -> String {
     if config.safari.enabled {
         lines.push("🌿 Au parc safari, choisis la ou les générations que tu vises.".to_owned());
     }
+    lines.extend(new_fish_line(config, generation, &all));
     if config.fishing.generation == generation {
         lines.push(
             "🎣 La **pêche** ouvre : une canne t'est donnée, lance ta ligne depuis le Centre \
@@ -124,4 +114,45 @@ pub fn opened_body(config: &Pokemon, generation: u8) -> String {
         ));
     }
     lines.join("\n\n")
+}
+
+/// Les bébés de la génération. Les œufs ne s'ouvrent qu'une fois : ceux des générations suivantes
+/// rejoignent une ponte que les joueurs connaissent déjà.
+fn babies_line(config: &Pokemon, generation: u8, all: &[&species::Species]) -> Option<String> {
+    let babies: Vec<String> = all
+        .iter()
+        .filter(|s| s.baby)
+        .map(|s| s.name.to_owned())
+        .collect();
+    if babies.is_empty() {
+        None
+    } else if eggs::open(config, generation.saturating_sub(1)) {
+        Some(format!(
+            "🥚 Nouveaux bébés : {} ne naissent que d'un œuf (🥚 Pondre, depuis la fiche d'un \
+             parent).",
+            names(&babies)
+        ))
+    } else {
+        Some(format!(
+            "🥚 Les œufs s'ouvrent : {} ne naissent que d'un œuf : pond depuis la fiche d'un \
+             parent (🥚 Pondre), avec un couple de parents.",
+            names(&babies)
+        ))
+    }
+}
+
+/// Les espèces de la génération qui mordent aux cannes, quand la pêche est déjà ouverte (sinon
+/// c'est l'ouverture de la pêche qui s'annonce).
+fn new_fish_line(config: &Pokemon, generation: u8, all: &[&species::Species]) -> Option<String> {
+    let fished: Vec<String> = all
+        .iter()
+        .filter(|s| fishing::is_fishable(s.id))
+        .map(|s| s.name.to_owned())
+        .collect();
+    (config.fishing.generation < generation && !fished.is_empty()).then(|| {
+        format!(
+            "🎣 De nouvelles prises au bout des cannes : {}.",
+            names(&fished)
+        )
+    })
 }

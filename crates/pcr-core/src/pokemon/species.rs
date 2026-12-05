@@ -293,11 +293,12 @@ mod tests {
     }
 
     #[test]
-    fn the_data_hold_251_species_numbered_without_gap() {
-        assert_eq!(MAX_GENERATION, 2);
+    fn the_data_hold_386_species_numbered_without_gap() {
+        assert_eq!(MAX_GENERATION, 3);
+        assert_eq!(all(3).count(), 386);
+        assert!(all(3).zip(1..).all(|(s, id)| s.id == id));
+        assert_eq!(all(3).filter(|s| s.generation == 3).count(), 135);
         assert_eq!(all(2).count(), 251);
-        assert!(all(2).zip(1..).all(|(s, id)| s.id == id));
-        assert_eq!(all(2).filter(|s| s.generation == 2).count(), 100);
         assert_eq!(all(1).count(), 151);
         // Refermée, la 2ᵉ génération se lit encore : une collection garde Celebi.
         assert!(available(251, 1).is_none());
