@@ -336,6 +336,9 @@ section! {
         peu_commun "PEU_COMMUN": u32 = 600,
         rare "RARE": u32 = 1500,
         tres_rare "TRES_RARE": u32 = 2000,
+        /// La moitié de sa capture espérée (~7 190 à l'Hyper Ball) : le doublon qui rapporte le plus,
+        /// sans devenir une rente. Il arrive verrouillé, donc personne ne le brade d'un clic (v1.22.2).
+        legendaire "LEGENDAIRE": u32 = 3500,
     }
 }
 

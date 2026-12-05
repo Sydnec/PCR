@@ -412,7 +412,8 @@
         "COMMUN": 250,
         "PEU_COMMUN": 600,
         "RARE": 1500,
-        "TRES_RARE": 2000
+        "TRES_RARE": 2000,
+        "LEGENDAIRE": 3500
       },
       "shinyMultiplier": 0
     },

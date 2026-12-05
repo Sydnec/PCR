@@ -1,4 +1,4 @@
--- Schéma v1 gelé : points.db tel que le crée le code v1 (main @ 97c987a, v1.22.1), extrait d'une base
+-- Schéma v1 gelé : points.db tel que le crée le code v1 (main @ a229efb, v1.22.3), extrait d'une base
 -- neuve produite par ce code. C'est l'empreinte que `pcr migrate-v1` exige d'une base à convertir, et le
 -- schéma de la fixture de test. Ne pas retoucher à la main : un écart avec la prod doit faire refuser
 -- la conversion, pas s'adapter en silence. Les déclencheurs de `points_log` sont omis : ils dateraient
@@ -197,7 +197,8 @@ CREATE TABLE pokemon_safari_catches (
   species_id INTEGER NOT NULL,
   is_shiny INTEGER NOT NULL DEFAULT 0,
   caught_at INTEGER NOT NULL,
-  form TEXT
+  form TEXT,
+  pokemon_id INTEGER
 );
 
 CREATE TABLE pokemon_safari_events (

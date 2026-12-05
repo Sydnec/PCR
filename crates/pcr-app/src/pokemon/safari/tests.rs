@@ -440,5 +440,11 @@ async fn a_failed_action_spends_nothing() {
             .outcome,
         Outcome::Catch
     );
+    // La prise désigne l'individu de la boîte : le bilan du site le verrouille ou le revend.
+    assert_eq!(
+        t.scalar("SELECT pokemon_id FROM pokemon_safari_catches")
+            .await,
+        t.scalar("SELECT id FROM pokemon_owned").await
+    );
     t.close().await;
 }

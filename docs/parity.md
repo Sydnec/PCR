@@ -543,7 +543,7 @@ deux messages récompensés que la v1 codait en dur.
 ## 8. Tables v1 → v2
 
 Schéma : `crates/pcr-db/migrations/{game,stats}/0001_init.sql`. Conversion : `pcr migrate-v1`
-(`crates/pcr-db/src/migrate_v1/`), contre le schéma v1 gelé à v1.22.1 (`v1_points.sql`, `v1_botdata.sql`).
+(`crates/pcr-db/src/migrate_v1/`), contre le schéma v1 de v1.22.3 (gel à v1.22.1, puis les correctifs du §9) (`v1_points.sql`, `v1_botdata.sql`).
 
 `pcr.db` (persistante) :
 
@@ -609,5 +609,12 @@ la bascule se décalent d'un jour.
 
 ## 9. Correctifs v1 postérieurs au gel
 
-_(vide)_
+v1.22.2 et v1.22.3 (`97c987a..a229efb`), après le gel à v1.22.1 :
+- [x] Revente des légendaires en double à 3 500 points (`pokemon.sell.byRarity.LEGENDAIRE`, `40c4a10`).
+- [x] Chaque prise du parc désigne l'individu crédité (`pokemon_safari_catches.pokemon_id`, `9c273a1`) ;
+  le schéma v1 de référence (`v1_points.sql`) suit v1.22.3 et la conversion copie le lien.
+- [ ] Verrou et revente par lot d'individus désignés (`746a8f3`) : routes `POST /api/me/lock-many` et
+  `POST /api/me/sell-many` (`475d370`), avec le site (P6d).
+- [ ] Récapitulatif des prises en fin de visite sur le site, sélectionnable (`7fd6ef1`, `4693a9e`) :
+  front déjà repris, routes du parc (P6d).
 

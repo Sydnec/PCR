@@ -60,8 +60,8 @@ pub(super) async fn convert(
             "pokemon_safari_catches",
             "v1.pokemon_safari_catches",
             &format!(
-                "INSERT INTO pokemon_safari_catches (id, session_id, species_id, is_shiny, form, caught_at)
-                 SELECT id, session_id, species_id, {}, NULLIF(form, ''), caught_at
+                "INSERT INTO pokemon_safari_catches (id, session_id, species_id, is_shiny, form, caught_at, pokemon_id)
+                 SELECT id, session_id, species_id, {}, NULLIF(form, ''), caught_at, pokemon_id
                    FROM v1.pokemon_safari_catches
                   WHERE session_id IN (SELECT id FROM pokemon_safari_sessions)",
                 flag("is_shiny")
