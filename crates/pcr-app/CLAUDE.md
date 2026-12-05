@@ -47,7 +47,7 @@
   `sheet::for_species` (`/pokedex <espèce>`, dans la collection du dresseur visé). `pokemon::center`
   (`refresh` au démarrage, `view`), `pokemon::adventure::summary`, `pokemon::pc` (`view` d'une boîte,
   `filter`, `individual`, `toggle_lock`, `rename` : le verrou et le surnom ne visent que la boîte de
-  celui qui agit), `pokemon::bag::view` (le sac). `pokemon::sell` (`individual`, `group`, `item`),
+  celui qui agit ; `pc::layout` : rangement du PC du site, une transaction par écriture, verrou par lot), `pokemon::bag::view` (le sac). `pokemon::sell` (`individual`, `group`, `item`),
   `pokemon::lottery` (`play`, `pending`), `pokemon::shop` (`view`, `buy`), `pokemon::fishing` (`view`,
   `touch`, `cast`) : une transaction chacun, sans compensation après coup. `pokemon::starter` : `view`,
   `ask`, `choose` (une transaction), `check` (dans la transaction de toute arrivée en boîte, avant

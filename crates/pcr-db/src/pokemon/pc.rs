@@ -129,6 +129,32 @@ pub async fn toggle_lock(
     .map(|locked| locked == 1))
 }
 
+/// Verrouille (ou ouvre) les Pokémon `ids` de `user` ; rend ceux qui sont bien à lui. Un seul
+/// verrou pour tous, comme `/pk verrou` en v1, qui ne bascule pas : il pose.
+pub async fn set_lock(
+    conn: &mut SqliteConnection,
+    user: i64,
+    ids: &[i64],
+    locked: bool,
+) -> Result<Vec<i64>, DbError> {
+    let locked = i64::from(locked);
+    let mut touched = Vec::new();
+    for id in ids {
+        let done = sqlx::query!(
+            "UPDATE pokemon_owned SET locked = ? WHERE id = ? AND user_id = ?",
+            locked,
+            id,
+            user
+        )
+        .execute(&mut *conn)
+        .await?;
+        if done.rows_affected() == 1 {
+            touched.push(*id);
+        }
+    }
+    Ok(touched)
+}
+
 /// Pose (ou retire, `None`) le surnom d'un Pokémon de `user` ; `false` : il n'est pas à lui.
 pub async fn set_nickname(
     conn: &mut SqliteConnection,

@@ -44,7 +44,8 @@
   `custom_id`, revalidés au décodage), `Page` (bornée, flèches en boucle), `progress`, boutons des
   panneaux `pk:dex…` (`Button`, `PREFIX`, `NOOP`, `Nav`). `species::find` : une espèce saisie (numéro ou nom).
 - `pokemon::pc` : surnom nettoyé comme le site (`clean_nickname`), provenance (ball ou origine), date
-  d'arrivée de Paris, textes v1 du verrou et du surnom, boutons `pk:box…`, `pk:lock`, `pk:nick`.
+  d'arrivée de Paris, textes v1 du verrou et du surnom, boutons `pk:box…`, `pk:lock`, `pk:nick` ;
+  `pc::layout` : disposition du PC du site (places disputées, boîtes archivées, lots, rang des boîtes).
   `pokemon::adventure` (`pk:adv`, `pk:bag`, `pk:advd`) et `pokemon::center` (`pk:hub`) : boutons de Mon
   aventure et du Centre Pokémon.
 - `pokemon::sell` (prix d'un Pokémon par rareté, refus v1, boutons `pk:sell…`), `pokemon::lottery`
