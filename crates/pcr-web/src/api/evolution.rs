@@ -8,7 +8,7 @@ use axum::{
     Json,
     extract::{Path, Query, State},
 };
-use pcr_app::pokemon::{self as game, items as bag};
+use pcr_app::pokemon::{self as game, evolution as evolve};
 use pcr_core::pokemon::{evolution, items, species};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -36,10 +36,10 @@ pub async fn plan(
         .ok()
         .and_then(|id| species::available(id, generation))
         .ok_or_else(|| ApiError::refused("Espèce inconnue."))?;
-    // Connecté, ce que le dresseur a en poche. Une lecture ratée omet l'information plutôt que de
-    // dire « tu n'en as aucun ».
-    let owned: Option<HashMap<String, i64>> = match member {
-        Some(member) => bag::inventory(&site.app, member.id)
+    // Connecté, les objets dont le dresseur a assez pour s'en servir. Une lecture ratée omet
+    // l'information plutôt que de dire « tu n'en as aucun ».
+    let owned: Option<HashMap<&str, i64>> = match member {
+        Some(member) => evolve::usable_helpers(&site.app, member.id)
             .await
             .inspect_err(|error| tracing::warn!(?error, "reading evolution helpers failed"))
             .ok()
@@ -64,8 +64,8 @@ pub async fn plan(
         .collect();
     let chosen = wanted
         .target_id
-        .filter(|raw| !raw.is_empty())
-        .map(|raw| raw.parse::<u16>().unwrap_or(0));
+        // Illisible, comme `NaN` en v1 : aucun choix.
+        .and_then(|raw| raw.parse::<u16>().ok());
     let helper = wanted.helper.filter(|key| !key.is_empty());
     let plan = evolution::plan(
         pokemon,
