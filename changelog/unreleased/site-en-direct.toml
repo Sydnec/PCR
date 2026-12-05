@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Capture en direct sur le site"
-description = "L'onglet Capture du site se met à jour dès qu'un Pokémon apparaît, est capturé ou s'enfuit, sans attendre la prochaine relecture."
-announce = false

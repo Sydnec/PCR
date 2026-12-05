@@ -1,4 +1,0 @@
-type = "feature"
-name = "Œufs depuis la fiche"
-description = "Les œufs se pondent depuis la fiche d'un parent : 🥚 Pondre propose ses seuls partenaires possibles de ta boîte, et Mon aventure › 🥚 Œuf montre où il en est. Plus besoin de `/pk oeuf`. Le quota du jour repart à minuit, heure de Paris."
-announce = true

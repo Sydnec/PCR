@@ -1,0 +1,4 @@
+type = "feature"
+name = "Récap annuel"
+description = "Le 1er janvier, le bot publie le récap de l'année avec ses podiums, et le bouton « Mon récap » te montre tes propres chiffres."
+announce = true

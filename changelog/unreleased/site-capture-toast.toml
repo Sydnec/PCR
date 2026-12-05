@@ -1,4 +1,0 @@
-type = "feature"
-name = "Capture annoncée sur le site"
-description = "Quand tu captures un Pokémon depuis le site, une notification te le confirme, avec l'objet qu'il tenait."
-announce = false

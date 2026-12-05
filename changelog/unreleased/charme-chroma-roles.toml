@@ -1,4 +1,0 @@
-type = "fix"
-name = "Charme Chroma rattrapé"
-description = "Au démarrage, le bot donne le Charme Chroma à qui a complété un Pokédex sans le recevoir, et remet d'aplomb les rôles du charme : ils suivent toujours le rôle Pokémon."
-announce = false

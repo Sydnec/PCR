@@ -1,4 +1,0 @@
-type = "feature"
-name = "Vitrine et /zarbi"
-description = "`/pk vitrine` devient le bouton 🏆 Vitrine de Mon aventure (et clic droit › Vitrine sur un membre) : expose un Pokémon depuis sa fiche avec 🏆 Exposer, puis range ta vitrine avec ses flèches. Le bouton « 📤 Montrer à tout le monde » et `/zarbi` dessinent toujours leur image."
-announce = true
