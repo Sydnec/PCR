@@ -31,8 +31,19 @@ export function selectionTray({ ctx, pc, selected, box, target, confirming, set,
   const locked = chosen.filter((mon) => mon.locked).length;
 
   // Ce que rapporterait la revente : le prix affiché sur la fiche, pour ceux qui
-  // peuvent partir. Un verrouillé ou le dernier de son espèce reste, comme sur Discord.
-  const sellable = chosen.filter((mon) => !mon.locked && !mon.last);
+  // peuvent partir. Un verrouillé ou le dernier de son espèce reste, comme sur Discord ;
+  // cocher tous les exemplaires d'une espèce en laisse donc un, le moins précieux d'abord
+  // vendu, le dernier gardé.
+  const owned = new Map();
+  for (const mon of pc.pokemon) owned.set(mon.speciesId, (owned.get(mon.speciesId) ?? 0) + 1);
+  const leaving = new Map();
+  const sellable = chosen.filter((mon) => {
+    if (mon.locked || mon.last) return false;
+    const gone = leaving.get(mon.speciesId) ?? 0;
+    if (gone + 1 >= owned.get(mon.speciesId)) return false;
+    leaving.set(mon.speciesId, gone + 1);
+    return true;
+  });
   const estimate = sellable.reduce((sum, mon) => {
     const species = ctx.species.get(mon.speciesId);
     return sum + ((mon.shiny ? species?.sellValueShiny : species?.sellValue) ?? 0);

@@ -162,6 +162,10 @@ async fn choice_of(
                 species: species_id(value.get("speciesId")).ok_or_else(invalid)?,
                 individual: Some(positive_id(Some(id)).ok_or_else(invalid)?),
             },
+            // Ce qu'on donne est toujours un individu de sa boîte : le dire plutôt qu'un « invalide ».
+            None | Some(Value::Null) if own => {
+                return Err(ApiError::refused(rules::draft::GIVE_WHICH));
+            }
             Some(id) if !id.is_null() => {
                 let id = positive_id(Some(id)).ok_or_else(invalid)?;
                 // L'espèce se relit dans ta boîte : le formulaire ne la dicte pas.

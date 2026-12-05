@@ -6,6 +6,10 @@
 import { api, fmt, h, normalize, openDialog, pokemonName, toast } from "./lib.js";
 import { icon } from "./icons.js";
 
+// Le nombre de Pokémon montrés d'un coup dans le choix de ce que tu donnes : une limite
+// d'affichage, pas une règle de jeu.
+const PICKER_SHOWN = 120;
+
 const KINDS = {
   give: [
     ["pokemon", "Un Pokémon"],
@@ -140,7 +144,7 @@ export async function openComposer(ctx, preset = {}) {
           id: `trade-${which}-points`,
           type: "number",
           min: 0,
-          step: 100,
+          step: 1,
           value: side.amount ?? 0,
           oninput: (event) => (side.amount = Number(event.target.value)),
         })
@@ -190,8 +194,9 @@ export async function openComposer(ctx, preset = {}) {
         const species = ctx.species.get(mon.speciesId);
         return !needle || normalize(`${species?.name ?? ""} ${mon.nickname ?? ""} #${mon.id}`).includes(needle);
       });
+      // Une boîte pleine ferait des milliers de boutons : la recherche affine au-delà.
       grid.replaceChildren(
-        ...mons.slice(0, 120).map((mon) => {
+        ...mons.slice(0, PICKER_SHOWN).map((mon) => {
           const species = ctx.species.get(mon.speciesId);
           return h(
             "button",
@@ -247,6 +252,14 @@ export async function openComposer(ctx, preset = {}) {
   }
 
   async function submit() {
+    // Un côté Pokémon sans individu (à donner) ou sans espèce (à recevoir) : on le dit avant
+    // l'envoi, l'API le refuserait de toute façon.
+    if (state.give.kind === "pokemon" && !state.give.pokemonId) {
+      return toast("Choisis le Pokémon que tu donnes.", "error");
+    }
+    if (state.get.kind === "pokemon" && !state.get.speciesId) {
+      return toast("Choisis l'espèce que tu demandes, dans la liste.", "error");
+    }
     send.disabled = true;
     try {
       await api("/api/me/trades", {

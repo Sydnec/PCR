@@ -235,3 +235,62 @@ async fn offers_are_declined_and_cancelled_by_the_right_side() {
     let board = json_of(h.get("/api/me/trades", Some(&member)).await).await;
     assert_eq!(board["trades"].as_array().expect("trades").len(), 0);
 }
+
+#[tokio::test]
+async fn a_private_offer_stays_between_its_two_trainers() {
+    const THIRD: i64 = 222_222_222_222_222_222;
+    let (h, member, _) = setup("trades-private").await;
+    h.discord
+        .members
+        .lock()
+        .expect("lock")
+        .insert(THIRD, Some(vec![ROLE]));
+    let third = h.login(THIRD).await;
+    h.post("/api/me/trades", &member, &offer_to_admin(100))
+        .await;
+    let id = scalar(&h, "SELECT id FROM pokemon_trades").await;
+
+    let board = json_of(h.get("/api/me/trades", Some(&third)).await).await;
+    assert_eq!(board["trades"].as_array().expect("trades").len(), 0);
+    for action in ["accept", "decline"] {
+        let refused = h
+            .post(&format!("/api/me/trades/{id}/{action}"), &third, &json!({}))
+            .await;
+        assert_eq!(
+            error_of(refused, StatusCode::CONFLICT).await,
+            "Cet échange ne t'est pas destiné.",
+            "{action}"
+        );
+    }
+    assert_eq!(
+        scalar(&h, "SELECT user_id FROM pokemon_owned WHERE id = 1").await,
+        MEMBER
+    );
+}
+
+#[tokio::test]
+async fn a_refused_offer_leaves_neither_offer_nor_draft() {
+    let (h, member, _) = setup("trades-refused").await;
+    sql(
+        &h,
+        "UPDATE pokemon_owned SET locked = 1 WHERE id = 1".to_owned(),
+    )
+    .await;
+    let refused = h
+        .post("/api/me/trades", &member, &offer_to_admin(100))
+        .await;
+    assert_eq!(refused.status(), StatusCode::CONFLICT);
+    let mut unnamed = offer_to_admin(100);
+    unnamed["give"] = json!({ "kind": "pokemon" });
+    let refused = h.post("/api/me/trades", &member, &unnamed).await;
+    assert_eq!(
+        error_of(refused, StatusCode::CONFLICT).await,
+        "Choisis le Pokémon que tu donnes."
+    );
+    assert_eq!(scalar(&h, "SELECT COUNT(*) FROM pokemon_trades").await, 0);
+    assert_eq!(
+        scalar(&h, "SELECT COUNT(*) FROM pokemon_trade_drafts").await,
+        0,
+        "le brouillon refusé se referme"
+    );
+}

@@ -202,6 +202,7 @@ export async function render(ctx) {
   // L'offre demande une espèce sans désigner l'individu : tu choisis lequel part.
   function pick(trade, { speciesId, choices }) {
     const species = ctx.species.get(speciesId);
+    let picked = false;
     const dialog = openDialog(
       h("h2", {}, `Quel ${species?.name ?? "Pokémon"} donnes-tu ?`),
       h("p", { class: "muted" }, "Les verrouillés et le dernier de l'espèce n'en font pas partie."),
@@ -215,6 +216,7 @@ export async function render(ctx) {
               type: "button",
               class: "trade-pick",
               onclick: () => {
+                picked = true;
                 dialog.close();
                 accept(trade, choice.pokemonId);
               },
@@ -225,6 +227,10 @@ export async function render(ctx) {
         )
       )
     );
+    // Fermée sans choisir : l'offre a pu changer entre-temps, la liste se relit.
+    dialog.addEventListener("close", () => {
+      if (!picked) reload();
+    });
   }
 
   async function close(trade, kind) {
