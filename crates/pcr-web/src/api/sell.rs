@@ -18,6 +18,7 @@ use crate::{
 
 /// Un Pokémon désigné dans un corps de requête, comme le `selectorValue` de la v1 : `pokemonId`
 /// pour un individu, ou `speciesId` (et `isShiny`, `sex`) pour un groupe.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Selector {
     Individual(i64),
     Group {
@@ -49,15 +50,10 @@ pub async fn resolve_own(
             Err(error) => Err(error.into()),
         };
     }
-    let species = js_number(body.get("speciesId"))
-        .filter(|n| n.fract() == 0.0 && *n >= 0.0 && *n <= f64::from(u16::MAX))
-        .and_then(|n| {
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            species::get(n as u16)
-        })
+    let species = species_id(body.get("speciesId"))
         .ok_or_else(|| ApiError::bad_request(format!("{label} : espèce inconnue.")))?;
     Ok(Selector::Group {
-        species: species.id,
+        species,
         shiny: truthy(body.get("isShiny")),
         sex: body
             .get("sex")
@@ -66,8 +62,18 @@ pub async fn resolve_own(
     })
 }
 
+/// Une espèce désignée par `Number(x)` en v1 ; `None` si elle n'existe pas.
+pub fn species_id(value: Option<&Value>) -> Option<u16> {
+    let n = js_number(value)?;
+    if n.fract() != 0.0 || !(0.0..=f64::from(u16::MAX)).contains(&n) {
+        return None;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    species::get(n as u16).map(|species| species.id)
+}
+
 /// La vérité d'une valeur au sens de JavaScript (`body.isShiny ? 1 : 0` en v1).
-fn truthy(value: Option<&Value>) -> bool {
+pub fn truthy(value: Option<&Value>) -> bool {
     match value {
         None | Some(Value::Null) => false,
         Some(Value::Bool(b)) => *b,

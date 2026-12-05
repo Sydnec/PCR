@@ -42,7 +42,7 @@ pub enum Path<'a> {
 }
 
 impl<'a> Path<'a> {
-    fn code(self) -> &'a str {
+    pub fn code(self) -> &'a str {
         match self {
             Self::Plain => "",
             Self::Item(key) => key,
@@ -50,7 +50,7 @@ impl<'a> Path<'a> {
         }
     }
 
-    fn from_code(code: &'a str) -> Self {
+    pub fn from_code(code: &'a str) -> Self {
         match code {
             "" => Self::Plain,
             DITTO => Self::Ditto,

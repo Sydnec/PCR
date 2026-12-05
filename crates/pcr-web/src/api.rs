@@ -6,6 +6,7 @@
 
 mod collection;
 mod drops;
+mod eggs;
 mod events;
 mod evolution;
 mod fishing;
@@ -65,6 +66,8 @@ pub fn routes() -> Router<Site> {
         .route("/api/me/sell", post(sell::pokemon))
         .route("/api/me/sell-many", post(sell::many))
         .route("/api/me/sell-item", post(sell::item))
+        .route("/api/me/evolve", post(evolution::run))
+        .route("/api/me/eggs", post(eggs::lay))
         .route("/api/spawn", get(spawn::spawn))
         .route("/api/safari", get(safari::view))
         .route("/api/safari/enter", post(safari::enter))
