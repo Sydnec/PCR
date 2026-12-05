@@ -13,8 +13,8 @@ use super::{
 use crate::{config::Pokemon, format, ids};
 
 /// Ce que vaut un exemplaire. Un tarif absent vaut zéro, donc invendable : mieux vaut une espèce
-/// qu'on ne peut pas revendre qu'un prix inventé. C'est ce qui met les légendaires hors commerce —
-/// leur rareté n'a pas de ligne au barème — et les shiny avec, par un multiplicateur nul.
+/// qu'on ne peut pas revendre qu'un prix inventé. C'est ce qui met les shiny hors commerce, par un
+/// multiplicateur nul.
 pub fn pokemon_price(config: &Pokemon, species: &'static Species, shiny: bool) -> u32 {
     let table = &config.sell.by_rarity;
     let base = match rarity_of(species, config) {
@@ -22,7 +22,7 @@ pub fn pokemon_price(config: &Pokemon, species: &'static Species, shiny: bool) -
         Rarity::Uncommon => table.peu_commun,
         Rarity::Rare => table.rare,
         Rarity::VeryRare => table.tres_rare,
-        Rarity::Legendary => 0,
+        Rarity::Legendary => table.legendaire,
     };
     if !shiny {
         return base;

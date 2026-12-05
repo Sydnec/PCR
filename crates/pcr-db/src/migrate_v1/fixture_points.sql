@@ -164,9 +164,9 @@ INSERT INTO pokemon_safari_sessions
   (2, NULL, '222222222222222222', 'ACTIVE', 12, 1500, 1764000000000, 1764001800000, NULL, 10, 1, 1, 0, 13,
    111, 0, 120, 1, 'F', NULL, '1,2', NULL, NULL, NULL, NULL, NULL);
 
-INSERT INTO pokemon_safari_catches (id, session_id, species_id, is_shiny, caught_at, form) VALUES
-  (1, 1, 16, 0, 1763700500000, NULL),
-  (2, 42, 16, 0, 1763700600000, NULL);
+INSERT INTO pokemon_safari_catches (id, session_id, species_id, is_shiny, caught_at, form, pokemon_id) VALUES
+  (1, 1, 16, 0, 1763700500000, NULL, 7),
+  (2, 42, 16, 0, 1763700600000, NULL, NULL);
 
 INSERT INTO pokemon_safari_events (id, session_id, outcome, species_id, is_shiny, sex, form, played_at)
   VALUES (1, 1, 'CATCH', 16, 0, 'M', NULL, 1763700500000);

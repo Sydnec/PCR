@@ -610,7 +610,10 @@ CREATE TABLE pokemon_safari_catches (
     species_id INTEGER NOT NULL,
     is_shiny   INTEGER NOT NULL DEFAULT 0 CHECK (is_shiny IN (0, 1)),
     form       TEXT,
-    caught_at  INTEGER NOT NULL
+    caught_at  INTEGER NOT NULL,
+    -- L'individu entré dans la boîte, pour le verrouiller ou le revendre depuis le bilan ; sans clé
+    -- étrangère (il peut être revendu), et vide pour les prises v1 d'avant ce lien.
+    pokemon_id INTEGER
 ) STRICT;
 CREATE INDEX pokemon_safari_catches_session ON pokemon_safari_catches (session_id, id);
 

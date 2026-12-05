@@ -15,7 +15,7 @@ fn named(name: &str) -> &'static Species {
 }
 
 #[test]
-fn the_price_follows_rarity_and_shiny_or_legendary_do_not_sell() {
+fn the_price_follows_rarity_legendaries_included_and_shiny_do_not_sell() {
     let config = Pokemon::default();
     let table = &config.sell.by_rarity;
     assert_eq!(
@@ -35,7 +35,13 @@ fn the_price_follows_rarity_and_shiny_or_legendary_do_not_sell() {
         table.tres_rare
     );
     assert_eq!(pokemon_price(&config, named("Roucool"), true), 0);
-    assert_eq!(pokemon_price(&config, named("Mewtwo"), false), 0);
+    assert_eq!(pokemon_price(&config, named("Mewtwo"), false), 3500);
+    assert_eq!(
+        pokemon_price(&config, named("Mew"), false),
+        table.legendaire,
+        "un fabuleux aussi"
+    );
+    assert_eq!(pokemon_price(&config, named("Mewtwo"), true), 0);
     let mut doubled = Pokemon::default();
     doubled.sell.shiny_multiplier = 2.0;
     assert_eq!(pokemon_price(&doubled, named("Roucool"), true), 500);

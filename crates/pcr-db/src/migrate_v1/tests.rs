@@ -191,6 +191,11 @@ async fn expect_pokemon(game: &SqlitePool, report: &Report) {
         value(game, "SELECT count(*) FROM pokemon_safari_catches").await,
         Some(1)
     );
+    // v1.22.2 : la prise garde l'individu de la boîte qu'elle a crédité.
+    assert_eq!(
+        value(game, "SELECT pokemon_id FROM pokemon_safari_catches").await,
+        Some(7)
+    );
     for name in [
         "Pokémon possédés",
         "objets dans les sacs",

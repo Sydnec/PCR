@@ -269,6 +269,8 @@ pub async fn add_bait(conn: &mut SqliteConnection, id: i64) -> Result<(), DbErro
 /// Une capture, au bilan de la visite.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Catch {
+    /// L'individu de la boîte ; `None` pour une prise v1 d'avant ce lien.
+    pub pokemon_id: Option<i64>,
     pub species_id: i64,
     pub shiny: bool,
     pub form: Option<String>,
@@ -282,13 +284,14 @@ pub async fn record_catch(
 ) -> Result<(), DbError> {
     let shiny = i64::from(catch.shiny);
     sqlx::query!(
-        "INSERT INTO pokemon_safari_catches (session_id, species_id, is_shiny, form, caught_at)
-         VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO pokemon_safari_catches (session_id, species_id, is_shiny, form, caught_at, pokemon_id)
+         VALUES (?, ?, ?, ?, ?, ?)",
         id,
         catch.species_id,
         shiny,
         catch.form,
-        now_ms
+        now_ms,
+        catch.pokemon_id
     )
     .execute(&mut *conn)
     .await?;
@@ -303,7 +306,7 @@ pub async fn record_catch(
 
 pub async fn catches(conn: &mut SqliteConnection, id: i64) -> Result<Vec<Catch>, DbError> {
     let rows = sqlx::query!(
-        "SELECT species_id, is_shiny, form FROM pokemon_safari_catches
+        "SELECT species_id, is_shiny, form, pokemon_id FROM pokemon_safari_catches
           WHERE session_id = ? ORDER BY id",
         id
     )
@@ -312,6 +315,7 @@ pub async fn catches(conn: &mut SqliteConnection, id: i64) -> Result<Vec<Catch>,
     Ok(rows
         .into_iter()
         .map(|row| Catch {
+            pokemon_id: row.pokemon_id,
             species_id: row.species_id,
             shiny: row.is_shiny != 0,
             form: row.form,

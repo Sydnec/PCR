@@ -88,12 +88,12 @@ async fn an_individual_sells_alone_unless_locked_last_or_someone_else_s() {
 }
 
 #[tokio::test]
-async fn shinies_and_legendaries_do_not_sell() {
+async fn shinies_do_not_sell_legendaries_included() {
     let t = TestApp::new("sell-priceless", NOW).await;
     give(&t, 1, ASH, PIDGEY, "shiny").await;
     give(&t, 2, ASH, PIDGEY, "shiny").await;
-    give(&t, 3, ASH, MEWTWO, "").await;
-    give(&t, 4, ASH, MEWTWO, "").await;
+    give(&t, 3, ASH, MEWTWO, "shiny").await;
+    give(&t, 4, ASH, MEWTWO, "shiny").await;
     assert_eq!(
         refusal(individual(&t.app, ASH, 1).await),
         rules::not_for_sale("Roucool")
@@ -103,6 +103,25 @@ async fn shinies_and_legendaries_do_not_sell() {
         rules::not_for_sale("Mewtwo")
     );
     assert_eq!(ids(&t, ASH).await, "1,2,3,4");
+    t.close().await;
+}
+
+/// v1.22.2 : un légendaire en double se revend, mais il arrive verrouillé, et seul le verrou le
+/// protège d'un clic.
+#[tokio::test]
+async fn a_spare_legendary_sells_once_unlocked() {
+    let t = TestApp::new("sell-legendary", NOW).await;
+    give(&t, 1, ASH, MEWTWO, "locked").await;
+    give(&t, 2, ASH, MEWTWO, "locked").await;
+    assert_eq!(refusal(individual(&t.app, ASH, 2).await), rules::locked(2));
+    t.sql("UPDATE pokemon_owned SET locked = 0 WHERE id = 2")
+        .await;
+    let sold = individual(&t.app, ASH, 2).await.expect("sold");
+    assert_eq!(
+        sold.points,
+        i64::from(t.app.game_config().pokemon.sell.by_rarity.legendaire)
+    );
+    assert_eq!(ids(&t, ASH).await, "1");
     t.close().await;
 }
 
@@ -201,8 +220,8 @@ async fn a_quote_refuses_before_the_confirmation_what_the_sale_would() {
     let t = TestApp::new("sell-quote", NOW).await;
     give(&t, 1, ASH, PIDGEY, "").await;
     give(&t, 2, ASH, PIDGEY, "locked").await;
-    give(&t, 3, ASH, MEWTWO, "").await;
-    give(&t, 4, ASH, MEWTWO, "").await;
+    give(&t, 3, ASH, MEWTWO, "shiny").await;
+    give(&t, 4, ASH, MEWTWO, "shiny").await;
     give(&t, 5, ASH, 19, "").await;
     let price = i64::from(t.app.game_config().pokemon.sell.by_rarity.commun);
     assert_eq!(quote(&t.app, ASH, 1).await.expect("quote"), price);

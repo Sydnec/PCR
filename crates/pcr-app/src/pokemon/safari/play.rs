@@ -164,7 +164,7 @@ async fn capture(
 ) -> Result<(Vec<starter::Reward>, Vec<u8>), DbError> {
     let config = app.game_config();
     let generation = super::super::generation(app);
-    collection::insert(
+    let pokemon_id = collection::insert(
         conn,
         &NewOwned {
             user: session.user_id,
@@ -183,6 +183,7 @@ async fn capture(
         conn,
         session.id,
         &Catch {
+            pokemon_id: Some(pokemon_id),
             species_id: i64::from(species.id),
             shiny: session.shiny,
             form: session.form.clone(),
