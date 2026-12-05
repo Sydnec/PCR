@@ -49,9 +49,10 @@ export async function lotteryCard(ctx, { onWon }) {
   function paint() {
     card.replaceChildren(
       h("h2", {}, ...richText(TITLE)),
+      // replaceChildren écrirait « null » en toutes lettres : une chaîne vide n'affiche rien.
       result
         ? h("p", { class: `lottery-result lottery-${result.status}` }, ...richText(result.message))
-        : null,
+        : "",
       state.pending
         ? h(
             "button",

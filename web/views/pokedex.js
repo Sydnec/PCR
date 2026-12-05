@@ -197,19 +197,42 @@ function openSpecies(ctx, species, counts) {
       if (owned) sexes.replaceWith(ownedSexesView(owned));
     })
     .catch(() => lineage.remove());
+  let shiny = false;
+
+  // Le shiny ne se montre qu'à qui a l'espèce dans son Pokédex, shiny ou non :
+  // il reste une surprise pour les autres.
+  const artwork = h("img", {
+    class: `artwork${counts ? "" : " artwork-missing"}`,
+    src: species.sprite,
+    alt: "",
+  });
+  const shinyToggle = counts
+    ? h(
+        "button",
+        {
+          type: "button",
+          class: "button shiny-toggle",
+          "aria-pressed": "false",
+          onclick: () => {
+            shiny = !shiny;
+            artwork.src = shiny ? species.spriteShiny : species.sprite;
+            shinyToggle.setAttribute("aria-pressed", String(shiny));
+          },
+        },
+        icon("sparkle"),
+        " Shiny"
+      )
+    : null;
 
   const dialog = openDialog(
     h(
       "div",
       { class: "dialog-head" },
-      h("img", {
-        class: `artwork${counts ? "" : " artwork-missing"}`,
-        src: species.sprite,
-        alt: "",
-      }),
+      artwork,
       h("h2", {}, species.name, obtentionMark(species.obtention)),
       h("p", { class: "muted" }, `n° ${String(species.id).padStart(3, "0")}`),
-      speciesChips(ctx, species)
+      speciesChips(ctx, species),
+      shinyToggle
     ),
     h(
       "dl",
