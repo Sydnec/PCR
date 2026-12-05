@@ -10,6 +10,7 @@ use sqlx::{Connection as _, SqliteConnection};
 use crate::{DbError, StatsDb};
 
 mod pokemon;
+pub mod recap;
 
 pub use pokemon::{
     BallColumn, DailyColumn, Highlight, HighlightKind, SpeciesColumn, UserColumn,

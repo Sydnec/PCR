@@ -385,7 +385,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/admin safarispawn [joueur] [pause]` — Ouvre un parc safari (événement public, ou offert à un dresseur) (P5g)
 - [x] `/admin saison` — Aperçu du bilan de la saison en cours (rien n'est publié ni enregistré) (P5h)
 - [x] `/admin restart` — Redémarre le bot
-- [ ] `/admin recap-annuel apercu` — **nouveau** : aperçu du récap annuel
+- [x] `/admin recap-annuel apercu` — **nouveau** : aperçu du récap annuel (P7)
 
 ## 4. Identifiants de composants (`custom_id`) v1
 
@@ -428,7 +428,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Anniversaires (à `birthday.hour`, heure de Paris ; rattrapés au démarrage dans la journée)
 - [x] Au démarrage : message des rôles, annonce de version, nettoyage `voice_time` (à chaque connexion, avec les membres alors en vocal)
 - [x] **Nouveau** : bascule de la base de stats au 1er janvier (chaque compteur va au fichier de l'année de Paris où il a eu lieu)
-- [ ] **Nouveau** : récap annuel (P7)
+- [x] **Nouveau** : récap annuel (le 1er janvier à `annualRecap.hour`, revendiqué par année dans `job_runs` ; P7)
 - [x] **Nouveau** : purge des sessions du site expirées (`web_sessions`, chaque heure ; P6a)
 
 ## 6. Routes web (formes JSON v1 conservées)

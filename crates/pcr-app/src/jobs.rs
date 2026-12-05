@@ -36,7 +36,12 @@ pub struct Job {
 
 /// Les tâches du bot ; chaque fonctionnalité y ajoute la sienne.
 pub fn all() -> Vec<Job> {
-    vec![crate::birthdays::JOB, crate::cotd::JOB, crate::advent::JOB]
+    vec![
+        crate::birthdays::JOB,
+        crate::cotd::JOB,
+        crate::advent::JOB,
+        crate::recap::JOB,
+    ]
 }
 
 /// Chaque jour à `hour` heures (heure de Paris, réglage de jeu). 2 h, qui manque ou double la nuit

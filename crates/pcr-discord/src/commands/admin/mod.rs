@@ -12,6 +12,7 @@ mod pokespawn;
 mod potcommun;
 mod purge;
 pub mod purge_member;
+mod recap;
 mod restart;
 mod safarispawn;
 mod saison;
@@ -54,6 +55,8 @@ pub enum AdminCommand {
     Potcommun(potcommun::PotcommunCommand),
     #[command(name = "purge")]
     Purge(purge::PurgeCommand),
+    #[command(name = "recap-annuel")]
+    RecapAnnuel(recap::RecapCommand),
     #[command(name = "purge-membre")]
     PurgeMembre(purge_member::PurgeMembreCommand),
     #[command(name = "restart")]
@@ -97,6 +100,7 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
         Ok(AdminCommand::Restart(_)) => restart::run(ctx, admin.get()),
         Ok(AdminCommand::Safarispawn(command)) => safarispawn::run(ctx, command, admin.get()),
         Ok(AdminCommand::Saison(_)) => crate::pokemon::season::preview(ctx),
+        Ok(AdminCommand::RecapAnnuel(recap::RecapCommand::Apercu(_))) => recap::preview(ctx),
         // Ne peut arriver qu'entre deux versions : une sous-commande que ce binaire ne connaît pas.
         Err(error) => {
             let name = data

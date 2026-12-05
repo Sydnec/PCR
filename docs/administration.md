@@ -77,5 +77,7 @@
   - `/admin saison` : l'aperçu du bilan de la saison en cours, tel que le bot le publiera à l'ouverture
     de la génération suivante (voir [Bilan de saison](pokemon/README.md#bilan-de-saison)). Il ne publie
     ni n'enregistre rien.
+  - `/admin recap-annuel apercu` : le récap annuel de l'année en cours, tel qu'il partirait maintenant
+    (voir [Récap annuel](communaute.md#récap-annuel)). Il ne publie ni n'enregistre rien.
   - `/admin restart` : redémarre le bot. Il s'arrête proprement (tâches en cours finies, stats
     écrites, base fermée), et systemd le relance (`Restart=always`).

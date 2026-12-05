@@ -16,8 +16,8 @@ mod safari;
 mod section;
 
 pub use community::{
-    Advent, Birthday, Cotd, Links, MessagePoints, MessagePointsRules, PublicMessages, PurgeMember,
-    Randomizabaise, Redistribution, Reminders, Translation, Web, Week,
+    Advent, AnnualRecap, Birthday, Cotd, Links, MessagePoints, MessagePointsRules, PublicMessages,
+    PurgeMember, Randomizabaise, Redistribution, Reminders, Translation, Web, Week,
 };
 pub use items::{Charm, EvolutionItem, Item, Items, Rod};
 pub use pokemon::{
@@ -47,6 +47,7 @@ section! {
         randomizabaise "randomizabaise": Randomizabaise = Randomizabaise::default(),
         cotd "cotd": Cotd = Cotd::default(),
         advent "advent": Advent = Advent::default(),
+        annual_recap "annualRecap": AnnualRecap = AnnualRecap::default(),
     }
 }
 
@@ -67,6 +68,7 @@ mod tests {
         "randomizabaise",
         "cotd",
         "advent",
+        "annualRecap",
         "web.accessCacheSeconds",
     ];
 
