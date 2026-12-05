@@ -32,6 +32,11 @@ pub trait Discord: Send + Sync + std::fmt::Debug {
     fn identify<'a>(&'a self, code: &'a str) -> DiscordFuture<'a, Identity>;
     /// Tous les membres du serveur, avec pseudo et avatar.
     fn cards(&self) -> DiscordFuture<'_, Vec<Card>>;
+    /// Le bot, pour les annonces qu'une action du site déclenche (Charme Chroma, paliers de
+    /// starter) ; `None` : elles ne partent pas.
+    fn outbox(&self) -> Option<Arc<dyn Outbox>> {
+        None
+    }
 }
 
 const API: &str = "https://discord.com/api/v10";
@@ -89,6 +94,10 @@ impl Discord for Live {
 
     fn cards(&self) -> DiscordFuture<'_, Vec<Card>> {
         self.directory.cards()
+    }
+
+    fn outbox(&self) -> Option<Arc<dyn Outbox>> {
+        Some(Arc::clone(&self.outbox))
     }
 
     fn identify<'a>(&'a self, code: &'a str) -> DiscordFuture<'a, Identity> {

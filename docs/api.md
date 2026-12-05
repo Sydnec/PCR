@@ -140,7 +140,7 @@ ou par un groupe `{ "speciesId": 25, "isShiny": false, "sex": "F" }` — les deu
 | `POST /api/fishing/cast` | `{ rod }` | `{ ok, message, price }` — comme `/pk pecher` : un refus (points, canne, touche déjà là) est `ok: false` avec son `message`. La touche se lit ensuite dans `fishing.spawn` de `GET /api/spawn` |
 | `POST /api/shop/buy` | `{ ball, quantity? }` | `{ ok, partial, bought, cost, message, balance, limit, dailyLimit, resetsAt, balls }` — comme `/pk boutique` : un refus est `ok: false` avec les chiffres |
 | `POST /api/spawn/throw` | `{ spawnId, ball, requireItem?, expectedPrice? }` | `{ status, message, final, remaining, pokemon }` — `pokemon.shiny` : ce qui a rejoint la boîte, Charme Chroma compris |
-| `POST /api/drops/:id/claim` | `{}` | `{ item }` — `409` si quelqu'un a été plus rapide, `403` pour le capteur du Pokémon qui l'a lâché |
+| `POST /api/drops/:id/claim` | `{}` | `{ item, sold }` — `409` si quelqu'un a été plus rapide, `403` pour le capteur du Pokémon qui l'a lâché |
 | `POST /api/safari/enter` | `{ parkId, generations? }` | `{ resumed, visit }` — entrée gratuite dans un parc ouvert. `generations` : les générations visées (entiers) ; les fermées sont ignorées, et sans elle, ou sans aucune valable, toutes |
 | `POST /api/safari/buy` | `{ generations? }` | `{ resumed, ticket, visit }` — entrée payante, au ticket d'abord |
 | `POST /api/safari/action` | `{ sessionId, token, action }` | `{ outcome, message, visit }` — `action` : `BALL`, `BAIT` ou `FLEE` |

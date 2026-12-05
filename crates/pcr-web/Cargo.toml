@@ -27,4 +27,5 @@ jiff.workspace = true
 [dev-dependencies]
 pcr-db.workspace = true
 http-body-util.workspace = true
+sqlx.workspace = true
 tower.workspace = true
