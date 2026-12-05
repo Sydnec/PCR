@@ -5,6 +5,7 @@ use pcr_app::pokemon::{self, eggs::EggView, items::BallStock};
 use pcr_core::pokemon::{eggs, throw};
 use serde_json::{Value, json};
 
+use super::types;
 use crate::{Site, auth::Member, error::ApiError};
 
 pub async fn me(State(site): State<Site>, member: Member) -> Result<Json<Value>, ApiError> {
@@ -18,32 +19,32 @@ pub async fn me(State(site): State<Site>, member: Member) -> Result<Json<Value>,
     let shop = throw::open_specials(&config.pokemon, pokemon::generation(app))
         .next()
         .is_some();
-    Ok(Json(json!({
-        "user": user_json(&member),
-        "balance": balance,
-        "balls": balls.iter().map(ball_json).collect::<Vec<_>>(),
-        "egg": egg.map(|egg| egg_json(&config.pokemon, &egg)),
-        "shop": shop,
+    Ok(Json(types::value(&types::Me {
+        user: user_of(&member),
+        balance,
+        balls: balls.iter().map(ball_of).collect(),
+        egg: egg.map(|egg| egg_json(&config.pokemon, &egg)),
+        shop,
     })))
 }
 
-pub fn user_json(member: &Member) -> Value {
-    json!({
-        "id": member.id.to_string(),
-        "username": member.username,
-        "avatar": member.avatar,
-        "admin": member.admin,
-    })
+pub fn user_of(member: &Member) -> types::User {
+    types::User {
+        id: member.id.to_string(),
+        username: member.username.clone(),
+        avatar: member.avatar.clone(),
+        admin: member.admin,
+    }
 }
 
-pub fn ball_json(ball: &BallStock) -> Value {
-    json!({
-        "key": ball.key,
-        "label": ball.label,
-        "emoji": ball.emoji,
-        "image": ball.image,
-        "count": ball.count,
-    })
+pub fn ball_of(ball: &BallStock) -> types::Ball {
+    types::Ball {
+        key: ball.key.to_owned(),
+        label: ball.label.clone(),
+        emoji: ball.emoji.clone(),
+        image: ball.image.clone(),
+        count: ball.count,
+    }
 }
 
 /// L'œuf en couvaison, avec les facteurs de shiny que le tirage utilisera.

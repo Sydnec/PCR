@@ -21,6 +21,7 @@ mod showcase;
 mod spawn;
 mod species;
 mod throw;
+mod types;
 
 use axum::{
     Json, Router,

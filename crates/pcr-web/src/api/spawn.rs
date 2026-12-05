@@ -17,7 +17,7 @@ use pcr_app::{
 use pcr_core::pokemon::{capture, items, rarity::Rarity};
 use serde_json::{Value, json};
 
-use super::{collection::form_json, me::ball_json, safari::offer_json};
+use super::{collection::form_json, me::ball_of, safari::offer_json};
 use crate::{Site, auth::Member, error::ApiError, trainers};
 
 /// Le solde et les balls en poche, tels que l'en-tête du site les affiche.
@@ -26,7 +26,7 @@ pub async fn wallet_json(site: &Site, user: i64) -> Result<(i64, Value), ApiErro
     let balls = bag::ball_stock(&site.app, user).await?;
     let json = json!({
         "balance": balance,
-        "balls": balls.iter().map(ball_json).collect::<Vec<_>>(),
+        "balls": balls.iter().map(ball_of).collect::<Vec<_>>(),
     });
     Ok((balance, json))
 }

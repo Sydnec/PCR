@@ -29,3 +29,4 @@ pcr-db.workspace = true
 http-body-util.workspace = true
 sqlx.workspace = true
 tower.workspace = true
+ts-rs = { version = "12.0.1", features = ["serde-json-impl"] }

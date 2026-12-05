@@ -1,0 +1,12 @@
+{
+  "name": "pcr-web",
+  "private": true,
+  "description": "Typecheck du front (JSDoc) contre les types de l'API générés par ts-rs ; aucune étape de build.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -48,6 +48,7 @@ const app = document.getElementById("app");
 // Ce que toutes les vues partagent : le dresseur connecté, et les données
 // fixes du jeu (espèces, balls), chargées une fois.
 const ctx = {
+  /** @type {import("./types/api").Me | null} */
   me: null,
   species: new Map(),
   balls: new Map(),
@@ -201,7 +202,7 @@ async function render() {
 // Les liens internes changent de vue sans recharger la page. Un clic du milieu
 // ou avec Ctrl garde son sens : ouvrir un onglet.
 document.addEventListener("click", (event) => {
-  const link = event.target.closest("a[data-link]");
+  const link = /** @type {Element} */ (event.target).closest("a[data-link]");
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   navigate(link.getAttribute("href"));
