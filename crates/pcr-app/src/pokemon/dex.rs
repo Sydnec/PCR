@@ -189,9 +189,6 @@ pub async fn letters(app: &App, user: i64) -> Result<Letters, UseCaseError> {
     Ok(Letters { species, letters })
 }
 
-#[cfg(test)]
-mod tests;
-
 pub use pcr_db::pokemon::collection::DexEntry;
 
 /// Le Pokédex de `user` tel que le site le lit : chaque espèce possédée, normale et shiny à part.
@@ -199,3 +196,6 @@ pub async fn entries(app: &App, user: i64) -> Result<Vec<DexEntry>, DbError> {
     let mut conn = app.db.reader().acquire().await?;
     collection::entries(&mut conn, user).await
 }
+
+#[cfg(test)]
+mod tests;

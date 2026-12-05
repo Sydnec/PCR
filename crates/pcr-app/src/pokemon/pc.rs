@@ -114,9 +114,6 @@ pub async fn rename(app: &App, user: i64, id: i64, input: &str) -> Result<Rename
     })
 }
 
-#[cfg(test)]
-mod tests;
-
 pub use pcr_db::pokemon::pc::Boxed;
 
 /// Tous les Pokémon de `user`, pour le site : il filtre et pagine lui-même, comme la v1.
@@ -124,3 +121,6 @@ pub async fn all(app: &App, user: i64) -> Result<Vec<Boxed>, DbError> {
     let mut conn = app.db.reader().acquire().await?;
     boxes::all(&mut conn, user).await
 }
+
+#[cfg(test)]
+mod tests;

@@ -85,13 +85,25 @@ pub async fn pokedex(
     })))
 }
 
-/// Un entier de la requête, borné ; illisible : la valeur par défaut.
+/// Un entier de la requête, borné ; illisible : la valeur par défaut. Comme `parseInt`, seuls les
+/// chiffres de tête comptent (`10abc` vaut 10).
 fn int_param(value: Option<&String>, fallback: usize, max: usize) -> usize {
-    value
-        .and_then(|raw| raw.trim().parse::<i64>().ok())
-        .map_or(fallback, |n| {
-            usize::try_from(n.max(0)).unwrap_or(0).min(max)
-        })
+    let Some(raw) = value.map(|raw| raw.trim_start()) else {
+        return fallback;
+    };
+    let (negative, digits) = raw
+        .strip_prefix('-')
+        .map_or((false, raw), |rest| (true, rest));
+    let end = digits
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(digits.len());
+    match digits[..end].parse::<usize>() {
+        Ok(_) if negative => 0,
+        Ok(n) => n.min(max),
+        // Trop de chiffres pour un entier : au-delà de toute borne.
+        Err(_) if end > 0 => max,
+        Err(_) => fallback,
+    }
 }
 
 /// `GET /api/users/:userId/box` : filtrée (`species`, `sex`, `fertile`, `shiny`) et paginée, les
@@ -105,7 +117,9 @@ pub async fn boxed(
     let user = target(&member, &user)?;
     let mut rows = pc::all(&site.app, user).await?;
     let wanted = |key: &str| query.get(key).map(String::as_str);
-    let species = wanted("species").map(|raw| raw.parse::<i64>().unwrap_or(-1));
+    let species = wanted("species")
+        .filter(|raw| !raw.is_empty())
+        .map(|raw| raw.parse::<i64>().unwrap_or(-1));
     rows.retain(|row| {
         let one = &row.individual;
         species.is_none_or(|id| one.species == id)
