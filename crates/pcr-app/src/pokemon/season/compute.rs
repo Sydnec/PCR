@@ -99,6 +99,9 @@ async fn pokemon_stats(
             reads::most_sold(conn, start, end, top(recap.top_size)),
         )
         .await;
+    let evolutions = failures
+        .attempt("évolutions", reads::evolutions(conn, start, end))
+        .await;
     let spent = failures
         .attempt("points dépensés", reads::spending(conn, start, end))
         .await;
@@ -131,7 +134,7 @@ async fn pokemon_stats(
             safari: balls,
         }),
         spending: spending(throws, safari, spent),
-        evolutions: spent.map(|s| s.evolutions),
+        evolutions,
         most_seen: spawns.as_ref().map(|rows| rank::most_seen(rows, size)),
         shyest: spawns
             .as_ref()

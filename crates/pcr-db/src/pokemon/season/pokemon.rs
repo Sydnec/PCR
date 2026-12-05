@@ -122,13 +122,22 @@ pub async fn safari(
     Ok((row.balls, row.cost))
 }
 
-/// Les autres dépenses : (évolutions et leur nombre, lancers de ligne, boutique). Une ligne
+/// Le nombre d'évolutions de la saison.
+pub async fn evolutions(conn: &mut SqliteConnection, start: i64, end: i64) -> Result<i64, DbError> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT COUNT(*) AS "n!: i64" FROM pokemon_evolutions WHERE created_at >= ? AND created_at < ?"#,
+        start,
+        end
+    )
+    .fetch_one(conn)
+    .await?)
+}
+
+/// Les autres dépenses : (évolutions, lancers de ligne, boutique). Une ligne
 /// lancée coûte à la touche, datée de son apparition.
 pub async fn spending(conn: &mut SqliteConnection, start: i64, end: i64) -> Result<Spent, DbError> {
     let row = sqlx::query!(
         r#"SELECT
-             (SELECT COUNT(*) FROM pokemon_evolutions
-               WHERE created_at >= ?1 AND created_at < ?2) AS "evolutions!: i64",
              (SELECT COALESCE(SUM(points_spent), 0) FROM pokemon_evolutions
                WHERE created_at >= ?1 AND created_at < ?2) AS "evolution_cost!: i64",
              (SELECT COALESCE(SUM(cast_cost), 0) FROM pokemon_spawns
@@ -141,7 +150,6 @@ pub async fn spending(conn: &mut SqliteConnection, start: i64, end: i64) -> Resu
     .fetch_one(conn)
     .await?;
     Ok(Spent {
-        evolutions: row.evolutions,
         evolution_cost: row.evolution_cost,
         fishing: row.fishing,
         shop: row.shop,
@@ -151,7 +159,6 @@ pub async fn spending(conn: &mut SqliteConnection, start: i64, end: i64) -> Resu
 /// Ce que `spending` a lu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Spent {
-    pub evolutions: i64,
     pub evolution_cost: i64,
     pub fishing: i64,
     pub shop: i64,

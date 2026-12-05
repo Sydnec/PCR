@@ -363,6 +363,8 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   relu dans ses statistiques enregistrées : le worker le réessaie sans jamais le doubler. Le bail
   d'envoi et les réessais d'écriture après l'envoi (`recordRetries`, `recordRetryDelayMs`)
   disparaissent ; l'attente après une lecture ratée (`retryMinutes`) reste ;
+- l'annonce d'une génération reste « au mieux », comme en v1 : revendiquée avant l'envoi, elle ne
+  se répète pas si l'envoi échoue (jamais deux annonces, quitte à n'en faire aucune) ;
 - l'annonce d'une génération cite les boutons qui remplacent les commandes `/pk` (Pondre sur la fiche
   d'un parent, Centre › 🎣 Pêcher, Centre › 🛒 Boutique, Mon aventure › 🌱 Starter) ;
 - la chance aux objets ne compte plus l'exemplaire vendu d'office au-delà d'une limite de détention

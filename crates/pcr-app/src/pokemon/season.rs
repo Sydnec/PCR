@@ -209,7 +209,13 @@ pub async fn publish(app: &App, season: u8, channel: i64) -> Result<Published, D
         }
         return Ok(Published::Skipped);
     }
-    let payload = serde_json::to_string(&stats).unwrap_or_default();
+    let payload = match serde_json::to_string(&stats) {
+        Ok(payload) => payload,
+        Err(error) => {
+            tracing::error!(%error, season, "season recap not serializable");
+            return Ok(Published::Failed);
+        }
+    };
     let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
     let posted = recaps::post(&mut tx, number, &payload, now_ms).await?;
     if posted {

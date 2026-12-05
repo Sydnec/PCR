@@ -62,8 +62,8 @@ pub fn opened_body(config: &Pokemon, generation: u8) -> String {
         .collect();
     if !babies.is_empty() {
         lines.push(format!(
-            "🥚 Les œufs s'ouvrent : {} ne naissent que d'un œuf. 🥚 Pondre, sur la fiche d'un \
-             parent, avec un couple de parents.",
+            "🥚 Les œufs s'ouvrent : {} ne naissent que d'un œuf : pond depuis la fiche d'un \
+             parent (🥚 Pondre), avec un couple de parents.",
             names(&babies)
         ));
     }
