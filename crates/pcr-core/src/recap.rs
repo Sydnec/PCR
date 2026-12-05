@@ -2,6 +2,8 @@
 //! (propre à la v2). Ce module en dit le texte ; les chiffres viennent de `stats-<ANNÉE>.db`. Une
 //! rubrique sans rien à dire n'apparaît pas, et une année muette ne publie rien.
 
+pub mod mine;
+
 use std::fmt::Write as _;
 
 use crate::{format::number, pokemon::species};

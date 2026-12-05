@@ -17,6 +17,7 @@ mod pokemon;
 mod polls;
 mod public_messages;
 mod reactions;
+mod recap;
 mod reminders;
 mod roles;
 mod threads;

@@ -133,9 +133,8 @@ impl Stats {
         pcr_db::stats::bet_stats(db, user).await
     }
 
-    /// Une année entière pour le récap annuel, tampon écrit d'abord ; `None` si son fichier n'existe
-    /// pas (le bot n'a pas tourné cette année-là). Le fichier d'une année passée s'ouvre le temps de
-    /// la lecture, sans jamais être créé.
+    /// Une année entière pour le récap annuel ; `None` si son fichier n'existe pas (le bot n'a pas
+    /// tourné cette année-là).
     pub async fn year(
         &self,
         now: Timestamp,
@@ -143,16 +142,39 @@ impl Stats {
         top: i64,
         min_throws: i64,
     ) -> Result<Option<pcr_db::stats::recap::Year>, DbError> {
+        self.read_year(now, year, async |db| {
+            pcr_db::stats::recap::year(db, top, min_throws).await
+        })
+        .await
+    }
+
+    /// L'année d'un membre pour « Mon récap » ; `None` si son fichier n'existe pas.
+    pub async fn mine(
+        &self,
+        now: Timestamp,
+        year: i16,
+        user: i64,
+    ) -> Result<Option<pcr_db::stats::recap::Mine>, DbError> {
+        self.read_year(now, year, async |db| {
+            pcr_db::stats::recap::mine(db, user).await
+        })
+        .await
+    }
+
+    /// Lit le fichier de `year`, tampon écrit d'abord. Le fichier d'une année passée s'ouvre le temps
+    /// de la lecture, sans jamais être créé.
+    async fn read_year<T>(
+        &self,
+        now: Timestamp,
+        year: i16,
+        read: impl AsyncFnOnce(&StatsDb) -> Result<T, DbError>,
+    ) -> Result<Option<T>, DbError> {
         self.flush(now).await?;
         let open = self.open.lock().await;
-        if open
-            .as_ref()
-            .is_some_and(|(open_year, _)| *open_year == year)
+        if let Some((open_year, db)) = open.as_ref()
+            && *open_year == year
         {
-            let db = &open.as_ref().expect("checked above").1;
-            return pcr_db::stats::recap::year(db, top, min_throws)
-                .await
-                .map(Some);
+            return read(db).await.map(Some);
         }
         drop(open);
         let path = Self::path(&self.data_dir, year);
@@ -160,9 +182,9 @@ impl Stats {
             return Ok(None);
         }
         let db = StatsDb::open(&path).await?;
-        let read = pcr_db::stats::recap::year(&db, top, min_throws).await;
+        let found = read(&db).await;
         db.close().await;
-        read.map(Some)
+        found.map(Some)
     }
 
     /// Écrit le tampon, une transaction par année. Un lot qui échoue revient dans le tampon pour le

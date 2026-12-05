@@ -9,8 +9,10 @@ use pcr_app::{
     pokemon::season::{self, Preview},
 };
 use pcr_core::pokemon::season::{Stats, text};
-use twilight_model::channel::message::Component;
-use twilight_util::builder::message::{ContainerBuilder, TextDisplayBuilder};
+use twilight_model::channel::message::{Component, component::ButtonStyle};
+use twilight_util::builder::message::{
+    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
+};
 
 use crate::{
     Ctx,
@@ -70,7 +72,8 @@ pub(crate) fn preview(ctx: &Ctx) -> Reply {
     })
 }
 
-/// L'annonce d'une génération : l'appel du rôle au-dessus, puis le conteneur.
+/// Une annonce (génération, récap annuel) : l'appel du rôle au-dessus, puis le conteneur et son
+/// bouton.
 pub(crate) fn announcement(role: Option<i64>, announcement: &Announcement) -> Vec<Component> {
     let mut components: Vec<Component> = Vec::new();
     if let Some(role) = role {
@@ -80,18 +83,24 @@ pub(crate) fn announcement(role: Option<i64>, announcement: &Announcement) -> Ve
                 .into(),
         );
     }
-    components.push(
-        ContainerBuilder::new()
-            .accent_color(Some(announcement.color))
-            .component(
-                TextDisplayBuilder::new(format!(
-                    "## {}\n{}",
-                    announcement.title, announcement.body
-                ))
+    let mut container = ContainerBuilder::new()
+        .accent_color(Some(announcement.color))
+        .component(
+            TextDisplayBuilder::new(format!("## {}\n{}", announcement.title, announcement.body))
                 .build(),
-            )
-            .build()
-            .into(),
-    );
+        );
+    if let Some(button) = &announcement.button {
+        container = container.component(
+            ActionRowBuilder::new()
+                .component(
+                    ButtonBuilder::new(ButtonStyle::Primary)
+                        .custom_id(&button.custom_id)
+                        .label(&button.label)
+                        .build(),
+                )
+                .build(),
+        );
+    }
+    components.push(container.build().into());
     components
 }

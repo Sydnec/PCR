@@ -1,0 +1,4 @@
+type = "feature"
+name = "Mon récap"
+description = "Sous le récap annuel, le bouton « Mon récap » te montre, rien qu'à toi, tes propres chiffres de l'année : messages, mot et emoji préférés, vocal, paris, Pokémon et ships."
+announce = true

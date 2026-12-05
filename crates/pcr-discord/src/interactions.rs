@@ -24,7 +24,7 @@ use crate::{
         join, mesrappels, pokedex, poll, randomizabaise, rappel, safe_place, solde, version, week,
         zarbi,
     },
-    links, pokemon, reminders, ui,
+    links, pokemon, recap, reminders, ui,
 };
 
 mod write;
@@ -366,6 +366,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
                 bets::component(ctx, interaction, component).await
             }
             id if id.starts_with(reminders::PREFIX) => reminders::button(ctx, interaction, id),
+            id if id.starts_with(recap::PREFIX) => recap::button(ctx, interaction, id),
             id if id.starts_with(TRANSLATE) => links::translate(ctx, id),
             id if id.starts_with(pokemon::PREFIX) => pokemon::component(ctx, interaction, id).await,
             id if id.starts_with(pokemon::PANEL_PREFIX) => {

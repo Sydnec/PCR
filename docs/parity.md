@@ -428,7 +428,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Anniversaires (à `birthday.hour`, heure de Paris ; rattrapés au démarrage dans la journée)
 - [x] Au démarrage : message des rôles, annonce de version, nettoyage `voice_time` (à chaque connexion, avec les membres alors en vocal)
 - [x] **Nouveau** : bascule de la base de stats au 1er janvier (chaque compteur va au fichier de l'année de Paris où il a eu lieu)
-- [x] **Nouveau** : récap annuel (le 1er janvier à `annualRecap.hour`, revendiqué par année dans `job_runs` ; P7)
+- [x] **Nouveau** : récap annuel (le 1er janvier à `annualRecap.hour`, revendiqué par année dans `job_runs` ; P7), avec son bouton « Mon récap » (chiffres personnels, en éphémère)
 - [x] **Nouveau** : purge des sessions du site expirées (`web_sessions`, chaque heure ; P6a)
 
 ## 6. Routes web (formes JSON v1 conservées)
