@@ -106,3 +106,42 @@ async fn another_trainers_box_reads_filtered_and_paged() {
     .await;
     assert_eq!(mine["pokemon"], Value::Array(vec![]));
 }
+
+#[tokio::test]
+async fn trainers_and_showcases_show_server_names() {
+    let h = harness("reads-trainers").await;
+    give(&h, ADMIN, 25, false, 1_000).await;
+    give(&h, MEMBER, 1, false, 1_000).await;
+    // Seul l'administrateur est encore sur le serveur : l'autre dresseur n'apparaît plus.
+    *h.discord.cards.lock().expect("lock") = vec![pcr_app::members::Card {
+        id: ADMIN,
+        name: "Sydnec".into(),
+        avatar: "https://cdn.discordapp.com/embed/avatars/0.png".into(),
+    }];
+    let cookie = h.login(MEMBER).await;
+    let list = json_of(h.get("/api/trainers", Some(&cookie)).await).await;
+    let trainers = list["trainers"].as_array().expect("trainers");
+    assert_eq!(trainers.len(), 1);
+    assert_eq!(trainers[0]["id"], ADMIN.to_string());
+    assert_eq!(trainers[0]["name"], "Sydnec");
+    let mine = json_of(h.get("/api/users/me/showcase", Some(&cookie)).await).await;
+    assert_eq!(mine["mine"], true);
+    assert_eq!(mine["trainer"]["name"], Value::Null);
+    assert_eq!(
+        h.get("/api/shop", None).await.status(),
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[tokio::test]
+async fn an_evolution_plan_reads_without_a_session() {
+    let h = harness("reads-evolution").await;
+    let plan = h.get("/api/species/25/evolution", None).await;
+    assert_eq!(plan.status(), StatusCode::OK);
+    let plan = json_of(plan).await;
+    assert_eq!(plan["target"], 26);
+    assert_eq!(plan["helpers"][0]["held"], Value::Null);
+    let none = h.get("/api/species/26/evolution", None).await;
+    assert_eq!(none.status(), StatusCode::CONFLICT);
+    assert_eq!(json_of(none).await["error"], "Raichu n'a pas d'évolution.");
+}

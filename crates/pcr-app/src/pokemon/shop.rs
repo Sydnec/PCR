@@ -20,6 +20,8 @@ pub struct Ball {
     pub key: &'static str,
     pub label: String,
     pub emoji: String,
+    /// Le nom de son image (`items::image_url`).
+    pub sprite: String,
     pub price: u32,
     pub effect: String,
     pub held: i64,
@@ -56,6 +58,7 @@ pub async fn view(app: &App, user: i64) -> Result<View, DbError> {
                 key,
                 label: ball.label.clone(),
                 emoji: ball.emoji.clone(),
+                sprite: ball.sprite.clone(),
                 price: ball.price,
                 effect: rules::effect(config, ball),
                 held: held

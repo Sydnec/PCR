@@ -140,11 +140,22 @@ pub struct Ranking {
 }
 
 pub async fn leaderboard(app: &App) -> Result<Ranking, DbError> {
+    ranking(app, LEADERBOARD_SIZE).await
+}
+
+/// Tous les dresseurs qui ont un Pokémon du Pokédex ouvert, dans l'ordre du classement : la page
+/// Dresseurs du site.
+pub async fn trainers(app: &App) -> Result<Ranking, DbError> {
+    // -1 : aucune limite pour SQLite.
+    ranking(app, -1).await
+}
+
+async fn ranking(app: &App, limit: i64) -> Result<Ranking, DbError> {
     let ids: Vec<i64> = species::all(super::generation(app))
         .map(|species| i64::from(species.id))
         .collect();
     let mut conn = app.db.reader().acquire().await?;
-    let rows = collection::leaderboard(&mut conn, &ids, LEADERBOARD_SIZE).await?;
+    let rows = collection::leaderboard(&mut conn, &ids, limit).await?;
     Ok(Ranking {
         total: ids.len(),
         rows,

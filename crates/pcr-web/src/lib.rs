@@ -9,6 +9,7 @@ pub mod error;
 pub mod guard;
 mod health;
 pub mod session;
+mod trainers;
 
 use std::{future::Future, ops::Deref, sync::Arc, time::Duration};
 
@@ -16,7 +17,7 @@ use axum::{Router, http::StatusCode, routing::get};
 use pcr_app::App;
 use tower_http::{timeout::TimeoutLayer, trace::TraceLayer};
 
-use crate::{access::Access, discord::Discord, guard::Writes};
+use crate::{access::Access, discord::Discord, guard::Writes, trainers::Trainers};
 
 /// Durée maximale d'une requête ; les flux SSE auront leur route, sans cette limite.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
@@ -31,6 +32,7 @@ pub struct Inner {
     pub discord: Arc<dyn Discord>,
     pub access: Access,
     pub writes: Writes,
+    pub trainers: Trainers,
     origin: String,
 }
 
@@ -50,6 +52,7 @@ impl Site {
             discord,
             access: Access::default(),
             writes: Writes::default(),
+            trainers: Trainers::default(),
             origin,
         }))
     }

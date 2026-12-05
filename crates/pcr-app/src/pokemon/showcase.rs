@@ -45,6 +45,12 @@ pub async fn view(app: &App, user: i64) -> Result<Showcase, DbError> {
     read(&mut conn, user, slots(app)).await
 }
 
+/// Combien chaque dresseur expose (au plus les places de la vitrine).
+pub async fn counts(app: &App) -> Result<Vec<(i64, i64)>, DbError> {
+    let mut conn = app.db.reader().acquire().await?;
+    db::counts(&mut conn, limit(slots(app))).await
+}
+
 /// Ce qu'un changement a fait, avec la vitrine d'après.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Changed {

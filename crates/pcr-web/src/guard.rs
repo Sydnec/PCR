@@ -62,7 +62,8 @@ impl<T: DeserializeOwned> FromRequest<Site> for Write<T> {
 
     async fn from_request(request: Request, site: &Site) -> Result<Self, ApiError> {
         let (mut parts, body) = request.into_parts();
-        let member = Member::from_request_parts(&mut parts, site).await?;
+        let member =
+            <Member as FromRequestParts<Site>>::from_request_parts(&mut parts, site).await?;
         if let Some(origin) = parts.headers.get(header::ORIGIN)
             && origin.to_str().ok() != Some(site.origin())
         {

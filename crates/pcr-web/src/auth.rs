@@ -9,7 +9,7 @@
 //!   ou privé du rôle reçoit un 401 qui efface sa session.
 
 use axum::{
-    extract::{FromRequestParts, Query, State},
+    extract::{FromRequestParts, OptionalFromRequestParts, Query, State},
     http::{HeaderMap, HeaderValue, StatusCode, header, request::Parts},
     response::{IntoResponse, Redirect, Response},
 };
@@ -71,11 +71,31 @@ impl FromRequestParts<Site> for Member {
     }
 }
 
+/// Sur une route publique, le visiteur connecté s'il y en a un ; une session absente, échue ou
+/// refusée vaut un visiteur anonyme, jamais une erreur.
+impl OptionalFromRequestParts<Site> for Member {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        site: &Site,
+    ) -> Result<Option<Self>, Self::Rejection> {
+        if session::read(&parts.headers, session::COOKIE).is_none() {
+            return Ok(None);
+        }
+        Ok(
+            <Self as FromRequestParts<Site>>::from_request_parts(parts, site)
+                .await
+                .ok(),
+        )
+    }
+}
+
 impl FromRequestParts<Site> for Admin {
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, site: &Site) -> Result<Self, ApiError> {
-        let member = Member::from_request_parts(parts, site).await?;
+        let member = <Member as FromRequestParts<Site>>::from_request_parts(parts, site).await?;
         if member.admin {
             Ok(Self(member))
         } else {

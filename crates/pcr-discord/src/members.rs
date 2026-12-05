@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use pcr_app::members::{Member, MembersPort, PortFuture, Roster};
+use pcr_app::members::{Card, Directory, Member, MembersPort, PortFuture, Roster};
 use twilight_http::Client;
 use twilight_model::id::{Id, marker::GuildMarker};
 
@@ -46,8 +46,63 @@ impl MembersPort for DiscordMembers {
     }
 }
 
-/// Tous les membres du serveur et leurs rôles, une page de 1 000 à la fois.
+/// Tous les membres du serveur et leurs rôles.
 pub(crate) async fn all(http: &Client, guild: Id<GuildMarker>) -> Result<Vec<Member>, String> {
+    Ok(pages(http, guild)
+        .await?
+        .into_iter()
+        .map(|member| Member {
+            id: id(member.user.id.get()),
+            bot: member.user.bot,
+            roles: member.roles.iter().map(|role| id(role.get())).collect(),
+        })
+        .collect())
+}
+
+const CDN: &str = "https://cdn.discordapp.com";
+/// La taille des avatars du site, celle de la v1.
+const AVATAR_SIZE: u16 = 64;
+
+impl Directory for DiscordMembers {
+    fn cards(&self) -> PortFuture<'_, Vec<Card>> {
+        Box::pin(async move {
+            let guild = self.guild.get();
+            Ok(pages(&self.http, self.guild)
+                .await?
+                .into_iter()
+                .filter(|member| !member.user.bot)
+                .map(|member| {
+                    let user = member.user.id.get();
+                    // Comme `displayAvatarURL` : l'avatar du serveur, sinon celui du compte, sinon
+                    // l'avatar par défaut de Discord.
+                    let avatar = match (member.avatar, member.user.avatar) {
+                        (Some(hash), _) => format!(
+                            "{CDN}/guilds/{guild}/users/{user}/avatars/{hash}.png?size={AVATAR_SIZE}"
+                        ),
+                        (None, Some(hash)) => {
+                            format!("{CDN}/avatars/{user}/{hash}.png?size={AVATAR_SIZE}")
+                        }
+                        (None, None) => format!("{CDN}/embed/avatars/{}.png", (user >> 22) % 6),
+                    };
+                    Card {
+                        id: id(user),
+                        name: member
+                            .nick
+                            .or(member.user.global_name)
+                            .unwrap_or(member.user.name),
+                        avatar,
+                    }
+                })
+                .collect())
+        })
+    }
+}
+
+/// Tous les membres du serveur, une page de 1 000 à la fois.
+async fn pages(
+    http: &Client,
+    guild: Id<GuildMarker>,
+) -> Result<Vec<twilight_model::guild::Member>, String> {
     let mut members = Vec::new();
     let mut after = None;
     loop {
@@ -63,11 +118,7 @@ pub(crate) async fn all(http: &Client, guild: Id<GuildMarker>) -> Result<Vec<Mem
             .map_err(|error| error.to_string())?;
         after = page.last().map(|member| member.user.id);
         let full = page.len() == usize::from(PAGE);
-        members.extend(page.into_iter().map(|member| Member {
-            id: id(member.user.id.get()),
-            bot: member.user.bot,
-            roles: member.roles.iter().map(|role| id(role.get())).collect(),
-        }));
+        members.extend(page);
         if !full {
             return Ok(members);
         }

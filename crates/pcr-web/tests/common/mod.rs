@@ -40,6 +40,7 @@ pub struct FakeDiscord {
     pub members: Mutex<HashMap<i64, Option<Vec<i64>>>>,
     pub down: Mutex<bool>,
     pub identity: Mutex<Option<Identity>>,
+    pub cards: Mutex<Vec<pcr_app::members::Card>>,
 }
 
 impl Discord for FakeDiscord {
@@ -52,6 +53,11 @@ impl Discord for FakeDiscord {
             }
             Ok(roles.flatten())
         })
+    }
+
+    fn cards(&self) -> DiscordFuture<'_, Vec<pcr_app::members::Card>> {
+        let cards = self.cards.lock().expect("lock").clone();
+        Box::pin(async move { Ok(cards) })
     }
 
     fn identify<'a>(&'a self, _code: &'a str) -> DiscordFuture<'a, Identity> {

@@ -4,7 +4,11 @@
 
 use std::{future::Future, pin::Pin, sync::Arc, time::Duration};
 
-use pcr_app::{http::Http, outbox::Outbox};
+use pcr_app::{
+    http::Http,
+    members::{Card, Directory},
+    outbox::Outbox,
+};
 use serde::Deserialize;
 use url::form_urlencoded;
 
@@ -26,6 +30,8 @@ pub trait Discord: Send + Sync + std::fmt::Debug {
     /// Échange le code du retour OAuth2 contre le compte du visiteur. Le jeton d'accès ne sert qu'à
     /// cette lecture : ni gardé, ni renvoyé.
     fn identify<'a>(&'a self, code: &'a str) -> DiscordFuture<'a, Identity>;
+    /// Tous les membres du serveur, avec pseudo et avatar.
+    fn cards(&self) -> DiscordFuture<'_, Vec<Card>>;
 }
 
 const API: &str = "https://discord.com/api/v10";
@@ -55,6 +61,7 @@ pub fn authorize_url(client_id: u64, public_url: &str, state: &str) -> String {
 #[derive(Debug)]
 pub struct Live {
     pub outbox: Arc<dyn Outbox>,
+    pub directory: Arc<dyn Directory>,
     pub http: Option<Http>,
     pub client_id: u64,
     /// `DISCORD_CLIENT_SECRET` ; sans lui, personne ne se connecte (le site sert quand même).
@@ -78,6 +85,10 @@ struct User {
 impl Discord for Live {
     fn member_roles(&self, user: i64) -> DiscordFuture<'_, Option<Vec<i64>>> {
         self.outbox.member_roles(user)
+    }
+
+    fn cards(&self) -> DiscordFuture<'_, Vec<Card>> {
+        self.directory.cards()
     }
 
     fn identify<'a>(&'a self, code: &'a str) -> DiscordFuture<'a, Identity> {

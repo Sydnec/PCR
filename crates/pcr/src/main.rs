@@ -221,6 +221,7 @@ async fn serve(instance: Instance) -> anyhow::Result<()> {
         .ok();
     let site_discord = Arc::new(pcr_web::discord::Live {
         outbox: pcr_discord::outbox(&app, token.clone()),
+        directory: pcr_discord::directory(&app, token.clone()),
         http,
         client_id: app.instance.discord.application_id,
         client_secret,
