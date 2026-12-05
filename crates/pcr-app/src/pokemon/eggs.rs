@@ -196,14 +196,99 @@ async fn groups(
         .collect())
 }
 
+/// Un parent d'une ponte : un individu (la fiche, sur Discord) ou le plus récent des fertiles d'un
+/// groupe (le choix du partenaire, et le site qui choisit deux groupes comme la v1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Breeding {
+    Individual(i64),
+    Group(Choice),
+}
+
+/// Un parent résolu : ce que lit la règle, comment le revendiquer, et le refus s'il ne peut plus.
+struct Claim {
+    parent: Parent,
+    shiny: Option<bool>,
+    id: Option<i64>,
+    gone: String,
+}
+
+async fn resolve(
+    conn: &mut Conn,
+    families: &[Family],
+    generation: u8,
+    user: i64,
+    who: Breeding,
+) -> Result<Claim, UseCaseError> {
+    Ok(match who {
+        Breeding::Individual(pokemon) => {
+            let (found, species) = first_parent(conn, families, user, pokemon).await?;
+            Claim {
+                parent: parent_of(&found, species),
+                shiny: None,
+                id: Some(found.id),
+                gone: rules::sterile(pokemon),
+            }
+        }
+        Breeding::Group(group) => {
+            let species = species::available(group.species, generation)
+                .ok_or_else(|| UseCaseError::refused(rules::NO_PARTNER))?;
+            Claim {
+                parent: Parent {
+                    species,
+                    sex: group.sex,
+                },
+                shiny: Some(group.shiny),
+                id: None,
+                gone: rules::no_fertile(&display_name(species, false, group.sex, None)),
+            }
+        }
+    })
+}
+
+/// Revendique `claim` (il devient stérile) : `(id, shiny)`, ou son refus.
+async fn claim(conn: &mut Conn, user: i64, claim: &Claim) -> Result<(i64, bool), UseCaseError> {
+    store::claim_parent(
+        conn,
+        user,
+        Breeder {
+            species: i64::from(claim.parent.species.id),
+            shiny: claim.shiny,
+            // Un individu se désigne par son numéro, quel que soit son sexe.
+            sex: if claim.id.is_some() {
+                None
+            } else {
+                claim.parent.sex.map(Sex::code)
+            },
+            id: claim.id,
+        },
+    )
+    .await?
+    .ok_or_else(|| UseCaseError::refused(claim.gone.clone()))
+}
+
 /// Fait pondre le parent `pokemon` de `user` avec le plus récent des fertiles du groupe `choice`.
-/// Les refus d'abord (famille, sexes, œuf en cours, quota du jour), puis les deux parents
-/// deviennent stériles et l'œuf naît, dans une transaction.
 pub async fn lay(
     app: &App,
     user: i64,
     pokemon: i64,
     choice: Choice,
+) -> Result<EggView, UseCaseError> {
+    lay_pair(
+        app,
+        user,
+        Breeding::Individual(pokemon),
+        Breeding::Group(choice),
+    )
+    .await
+}
+
+/// Fait pondre `first` avec `second`. Les refus d'abord (famille, sexes, œuf en cours, quota du
+/// jour), puis les deux parents deviennent stériles et l'œuf naît, dans une transaction.
+pub async fn lay_pair(
+    app: &App,
+    user: i64,
+    first: Breeding,
+    second: Breeding,
 ) -> Result<EggView, UseCaseError> {
     guard(app)?;
     let config = app.game_config();
@@ -211,17 +296,13 @@ pub async fn lay(
     let families = rules::families(generation);
     let now = app.clock.now();
     let now_ms = now.as_millisecond();
-    let other = species::available(choice.species, generation)
-        .ok_or_else(|| UseCaseError::refused(rules::NO_PARTNER))?;
 
     let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
-    let (first, species) = first_parent(&mut tx, &families, user, pokemon).await?;
-    let second = Parent {
-        species: other,
-        sex: choice.sex,
-    };
-    let egg = rules::describe(&families, parent_of(&first, species), second)
-        .map_err(UseCaseError::refused)?;
+    let first = resolve(&mut tx, &families, generation, user, first).await?;
+    let second = resolve(&mut tx, &families, generation, user, second).await?;
+    let (species, other) = (first.parent.species, second.parent.species);
+    let egg =
+        rules::describe(&families, first.parent, second.parent).map_err(UseCaseError::refused)?;
     if store::incubating(&mut tx, user).await?.is_some() {
         return Err(UseCaseError::refused(rules::ALREADY));
     }
@@ -235,35 +316,8 @@ pub async fn lay(
             clock::next_paris_midnight(now).as_second(),
         )));
     }
-    let Some((first_id, first_shiny)) = store::claim_parent(
-        &mut tx,
-        user,
-        Breeder {
-            species: first.species,
-            shiny: None,
-            sex: None,
-            id: Some(first.id),
-        },
-    )
-    .await?
-    else {
-        return Err(UseCaseError::refused(rules::sterile(pokemon)));
-    };
-    let Some((second_id, second_shiny)) = store::claim_parent(
-        &mut tx,
-        user,
-        Breeder {
-            species: i64::from(other.id),
-            shiny: Some(choice.shiny),
-            sex: choice.sex.map(Sex::code),
-            id: None,
-        },
-    )
-    .await?
-    else {
-        let name = display_name(other, false, choice.sex, None);
-        return Err(UseCaseError::refused(rules::no_fertile(&name)));
-    };
+    let (first_id, first_shiny) = claim(&mut tx, user, &first).await?;
+    let (second_id, second_shiny) = claim(&mut tx, user, &second).await?;
     let (father, mother) = if egg.first_is_father {
         ((first_id, species), (second_id, other))
     } else {

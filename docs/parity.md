@@ -474,8 +474,8 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `POST /api/drops/:dropId/claim` (auth, write) (P6c)
 - [x] `POST /api/me/sell` (auth, write) (P6d)
 - [x] `POST /api/me/sell-item` (auth, write) (P6d)
-- [ ] `POST /api/me/evolve` (auth, write)
-- [ ] `POST /api/me/eggs` (auth, write)
+- [x] `POST /api/me/evolve` (auth, write) (P6d)
+- [x] `POST /api/me/eggs` (auth, write) (P6d)
 - [ ] `GET /api/admin/config` (auth, admin)
 - [ ] `GET /api/admin/points` (auth, admin)
 - [ ] `POST /api/admin/config` (auth, write, admin)
@@ -507,6 +507,9 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - Revente d'un groupe (`speciesId` sans `pokemonId`) : les normaux de l'espèce, comme `/pk revendre` ;
   un groupe shiny ou d'un sexe précis répond 400 (le site ne vend qu'à l'unité). La revente par lot
   vend chaque individu dans sa propre transaction ; une panne arrête le lot comme en v1.
+- Évolution depuis le site : un individu (`pokemonId`) seulement ; un groupe répond 400 (le front
+  envoie toujours l'individu). La ponte accepte, comme en v1, un individu ou un groupe pour chaque
+  parent.
 - Une visite du parc partagée depuis le site est signée de l'avatar de l'annuaire (64 px, 128 en v1),
   et du nom du compte Discord quand l'annuaire ne répond pas (le pseudo relu du serveur en v1).
 
