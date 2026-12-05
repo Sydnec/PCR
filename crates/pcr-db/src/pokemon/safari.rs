@@ -28,6 +28,8 @@ pub struct Session {
     pub entry_cost: i64,
     pub started_at: i64,
     pub expires_at: i64,
+    /// La fin de la visite (finie ou échue) ; `None` tant qu'elle court ou n'est pas balayée.
+    pub ended_at: Option<i64>,
     pub balls_thrown: i64,
     pub baits_used: i64,
     pub flees: i64,
@@ -58,6 +60,7 @@ macro_rules! session_from {
             entry_cost: row.entry_cost,
             started_at: row.started_at,
             expires_at: row.expires_at,
+            ended_at: row.ended_at,
             balls_thrown: row.balls_thrown,
             baits_used: row.baits_used,
             flees: row.flees,

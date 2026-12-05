@@ -448,14 +448,14 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] `GET /api/me/egg/parents` (auth) (P6b)
 - [x] `GET /api/species/:speciesId/evolution` (P6b)
 - [x] `GET /api/spawn` (auth) (P6c)
-- [ ] `GET /api/safari` (auth)
+- [x] `GET /api/safari` (auth) (P6d)
 - [ ] `GET /api/me/pc` (auth)
 - [x] `GET /api/me/pokemon?ids=` (auth) (P6b)
-- [ ] `POST /api/safari/enter` (auth, write)
-- [ ] `POST /api/safari/buy` (auth, write)
-- [ ] `POST /api/safari/action` (auth, write)
-- [ ] `POST /api/safari/share` (auth, write)
-- [ ] `POST /api/safari/live` (auth, write)
+- [x] `POST /api/safari/enter` (auth, write) (P6d)
+- [x] `POST /api/safari/buy` (auth, write) (P6d)
+- [x] `POST /api/safari/action` (auth, write) (P6d)
+- [x] `POST /api/safari/share` (auth, write) (P6d)
+- [x] `POST /api/safari/live` (auth, write) (P6d)
 - [ ] `POST /api/me/pc/move` (auth, write)
 - [ ] `POST /api/me/pc/move-many` (auth, write)
 - [ ] `POST /api/me/pc/boxes/:box/move` (auth, write)
@@ -497,6 +497,8 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - Les redirections de connexion répondent `303` (`302` en v1) ; le navigateur suit de même.
 - Pseudos et avatars des dresseurs (Dresseurs, vitrines) : l'annuaire du serveur est relu au plus
   toutes les `web.accessCacheSeconds` (cache du bot en v1). Un nouveau pseudo s'y voit après ce délai.
+- Une visite du parc partagée depuis le site est signée de l'avatar de l'annuaire (64 px, 128 en v1),
+  et du nom du compte Discord quand l'annuaire ne répond pas (le pseudo relu du serveur en v1).
 
 ## 7. Clés de configuration (`DEFAULTS` v1 → GameConfig)
 

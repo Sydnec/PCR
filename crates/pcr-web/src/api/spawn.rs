@@ -2,12 +2,17 @@
 //! touche de pêche du dresseur, les objets au sol, son porte-monnaie et l'offre du parc. Le site la
 //! relit toutes les `refreshSeconds` (secours des mises à jour en direct).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use axum::{Json, extract::State};
 use pcr_app::{
     members::Card,
-    pokemon::{fishing, items as bag, spawn::site},
+    pokemon::{
+        fishing, items as bag,
+        safari::entry,
+        sheet::{Owned, Sheet},
+        spawn::site,
+    },
 };
 use pcr_core::pokemon::{capture, items, rarity::Rarity};
 use serde_json::{Value, json};
@@ -26,6 +31,42 @@ pub async fn wallet_json(site: &Site, user: i64) -> Result<(i64, Value), ApiErro
     Ok((balance, json))
 }
 
+/// La lignée de la fiche et ce que le dresseur possède de chaque maillon.
+pub fn lineage_json(sheet: &Sheet, owned: &BTreeMap<u16, Owned>) -> Vec<Value> {
+    sheet
+        .chain
+        .iter()
+        .map(|link| {
+            let owned = owned.get(&link.species.id).copied().unwrap_or_default();
+            json!({
+                "speciesId": link.species.id,
+                "stage": link.species.stage,
+                "owned": { "normal": owned.normal, "shiny": owned.shiny },
+            })
+        })
+        .collect()
+}
+
+/// Les formes de l'espèce (les lettres de Zarbi) et celles que le dresseur a ; `None` pour une
+/// espèce sans formes ou une lecture ratée.
+pub fn forms_json(sheet: &Sheet) -> Option<Vec<Value>> {
+    let owned = sheet.forms.as_ref()?;
+    Some(
+        sheet
+            .species
+            .forms_in(sheet.generation)
+            .map(|form| {
+                json!({
+                    "key": form.key,
+                    "name": form.name,
+                    "icon": sheet.species.icon_url(false, Some(form.key)),
+                    "owned": owned.iter().any(|key| key == form.key),
+                })
+            })
+            .collect(),
+    )
+}
+
 /// Une apparition telle que la voit `user` : chances de chaque ball, prix, fiche. L'objet tenu
 /// reste secret jusqu'à la fin, comme sur Discord.
 pub fn seen_json(
@@ -40,32 +81,9 @@ pub fn seen_json(
     let owned = sheet.owned.as_ref().ok_or_else(ApiError::internal)?;
     let mine = seen.charm.as_ref().is_some_and(|charm| charm.mine);
     let shiny = spawn.is_shiny || mine;
-    let lineage: Vec<Value> = sheet
-        .chain
-        .iter()
-        .map(|link| {
-            let owned = owned.get(&link.species.id).copied().unwrap_or_default();
-            json!({
-                "speciesId": link.species.id,
-                "stage": link.species.stage,
-                "owned": { "normal": owned.normal, "shiny": owned.shiny },
-            })
-        })
-        .collect();
+    let lineage = lineage_json(sheet, owned);
     let here = owned.get(&seen.species.id).copied().unwrap_or_default();
-    let forms = sheet.forms.as_ref().map(|owned| {
-        seen.species
-            .forms_in(sheet.generation)
-            .map(|form| {
-                json!({
-                    "key": form.key,
-                    "name": form.name,
-                    "icon": seen.species.icon_url(false, Some(form.key)),
-                    "owned": owned.iter().any(|key| key == form.key),
-                })
-            })
-            .collect::<Vec<_>>()
-    });
+    let forms = forms_json(sheet);
     let difficulty = capture::difficulty_of(
         &config.pokemon.capture,
         u32::try_from(spawn.catch_rate).unwrap_or_default(),
@@ -211,7 +229,7 @@ pub async fn spawn(State(site): State<Site>, member: Member) -> Result<Json<Valu
         "cooldownSeconds": config.pokemon.capture.throw_cooldown_seconds,
         "pausedUntil": board.paused_until,
         "wallet": wallet,
-        "safari": offer_json(&site, member.id).await?,
+        "safari": offer_json(&site, &entry::offer(&site.app, member.id).await?),
         "spawn": active,
         "fishing": fishing_json(&site, member.id, balance, cards.as_deref()).await?,
         "last": last,
