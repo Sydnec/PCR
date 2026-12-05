@@ -292,9 +292,10 @@ prennent en compte immédiatement. Ce qu'elle change :
 
 ### La 3ᵉ génération
 
-Ses **135 espèces** (Arcko à Deoxys) sont dans les données, cachées jusqu'à son ouverture, qui suit
-les mêmes règles que la 2ᵉ (date dans `pokemon.generationOpenings.3`, ou `/admin config
-pokemon.generation 3`). Ce qu'elle change :
+Elle **s'ouvre d'elle-même le vendredi 1ᵉʳ janvier 2027 à minuit** (heure de Paris). Ses **135
+espèces** (Arcko à Deoxys) sont dans les données, cachées jusque-là, et l'ouverture suit les mêmes
+règles que la 2ᵉ (`pokemon.generationOpenings.3`, ou `/admin config pokemon.generation 3` pour
+ouvrir tout de suite). Ce qu'elle change :
 
 - **Trois starters** : Arcko, Poussifeu et Gobou (voir [Starter](starter.md)).
 - **Deux bébés** : Azurill (→ Marill) et Okéoké (→ Qulbutoké), qui sortent des [œufs](oeufs.md).
