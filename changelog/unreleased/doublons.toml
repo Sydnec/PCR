@@ -1,4 +1,0 @@
-type = "feature"
-name = "Doublons et revente en lot"
-description = "Mon aventure › 🔁 Doublons montre ce que tu as en trop, avec la réserve d'évolution 🧬 d'un bouton, et revend en lot les normaux d'une espèce. Sous la fiche de `/pokedex <espèce>`, 🔁 Qui l'a en double liste ceux qui peuvent t'en céder. Plus besoin de `/pk doublons`."
-announce = true

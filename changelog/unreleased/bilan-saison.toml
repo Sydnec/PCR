@@ -1,4 +1,0 @@
-type = "feature"
-name = "Bilan de saison"
-description = "L'ouverture d'une génération s'annonce toujours dans le salon des apparitions, suivie du bilan de la saison qui se ferme, désormais en encadrés. L'annonce indique les boutons à utiliser à la place des anciennes commandes `/pk`."
-announce = false

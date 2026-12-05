@@ -1,4 +1,0 @@
-type = "feature"
-name = "Pêche et starter en boutons"
-description = "Le Centre Pokémon gagne 🎣 Pêcher : un bouton par canne, la touche arrive avec ses balls et son compte à rebours, et « Reprendre ma touche » la retrouve. Ton starter de génération se choisit depuis `/pokemon` › 🌱 Starter, qui montre aussi tes paliers. Plus besoin de `/pk pecher` ni de `/pk starter`."
-announce = true

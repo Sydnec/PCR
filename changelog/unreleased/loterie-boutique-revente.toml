@@ -1,4 +1,0 @@
-type = "feature"
-name = "Loterie, boutique et revente en boutons"
-description = "Le Centre Pokémon gagne 🎰 Loterie et 🛒 Boutique, et `/pokemon` sa loterie : plus besoin de `/pk loterie` ni de `/pk boutique`. Un Pokémon se revend depuis sa fiche (son prix est sur le bouton, avec une confirmation), un objet depuis le Sac. La loterie et le quota de la boutique repartent désormais à minuit, heure de Paris, et `/solde` te rappelle ton tirage du jour."
-announce = true

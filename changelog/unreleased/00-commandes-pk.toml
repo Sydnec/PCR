@@ -1,4 +1,0 @@
-type = "feature"
-name = "Où sont passées les commandes /pk ?"
-description = "Les commandes `/pk` disparaissent : tout part du **Centre Pokémon** (son salon) et de trois commandes. `/pokedex` : ton Pokédex, la fiche d'une espèce (`espece:`), le classement, les lettres de Zarbi (`espece:Zarbi`). `/pokemon` : ta boîte et la fiche de chacun de tes Pokémon (verrou, surnom, évolution, ponte, revente, vitrine, échange), ton sac, ton œuf, tes doublons, ton starter. `/zarbi` ne change pas. Loterie, boutique, pêche, échanges et parc safari sont des boutons du Centre. Un clic droit sur un membre › Applications ouvre son Pokédex, son aventure ou sa vitrine, ou propose un échange ou une comparaison."
-announce = true

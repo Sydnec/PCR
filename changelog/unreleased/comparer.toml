@@ -1,4 +1,0 @@
-type = "feature"
-name = "Comparer deux collections"
-description = "Clic droit › Comparer sur un membre montre les échanges d'une espèce contre une espèce qui complètent vos deux Pokédex. 🤝 Avec qui échanger (sous tes doublons) et 📥 À qui il manque (sous la fiche de `/pokedex`) remplacent les autres usages de `/pk comparer`."
-announce = true

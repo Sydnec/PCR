@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Connexion au site"
-description = "Le site passe sur le nouveau bot : reconnecte-toi une fois avec Discord, ta session ne survit pas au changement."
-announce = false

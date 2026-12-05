@@ -1,4 +1,0 @@
-type = "feature"
-name = "Centre Pokémon et /pokemon"
-description = "Le jeu a son Centre Pokémon : un message permanent dont les boutons ouvrent en privé ton Pokédex, ton aventure et le site. `/pokemon` (ou un clic droit sur un membre › Applications › Aventure) remplace `/pk boite`, `/pk verrou`, `/pk renommer`, `/pk inventaire` et `/pk web` : ta boîte page par page, la fiche de chacun de tes Pokémon où tu le verrouilles ou le renommes en un clic, et ton sac."
-announce = true

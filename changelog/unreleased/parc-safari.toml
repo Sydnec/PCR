@@ -1,4 +1,0 @@
-type = "feature"
-name = "Parc safari"
-description = "`/pk safari` devient le bouton 🏕️ Parc safari du Centre Pokémon : il reprend ta visite en cours, te signale un parc offert, ou te propose d'acheter une entrée (ticket d'abord, points sinon) sans rien débiter avant ta confirmation. Une entrée qui échoue ne débite plus rien. Le direct et le bilan partagé se mettent à jour tout seuls, même après un redémarrage, et un message supprimé peut être republié."
-announce = true

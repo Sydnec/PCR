@@ -1,4 +1,0 @@
-type = "feature"
-name = "/pokedex"
-description = "`/pokedex` remplace `/pk pokedex`, `/pk info`, `/pk classement` et `/pk zarbis` : le Pokédex et ses filtres, la fiche d'une espèce (`/pokedex espece:`), le classement des dresseurs et les lettres de Zarbi. Un clic droit sur un membre › Applications › Pokédex ouvre le sien."
-announce = true
