@@ -53,6 +53,11 @@ pub const NO_ITEM: &str = "❌ Aucun objet de ce nom à échanger.";
 pub const PUBLISHED_ANYONE: &str = "✅ Offre publiée, ouverte à tous.";
 pub const NO_CHANNEL: &str = "❌ Je ne peux pas publier l'offre dans ce salon.";
 pub const BOT: &str = "❌ Les bots ne collectionnent pas les Pokémon.";
+/// Le site laisse taper n'importe quel dresseur : on ne se propose pas un échange à soi-même.
+pub const SELF_TRADE: &str = "❌ Tu ne peux pas échanger avec toi-même.";
+/// Le site laisse taper n'importe quel identifiant : l'offre ne va qu'à un membre du serveur.
+pub const NOT_ON_SERVER: &str = "❌ Ce dresseur n'est pas sur le serveur.";
+pub const GIVE_WHICH: &str = "❌ Choisis le Pokémon que tu donnes.";
 
 pub const OPEN_GIVE: &str =
     "❌ « À son choix » ne vaut que pour ce que tu demandes : dis ce que tu donnes.";

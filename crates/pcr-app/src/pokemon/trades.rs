@@ -125,6 +125,26 @@ pub async fn view(app: &App, id: i64) -> Result<Option<View>, DbError> {
         return Ok(None);
     };
     drop(conn);
+    Ok(Some(view_of(app, trade)))
+}
+
+/// Les offres encore ouvertes qui regardent `user` (les siennes, celles qu'on lui adresse et celles
+/// ouvertes à tous), comme leurs messages les montrent : la page Échanges du site.
+pub async fn board(app: &App, user: i64) -> Result<Vec<View>, DbError> {
+    /// Au-delà, les plus anciennes se lisent encore dans le salon : la page reste légère.
+    const SHOWN: i64 = 100;
+    let now_ms = app.clock.now().as_millisecond();
+    let mut conn = app.db.reader().acquire().await?;
+    let rows = store::pending_for(&mut conn, user, now_ms, SHOWN).await?;
+    drop(conn);
+    Ok(rows
+        .iter()
+        .filter_map(trade_of)
+        .map(|trade| view_of(app, trade))
+        .collect())
+}
+
+fn view_of(app: &App, trade: Trade) -> View {
     // Une offre refusée, annulée ou expirée n'a rien donné : l'évolution ne se promet que tant que
     // l'échange peut avoir lieu, ou qu'il a eu lieu.
     let mut evolutions = Vec::new();
@@ -145,7 +165,7 @@ pub async fn view(app: &App, id: i64) -> Result<Option<View>, DbError> {
             }
         }
     }
-    Ok(Some(View { trade, evolutions }))
+    View { trade, evolutions }
 }
 
 /// Les côtés d'une offre identique : même auteur et destinataire, mêmes côtés.

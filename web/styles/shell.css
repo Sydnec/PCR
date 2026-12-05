@@ -1,0 +1,334 @@
+/* La coque : la navigation et le porte-monnaie, et leurs formes selon l'écran.
+   Chargée en dernier : ses règles d'écran étroit déplacent les notifications et la barre d'onglets. */
+
+/* ---------- Coque : navigation et porte-monnaie ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100vh;
+  padding: 20px 14px;
+  background: var(--shell);
+  color: var(--shell-text);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  color: inherit;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+/* Le logo est une Poké Ball rouge : sur la coque rouge, on lui donne un fond blanc. */
+.brand img {
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: rgb(255 255 255 / 0.86);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.nav a .icon {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  vertical-align: 0;
+}
+
+.nav a:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+.nav a.active {
+  background: #fff;
+  color: #17141a;
+}
+
+.nav a.active .icon {
+  color: var(--shell);
+}
+
+/* Une pastille sur un onglet : des offres d'échange qui t'attendent. */
+.nav-badge {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--select);
+  color: var(--select-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.purse {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--shell-deep);
+}
+
+.purse-points {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.purse-points strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.purse-balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.purse-ball {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.who .username {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .button {
+  color: inherit;
+}
+
+.who .button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* ---------- Coque sur écrans moyens et petits ---------- */
+
+/* À côté d'une autre fenêtre ou sur une tablette : la coque se réduit à ses
+   pictogrammes, le nom de l'onglet passe en bulle. */
+@media (max-width: 1080px) and (min-width: 721px) {
+  :root {
+    --rail: 76px;
+  }
+
+  .rail {
+    align-items: center;
+    padding: 18px 10px;
+  }
+
+  .brand span,
+  .nav a span,
+  .who .username,
+  .purse-balls {
+    display: none;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .nav a {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    font-size: 0.65rem;
+    line-height: 16px;
+  }
+
+  .purse {
+    align-items: center;
+    padding: 8px 6px;
+  }
+
+  .purse-points {
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.7rem;
+  }
+
+  .purse-points strong {
+    font-size: 0.85rem;
+  }
+
+  .purse-points .icon {
+    display: none;
+  }
+
+  .who {
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
+/* Téléphone : la coque devient un bandeau en haut (marque et porte-monnaie)
+   et les onglets descendent en barre sous le pouce, à faire défiler. */
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    position: sticky;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    padding: 10px 16px;
+    overflow: visible;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .account {
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .purse {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+  }
+
+  .purse-points strong {
+    font-size: 1rem;
+  }
+
+  .purse-balls {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .purse-ball:nth-child(n + 3) {
+    display: none;
+  }
+
+  .who {
+    padding: 0;
+  }
+
+  .who .username {
+    display: none;
+  }
+
+  .nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    flex-direction: row;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav a {
+    flex: 1 0 68px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .nav a:hover {
+    background: transparent;
+    color: var(--text);
+  }
+
+  .nav a.active {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .nav a.active .icon {
+    color: var(--accent);
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 0;
+    right: 12px;
+  }
+
+  .toasts {
+    bottom: 84px;
+  }
+}

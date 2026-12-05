@@ -1,0 +1,393 @@
+/* Les Pokémon partout où ils s'affichent : grilles, fiches, lignées.
+   Les silhouettes du thème sombre suivent la lignée, qu'elles corrigent. */
+
+/* ---------- Grilles de Pokémon ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 8px;
+}
+
+.empty-grid {
+  grid-column: 1 / -1;
+}
+
+/* Une tuile : pleine pour ce qu'on possède, à plat (une silhouette) pour ce qui manque. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.card-missing {
+  background: transparent;
+}
+
+.sprite {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.card-missing .sprite,
+.artwork-missing {
+  filter: brightness(0);
+  opacity: 0.18;
+}
+
+.card-missing .card-name {
+  color: var(--muted);
+}
+
+/* Sur une ligne : le symbole du sexe ne doit pas partir seul à la ligne. */
+.card-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.card-id {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sex-M {
+  color: var(--male);
+}
+
+.sex-F {
+  color: var(--female);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.segmented button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+/* ---------- Fiches ---------- */
+
+.dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.3);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(23 20 26 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.dialog-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dialog-head p {
+  margin: 0;
+}
+
+.artwork {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* Sous la répartition, sur sa propre ligne. */
+.sexes-owned {
+  display: block;
+}
+/* ---------- Actions d'une fiche (boîte) ---------- */
+
+.pokemon-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+
+/* Sur un écran étroit, le surnom prend sa ligne et les boutons passent dessous. */
+.pokemon-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pokemon-nickname {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Un bouton réduit à son icône : carré, à la hauteur des champs. */
+.icon-button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+/* L'icône prend la couleur du bouton : blanche sur une validation pleine. */
+.icon-button .icon {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  vertical-align: 0;
+}
+
+.icon-button[aria-expanded="true"] {
+  background: var(--surface-2);
+}
+/* ---------- Lignée (Capture, boîte, Pokédex) ---------- */
+
+.lineage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.lineage-stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+/* Les formes d'un même stade (les évolutions d'Évoli) se rangent en grille
+   plutôt qu'en une colonne interminable. */
+.lineage-stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 330px;
+}
+
+.lineage-arrow {
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+.lineage-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 104px;
+  padding: 2px;
+  font-size: 0.8rem;
+}
+
+.lineage-link .sprite {
+  width: 64px;
+  height: 64px;
+  filter: brightness(0);
+  opacity: 0.18;
+}
+
+.lineage-link.has .sprite {
+  filter: none;
+  opacity: 1;
+}
+
+.lineage-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+
+/* Le maillon consulté : souligné, pas coloré — le rouge se lirait comme une
+   erreur. */
+.lineage-link.current .lineage-name {
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 4px;
+}
+
+.lineage-counts {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.forms {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.forms p {
+  margin: 0;
+}
+
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.forms-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* La lettre du Zarbi en face : cerclée, qu'on la trouve d'un coup d'œil dans la grille. */
+.forms-current {
+  display: flex;
+  /* À la taille de l'image, pas de la case : la grille élargit ses colonnes. */
+  justify-self: start;
+  border-radius: 8px;
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.lineage-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+/* ---------- Silhouettes ---------- */
+
+/* Une silhouette noire disparaît sur fond sombre : on l'y dessine en clair. */
+@media (prefers-color-scheme: dark) {
+  .card-missing .sprite,
+  .artwork-missing,
+  .lineage-link:not(.has) .sprite {
+    filter: brightness(0) invert(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .pokemon-nickname {
+    flex-basis: 100%;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .sprite {
+    width: 80px;
+    height: 80px;
+  }
+
+  .card-name {
+    font-size: 0.8rem;
+  }
+
+  .lineage-link {
+    width: 92px;
+  }
+}

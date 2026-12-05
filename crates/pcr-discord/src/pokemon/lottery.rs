@@ -34,20 +34,11 @@ pub(crate) fn play(ctx: &Ctx, user: i64) -> Reply {
                 return Ok(Edit::Text(rules::FAILED.to_owned()));
             }
         };
-        let (color, mut body) = match drawn.outcome {
-            Outcome::Played => (GREY, rules::PLAYED.to_owned()),
-            Outcome::Nothing => (GREY, rules::NOTHING.to_owned()),
-            Outcome::Won(prize) => {
-                let mut text = rules::won(&prize.emoji, prize.quantity, &prize.label);
-                if let Some(notice) = prize.notice {
-                    let _ = write!(text, " {notice}");
-                }
-                if let Some(description) = prize.description {
-                    let _ = write!(text, "\n*{description}*");
-                }
-                (OCHRE, text)
-            }
+        let color = match drawn.outcome {
+            Outcome::Won(_) => OCHRE,
+            Outcome::Played | Outcome::Nothing => GREY,
         };
+        let mut body = drawn.outcome.text();
         let _ = write!(body, "\n{}", rules::next_line(drawn.next_at));
         Ok(Edit::Panel(vec![
             ContainerBuilder::new()

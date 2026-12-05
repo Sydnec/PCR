@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const EXTENSIONS: &[&str] = &["html", "js", "css", "svg", "png", "ico"];
+const EXTENSIONS: &[&str] = &["html", "js", "css", "svg", "png", "ico", "woff2"];
 
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");

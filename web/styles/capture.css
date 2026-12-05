@@ -1,0 +1,418 @@
+/* La Capture et le parc safari.
+   La scène du Pokémon, ses balls, la pêche et le journal sur le côté. */
+
+/* ---------- Capture ---------- */
+
+.capture {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* La scène au centre, le journal et la pêche dans une colonne de panneaux. */
+.capture-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px;
+}
+
+.capture-aside {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.capture-aside:empty {
+  display: none;
+}
+
+/* Chaque bloc de côté est un panneau à lui. */
+.capture-aside > .side-section {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* La scène : un champ de la couleur du premier type du Pokémon qui va jusqu'aux
+   bords du panneau, et le Pokémon posé sur son ombre, en grand. */
+.spawn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px clamp(14px, 3vw, 28px) 24px;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      ellipse 60% 46% at 50% 40%,
+      color-mix(in srgb, var(--glow, var(--accent)) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glow, var(--surface-3)) 14%, var(--surface)) 0%,
+      var(--surface-2) 100%
+    );
+  text-align: center;
+}
+
+.spawn p {
+  margin: 0;
+}
+
+.spawn > .chips {
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
+.spawn-art {
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 10px rgb(23 20 26 / 0.16));
+}
+
+.spawn-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.spawn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.owned {
+  color: var(--success-text);
+  font-weight: 650;
+}
+
+.balls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 6px;
+}
+
+.ball {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.12s,
+    transform 0.08s;
+}
+
+.ball:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.ball:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.ball:disabled {
+  cursor: not-allowed;
+}
+
+/* Hors de portée : grisée, et sa ball en noir et blanc. */
+.ball-off {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.ball-off .emoji {
+  filter: grayscale(1);
+}
+
+.ball .emoji {
+  width: 32px;
+  height: 32px;
+  font-size: 1.5rem;
+  line-height: 32px;
+}
+
+.ball-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ball-label {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ball-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ball-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.ball-stock {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--select);
+  color: var(--select-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 760px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.throw-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 760px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+}
+
+.throw-panel .icon {
+  margin-top: 0.2em;
+}
+
+.spawn-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.spawn-empty p {
+  margin: 0;
+}
+
+.last-spawn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-section > p {
+  margin: 0;
+}
+
+.throws {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.throws li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.throws li.throw-won {
+  font-weight: 750;
+}
+
+.throws .avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.throw-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ce qui est au sol, sous le Pokémon : une carte par objet, centrées comme les balls. */
+.drops {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 4px;
+}
+
+.drops-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.drop {
+  display: flex;
+  flex: 0 1 260px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: left;
+}
+
+/* La touche d'une pêche, en tête du centre et séparée du Pokémon du salon. */
+.touch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.touch-banner {
+  align-self: center;
+  width: 100%;
+  max-width: 760px;
+  border-left: 4px solid var(--select);
+  background: var(--select-soft);
+}
+
+.countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Les cannes, une par ligne dans la colonne de côté : ce qu'elles pêchent se lit en
+   entier, sur plusieurs lignes s'il le faut. */
+.rods {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rods .ball {
+  align-items: flex-start;
+  width: 100%;
+  box-shadow: none;
+}
+
+.rod-pool {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.rods .ball-meta {
+  white-space: normal;
+}
+
+/* Le bouton du parc dans la colonne de côté : plus de bandeau, et le bouton sur toute
+   la largeur sous son texte. */
+.side-section .safari-offer {
+  padding: 0;
+  background: none;
+}
+
+.side-section .safari-offer-text {
+  flex: 1 1 0;
+}
+
+.side-section .safari-offer > .button,
+.side-section .safari-gens {
+  flex: 1 1 100%;
+}
+
+.drop-text {
+  flex: 1;
+  font-weight: 650;
+}
+
+/* ---------- Écrans moyens ---------- */
+
+@media (max-width: 900px) {
+  .capture-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .capture-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .spawn-art {
+    width: 160px;
+    height: 160px;
+  }
+
+  .balls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

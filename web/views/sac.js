@@ -1,6 +1,7 @@
 // Le sac : le solde et les objets, comme /pk inventaire. Un objet qui se revend
 // porte son prix et un bouton, comme /pk revendre objet.
 import { api, fmt, h, itemIcon, toast } from "../lib.js";
+import { lotteryCard } from "./sac-loterie.js";
 
 export async function render(ctx) {
   const balance = h("strong", {});
@@ -17,7 +18,7 @@ export async function render(ctx) {
         : h(
             "p",
             { class: "muted" },
-            "Ton sac est vide. Les objets se trouvent sur les Pokémon capturés et à la loterie (/pk loterie)."
+            "Ton sac est vide. Les objets se trouvent sur les Pokémon capturés et à la loterie du jour."
           )
     );
   }
@@ -155,7 +156,12 @@ export async function render(ctx) {
     );
   }
 
-  items = (await api("/api/users/me/inventory")).items;
+  // Un lot gagné entre dans le sac : la liste se relit.
+  const [inventory, lottery] = await Promise.all([
+    api("/api/users/me/inventory"),
+    lotteryCard(ctx, { onWon: reload }),
+  ]);
+  items = inventory.items;
   paint();
 
   return h(
@@ -163,6 +169,7 @@ export async function render(ctx) {
     { class: "view" },
     h("div", { class: "view-head" }, h("h1", {}, "Sac")),
     h("div", { class: "balance" }, h("span", { class: "muted" }, "Solde"), balance),
+    lottery,
     list
   );
 }
