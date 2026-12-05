@@ -297,7 +297,7 @@ espèces sans les retirer des collections ; elles réapparaissent à la réouver
 Une **saison** court d'une ouverture de génération à la suivante : la saison 1 va du début du jeu à
 l'ouverture de la 2ᵉ génération, la saison 2 de là à l'ouverture de la 3ᵉ. Quand la génération
 suivante s'ouvre, le salon des apparitions reçoit, juste après l'annonce, le **« Bilan de la saison N »** :
-deux embeds, *Les Pokémon* et *Les dresseurs*. Les podiums citent les dresseurs sans en notifier aucun.
+deux encadrés, *Les Pokémon* et *Les dresseurs*. Les podiums citent les dresseurs sans en notifier aucun.
 Une rubrique sans donnée n'est pas affichée, et un classement n'est tenu que sur assez de matière.
 
 - **Les Pokémon** : apparitions (pêche comprise), lancers (dont ceux du safari), points dépensés par
@@ -322,14 +322,11 @@ quand la 2ᵉ est ouverte, mais avec le Pokédex, les apparitions possibles et l
 Pour les administrateurs :
 
 - Le bilan part **exactement une fois**, même si deux passages du minuteur se croisent ou si le bot
-  redémarre : la table `pokemon_season_recaps` garde une ligne par saison (bornes, heure d'envoi,
-  message, statistiques en JSON). Un envoi qui échoue est retenté, après une attente qui grandit à
-  chaque essai (`retryMinutes` × le nombre d'essais) ; le bail d'un envoi interrompu par un arrêt
-  expire de la même façon. Une rubrique dont la lecture en base échoue est aussi une panne : le bilan
-  n'est ni publié amputé ni classé « rien à raconter », il est retenté de la même façon. Une fois le
-  message parti, l'écriture qui le note est retentée `recordRetries` fois (attente `recordRetryDelayMs`,
-  doublée à chaque essai) ; si elle échoue toujours, le journal le dit (« publié mais non
-  enregistré ») et le bilan sera renvoyé à l'expiration du bail.
+  redémarre : la table `pokemon_season_recaps` garde une ligne par saison (bornes, heure de
+  publication, statistiques en JSON), et le message se publie comme les autres messages publics du
+  bot, réessayé jusqu'à ce qu'il passe et jamais en double. Une rubrique dont la lecture en base
+  échoue est une panne : le bilan n'est ni publié amputé ni classé « rien à raconter », il est
+  retenté après une attente qui grandit à chaque essai (`retryMinutes` × le nombre d'essais).
 - Une visite au safari compte dans la saison où elle a **commencé** (`started_at`), telle qu'elle est au
   moment où le bilan est calculé : ses balls et son entrée, y compris les balls lancées après la fin de
   la saison par une visite encore en cours à l'ouverture de la génération.
@@ -342,7 +339,7 @@ Pour les administrateurs :
   nouvelles.
 - Les réglages sont dans `pokemon.seasonRecap` : `enabled`, `topSize` (5), `podiumSize` (3),
   `minThrowsForLuck` (30), `minLotteryDraws` (5), `minSpawnsForFleeRate` (5), `publishWithinHours`
-  (168), `retryMinutes` (10), `recordRetries` (3) et `recordRetryDelayMs` (500). `/admin saison` montre
+  (168) et `retryMinutes` (10) ; `recordRetries` et `recordRetryDelayMs` ne servent plus. `/admin saison` montre
   le bilan de la saison en cours avec les réglages du moment, et signale les rubriques qu'il n'a pas pu
   lire.
 - Trois choses sont suivies **à partir de la sortie de cette fonctionnalité** : les achats de la

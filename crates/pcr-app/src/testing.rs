@@ -68,6 +68,8 @@ pub fn at(s: &str) -> Timestamp {
 #[derive(Debug, Default)]
 pub struct FakeOutbox {
     pub posts: std::sync::Mutex<Vec<(i64, String, Vec<i64>)>>,
+    /// Les annonces encadrées : (salon, rôle appelé, annonce).
+    pub announcements: std::sync::Mutex<Vec<(i64, Option<i64>, crate::outbox::Announcement)>>,
     pub threads: std::sync::Mutex<Vec<(i64, String, String)>>,
     pub reminded: std::sync::Mutex<Vec<i64>>,
     /// Les rôles des membres du serveur ; les absents n'y sont plus.
@@ -89,6 +91,22 @@ impl FakeOutbox {
 }
 
 impl crate::outbox::Outbox for FakeOutbox {
+    fn announce(
+        &self,
+        channel: i64,
+        role: Option<i64>,
+        announcement: crate::outbox::Announcement,
+    ) -> crate::outbox::OutboxFuture<'_, ()> {
+        Box::pin(async move {
+            self.check()?;
+            self.announcements
+                .lock()
+                .expect("lock")
+                .push((channel, role, announcement));
+            Ok(())
+        })
+    }
+
     fn post(
         &self,
         channel: i64,

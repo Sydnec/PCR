@@ -49,7 +49,8 @@
   `MEMBER_UPDATE`, `Ctx::charm_roles` : les rôles surveillés de chacun, en cache). Vitrine :
   `pokemon/showcase.rs` (Mon aventure, clic droit › Vitrine, 🏆 de la fiche, `poke_showcase_share`),
   `showcase/render.rs` ; `/zarbi` : `commands/zarbi.rs`. `Edit::Image` (image jointe),
-  `Edit::Withdraw` (la réponse publique s'efface pour un refus privé).
+  `Edit::Withdraw` (la réponse publique s'efface pour un refus privé). Saisons : `pokemon/season.rs`
+  (rendu `season_recap`, `/admin saison`, encadré de l'annonce envoyée par `Outbox::announce`).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

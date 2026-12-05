@@ -35,6 +35,21 @@ pub trait Outbox: Send + Sync + std::fmt::Debug {
     /// Donne (`give`) ou reprend `role` à un membre, `reason` au journal d'audit. Un membre parti
     /// n'est pas une erreur : il n'y a plus de rôle à régler.
     fn set_role(&self, user: i64, role: i64, give: bool, reason: String) -> OutboxFuture<'_, ()>;
+    /// Une annonce encadrée (titre, texte, couleur) dans un salon ; seul `role` est appelé.
+    fn announce(
+        &self,
+        channel: i64,
+        role: Option<i64>,
+        announcement: Announcement,
+    ) -> OutboxFuture<'_, ()>;
+}
+
+/// Une annonce encadrée : l'ouverture d'une génération.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Announcement {
+    pub title: String,
+    pub body: String,
+    pub color: u32,
 }
 
 /// Les pages que lit le bot (saints du jour, tweets) ; un faux dans les tests.

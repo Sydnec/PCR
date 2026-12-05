@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use pcr_app::outbox::{Delivery, Outbox, OutboxFuture, Reminder};
+use pcr_app::outbox::{Announcement, Delivery, Outbox, OutboxFuture, Reminder};
 use pcr_core::reminders::created_label;
 use twilight_http::{Client, error::ErrorType, request::AuditLogReason as _};
 use twilight_model::{
@@ -241,6 +241,35 @@ impl Outbox for DiscordOutbox {
                 Err(error) => Err(error.to_string()),
                 Ok(_) => Ok(()),
             }
+        })
+    }
+
+    fn announce(
+        &self,
+        channel: i64,
+        role: Option<i64>,
+        announcement: Announcement,
+    ) -> OutboxFuture<'_, ()> {
+        Box::pin(async move {
+            let channel = channel_id(channel)?;
+            let components = crate::pokemon::season::announcement(role, &announcement);
+            // Seul le rôle des dresseurs est appelé.
+            let mentions = AllowedMentions {
+                roles: role
+                    .and_then(|role| u64::try_from(role).ok())
+                    .and_then(Id::<RoleMarker>::new_checked)
+                    .into_iter()
+                    .collect(),
+                ..AllowedMentions::default()
+            };
+            self.http
+                .create_message(channel)
+                .components(&components)
+                .flags(MessageFlags::IS_COMPONENTS_V2)
+                .allowed_mentions(Some(&mentions))
+                .await
+                .map_err(|e| e.to_string())?;
+            Ok(())
         })
     }
 }

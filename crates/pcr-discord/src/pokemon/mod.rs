@@ -19,6 +19,7 @@ pub(crate) mod fishing;
 pub(crate) mod lottery;
 pub(crate) mod pc;
 pub(crate) mod safari;
+pub(crate) mod season;
 pub(crate) mod sell;
 pub(crate) mod sheet;
 pub(crate) mod shop;
