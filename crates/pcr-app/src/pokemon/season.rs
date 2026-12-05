@@ -111,6 +111,7 @@ pub async fn announce_generations(app: &App, outbox: &dyn Outbox) -> Result<(), 
             title: opening::opened_title(generation),
             body: opening::opened_body(&config.pokemon, generation),
             color: OPENING_COLOR,
+            button: None,
         };
         if let Err(error) = outbox.announce(channel, role, announcement).await {
             tracing::error!(%error, generation, "generation announcement failed");

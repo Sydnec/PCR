@@ -135,3 +135,68 @@ async fn the_year_reads_its_tables_like_the_rules_say() {
     assert_eq!(year.best_ship, Some((vec![5, 6], 4)));
     t.close().await;
 }
+
+/// « Mon récap » : le bouton du récap public porte l'année, et chacun y lit ses chiffres, son rang
+/// départagé comme les podiums, sa chance seulement au-delà du seuil de lancers.
+#[tokio::test]
+async fn my_recap_tells_my_own_year() {
+    let t = TestApp::new("recap-mine", "2027-01-01T11:30:00Z").await;
+    let path = crate::stats::Stats::path(&t.app.instance.data_dir, 2026);
+    let db = pcr_db::StatsDb::open(&path).await.expect("stats");
+    sqlx::raw_sql(
+        "INSERT INTO message_stats (user_id, channel_id, day, count) VALUES
+           (3, 1, '2026-01-01', 5), (2, 1, '2026-01-01', 3), (2, 2, '2026-02-01', 2),
+           (1, 1, '2026-01-01', 1);
+         INSERT INTO word_stats (user_id, word, count) VALUES (2, 'salut', 4), (2, 'bonjour', 4);
+         INSERT INTO pokemon_stats (user_id, throws, catches, expected_catches, evolutions)
+           VALUES (1, 10, 9, 1.0, 0), (2, 30, 3, 6.5, 2);
+         INSERT INTO randomizabaise_stats (message_id, user_a, user_b, user_c, reaction_count)
+           VALUES (1, 5, 6, 2, 0);",
+    )
+    .execute(db.writer())
+    .await
+    .expect("rows");
+    db.close().await;
+
+    let public = year(&t.app, t.app.clock.now(), 2026)
+        .await
+        .expect("year")
+        .expect("told");
+    let button = public.button.expect("button");
+    assert_eq!(button.custom_id, "recap|mine|2026");
+    assert_eq!(rules::mine::year_of(&button.custom_id), Some(2026));
+
+    let Personal::Told(told) = mine(&t.app, 2026, 2).await.expect("mine") else {
+        panic!("told");
+    };
+    assert_eq!(told.title, "🎆 Ton année 2026");
+    assert!(
+        told.body.contains("5 messages, 1er du serveur"),
+        "#3 en a autant, mais un plus grand identifiant : {}",
+        told.body
+    );
+    assert!(told.body.contains("« bonjour » (4 fois)"));
+    assert!(
+        told.body
+            .contains("3 captures pour 30 lancers, 2e du serveur")
+    );
+    assert!(told.body.contains("🍂 3,5 captures de moins que prévu."));
+    assert!(told.body.contains("2 évolutions."));
+    assert!(told.body.contains("tiré au sort 1 fois"));
+
+    // #1 n'a lancé que 10 fois : sa chance se tait, comme dans le récap public.
+    let Personal::Told(first) = mine(&t.app, 2026, 1).await.expect("mine") else {
+        panic!("told");
+    };
+    assert!(!first.body.contains("prévu"), "{}", first.body);
+
+    assert_eq!(
+        mine(&t.app, 2026, 42).await.expect("mine"),
+        Personal::Silent("📭 Je n'ai aucune statistique à ton nom pour 2026.".to_owned())
+    );
+    assert_eq!(
+        mine(&t.app, 2020, 2).await.expect("mine"),
+        Personal::Silent("📭 Les statistiques de 2020 ne sont plus disponibles.".to_owned())
+    );
+    t.close().await;
+}

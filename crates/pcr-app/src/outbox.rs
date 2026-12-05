@@ -50,6 +50,15 @@ pub struct Announcement {
     pub title: String,
     pub body: String,
     pub color: u32,
+    /// Un bouton sous le texte, comme « Mon récap ».
+    pub button: Option<Button>,
+}
+
+/// Un bouton d'annonce : son libellé et son `custom_id`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Button {
+    pub label: String,
+    pub custom_id: String,
 }
 
 /// Les pages que lit le bot (saints du jour, tweets) ; un faux dans les tests.

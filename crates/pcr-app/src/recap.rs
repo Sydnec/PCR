@@ -1,12 +1,12 @@
 //! Le récap annuel (propre à la v2) : le 1er janvier à `annualRecap.hour` (heure de Paris), le
 //! bilan de l'année écoulée part dans le salon du récap. La tâche de calendrier le revendique une
 //! fois par année (`job_runs`) ; `/admin recap-annuel apercu` montre celui de l'année en cours,
-//! sans rien publier.
+//! sans rien publier. Son bouton « Mon récap » donne à chacun ses propres chiffres ([`mine`]).
 
 use jiff::Timestamp;
 use pcr_core::{
     clock::paris_date,
-    recap::{self as rules, Ranked, Year},
+    recap::{self as rules, Ranked, Year, mine},
     schedule::Schedule,
 };
 use pcr_db::DbError;
@@ -14,7 +14,7 @@ use pcr_db::DbError;
 use crate::{
     App,
     jobs::{Job, JobFuture},
-    outbox::{Announcement, Ports},
+    outbox::{Announcement, Button, Ports},
 };
 
 /// Coupée sans salon du récap, ou désactivée.
@@ -62,6 +62,10 @@ pub async fn year(app: &App, now: Timestamp, year: i16) -> Result<Option<Announc
         title: rules::title(year.year),
         body,
         color: rules::COLOR,
+        button: Some(Button {
+            label: mine::LABEL.to_owned(),
+            custom_id: mine::custom_id(year.year),
+        }),
     }))
 }
 
@@ -69,6 +73,54 @@ pub async fn year(app: &App, now: Timestamp, year: i16) -> Result<Option<Announc
 pub async fn preview(app: &App) -> Result<Option<Announcement>, DbError> {
     let now = app.clock.now();
     year(app, now, paris_date(now).year()).await
+}
+
+/// Ce que « Mon récap » répond.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Personal {
+    Told(Announcement),
+    /// Rien à montrer, et pourquoi.
+    Silent(String),
+}
+
+/// « Mon récap » : l'année `year` de `user`. La chance suit le même seuil de lancers que le récap du
+/// serveur, pour qu'un membre ne lise pas chez lui un chiffre que le récap public aurait tu.
+pub async fn mine(app: &App, year: i16, user: i64) -> Result<Personal, DbError> {
+    let min_throws = i64::from(app.game_config().annual_recap.min_throws_for_luck);
+    let Some(found) = app.stats.mine(app.clock.now(), year, user).await? else {
+        return Ok(Personal::Silent(mine::missing(year)));
+    };
+    let told = mine::Mine {
+        year,
+        messages: found.messages,
+        messages_rank: found.messages_rank,
+        word: found.word,
+        emoji: found.emoji,
+        reactions: found.reactions,
+        voice: found.voice,
+        longest_voice: found.longest_voice,
+        wagered: found.wagered,
+        max_win: found.max_win,
+        throws: found.throws,
+        catches: found.catches,
+        catches_rank: found.catches_rank,
+        luck: (found.throws >= min_throws).then_some(found.luck),
+        shinies: found.shinies,
+        legendaries: found.legendaries,
+        evolutions: found.evolutions,
+        trades: found.trades,
+        best_catch: found.best_catch,
+        ships: found.ships,
+    };
+    Ok(match mine::body(&told) {
+        Some(body) => Personal::Told(Announcement {
+            title: mine::title(year),
+            body,
+            color: rules::COLOR,
+            button: None,
+        }),
+        None => Personal::Silent(mine::nothing(year)),
+    })
 }
 
 /// La période est l'année du 1er janvier : on raconte la précédente.

@@ -2,7 +2,11 @@
 //! périmètre de l'année, aucune requête ne filtre de date. Les égalités se départagent par le plus
 //! petit identifiant, pour qu'un aperçu et la publication disent la même chose.
 
+mod mine;
+
 use sqlx::SqlitePool;
+
+pub use mine::{Mine, mine};
 
 use crate::{DbError, StatsDb};
 

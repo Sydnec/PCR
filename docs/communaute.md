@@ -73,6 +73,12 @@ n'apparaît pas, une année muette ne publie rien. Un bot arrêté à l'heure pu
 seule fois, s'il redémarre dans les `annualRecap.publishWithinDays` jours (7) ; au-delà, le récap est
 sauté. `/admin recap-annuel apercu` montre celui de l'année en cours. Propre à la v2.
 
+Sous le récap, le bouton **Mon récap** montre à chacun, en privé, ses propres chiffres de cette
+année-là : ses messages et son rang, son mot et son emoji préférés, ses réactions, son temps en vocal
+(et sa plus longue session), ses paris, ses captures et son rang, sa chance (au-delà du même seuil de
+lancers), sa capture la moins probable, ses évolutions et échanges, et ses tirages à
+`/randomizabaise`. Le bouton marche tant que le fichier de stats de l'année existe.
+
 ## Liens X et Instagram
 
 Un message du serveur qui contient un lien X (Twitter) ou un reel Instagram est republié avec leurs
