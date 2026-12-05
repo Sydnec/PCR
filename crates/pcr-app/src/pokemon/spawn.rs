@@ -166,7 +166,7 @@ fn available(id: u16, generation: u8) -> Result<&'static Species, UseCaseError> 
     }
 }
 
-pub(crate) fn channel(app: &App) -> Option<i64> {
+pub fn channel(app: &App) -> Option<i64> {
     app.instance
         .discord
         .pokemon_channel_id

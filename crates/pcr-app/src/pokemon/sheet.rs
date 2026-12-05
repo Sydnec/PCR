@@ -15,11 +15,10 @@ use pcr_core::pokemon::{
 };
 use pcr_db::{
     Conn, DbError, points,
-    pokemon::{
-        collection::{self, Owned},
-        spawn as spawns,
-    },
+    pokemon::{collection, spawn as spawns},
 };
+
+pub use pcr_db::pokemon::collection::Owned;
 
 use super::items::BallStock;
 use crate::{App, error::UseCaseError};
