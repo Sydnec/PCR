@@ -109,6 +109,8 @@ Puis active les mises à jour automatiques :
 sudo systemctl enable --now pcr-update.timer
 ```
 
+> Sur une machine qui a déjà son pare-feu (ufw…), ajoute `--no-firewall` : le nôtre efface ses règles et n'ouvre que le port 22. Ouvre alors toi-même le port du site au reverse proxy.
+
 > Si `--admin-net` est faux, les nouvelles connexions SSH sont refusées. La session en cours reste ouverte, et la console Proxmox permet toujours de corriger `/etc/nftables.conf`.
 
 Les changements de `deploy/` (scripts, unités) arrivent sur une VM en relançant `provision.sh` depuis un clone à jour. Les mises à jour du binaire, elles, sont automatiques.

@@ -3,7 +3,11 @@
 # risque (c'est aussi ainsi que les changements de deploy/ arrivent sur la VM).
 #
 #   provision.sh <dev|prod> --proxy-ip <IP du reverse proxy> --admin-net <CIDR SSH> [--port 8080]
+#                [--no-firewall]
 #
+# --no-firewall : machine partagée qui a déjà son pare-feu (ufw…). Le nôtre commence par
+# `flush ruleset` et n'ouvre que le port 22 : il effacerait ses règles et couperait un SSH sur un
+# autre port.
 # Ne touche jamais aux fichiers de /etc/pcr déjà présents (secrets et réglages de l'instance).
 set -euo pipefail
 
@@ -11,19 +15,20 @@ COSIGN_VERSION=v3.1.6
 COSIGN_SHA256=318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
 
 usage() {
-  echo "usage: $0 <dev|prod> --proxy-ip <IP> --admin-net <CIDR> [--port <port>]" >&2
+  echo "usage: $0 <dev|prod> --proxy-ip <IP> --admin-net <CIDR> [--port <port>] [--no-firewall]" >&2
   exit 2
 }
 
 env=${1:-}
 [[ "$env" == dev || "$env" == prod ]] || usage
 shift
-proxy_ip="" admin_net="" port=8080
+proxy_ip="" admin_net="" port=8080 firewall=true
 while [ $# -gt 0 ]; do
   case "$1" in
     --proxy-ip) proxy_ip=${2:-} && shift 2 ;;
     --admin-net) admin_net=${2:-} && shift 2 ;;
     --port) port=${2:-} && shift 2 ;;
+    --no-firewall) firewall=false && shift ;;
     *) usage ;;
   esac
 done
@@ -91,13 +96,17 @@ install -m 0644 "$here"/systemd/*.service "$here"/systemd/*.timer /etc/systemd/s
 # `pcr …` utilisable directement par l'admin (config par défaut : /etc/pcr/instance.toml).
 ln -sfn /opt/pcr/current/pcr /usr/local/bin/pcr
 
-echo "== firewall"
-sed -e "s#@ADMIN_NET@#$admin_net#" -e "s#@PROXY_IP@#$proxy_ip#" -e "s#@APP_PORT@#$port#" \
-  "$here/nftables.conf" >/etc/nftables.conf.new
-nft -c -f /etc/nftables.conf.new
-mv /etc/nftables.conf.new /etc/nftables.conf
-systemctl enable nftables
-nft -f /etc/nftables.conf
+if $firewall; then
+  echo "== firewall"
+  sed -e "s#@ADMIN_NET@#$admin_net#" -e "s#@PROXY_IP@#$proxy_ip#" -e "s#@APP_PORT@#$port#" \
+    "$here/nftables.conf" >/etc/nftables.conf.new
+  nft -c -f /etc/nftables.conf.new
+  mv /etc/nftables.conf.new /etc/nftables.conf
+  systemctl enable nftables
+  nft -f /etc/nftables.conf
+else
+  echo "== firewall skipped: allow tcp/$port from $proxy_ip in the existing firewall"
+fi
 
 echo "== services"
 systemctl daemon-reload
