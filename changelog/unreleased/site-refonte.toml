@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Nouveau look pour le site"
+description = "Le site change d'allure : les onglets et ton solde dans une colonne rouge (en bas de l'écran sur téléphone), une capture en grand sur sa scène, des boîtes PC comme de vraies boîtes. Dans la Boîte, coche plusieurs Pokémon pour les ranger, les verrouiller, les déverrouiller ou les revendre d'un coup."
+announce = false

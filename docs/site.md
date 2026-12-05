@@ -17,13 +17,29 @@ rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa
 | **Boutique** | Les balls spéciales (Appât Ball, Catalyseur Ball), comme la Boutique du Centre Pokémon : prix, effet, ce que tu en as sur le maximum, ce que tu en as acheté aujourd'hui sur le quota du jour, et l'achat par quantité. L'onglet n'apparaît qu'à l'ouverture de la 2ᵉ génération. Sur la Capture, toutes les balls s'affichent d'un coup, sans le bouton **Balls spéciales** de Discord, dans le même ordre : les ordinaires, la Master Ball, puis ces balls. |
 | **Sac** | Le solde et les objets. Un objet qui se revend montre son prix à l'unité et un bouton **Revendre** : on choisit la quantité, le total s'affiche avant de confirmer, comme le menu **💰 Revendre un objet** du Sac sur Discord. |
 | **Œuf** | L'œuf qui couve, ou le formulaire pour en **pondre** un. |
+| **Échanges** | Les offres encore ouvertes : celles qui t'attendent (l'onglet en porte le compte), celles ouvertes à tous et les tiennes, chacune avec ce que chaque côté donne et son échéance. On y **accepte**, **refuse**, **annule** ou **contre-propose** comme avec les boutons du message de l'offre, et on y **propose un échange** : avec qui (ou ouvert à tous), ce que tu donnes (un Pokémon de ta boîte, des points, un objet de ton sac) et ce que tu demandes (une espèce, des points, un objet, ou « à son choix » pour une offre ouverte à tous). Voir [Échanges](#échanges). |
 | **Vitrine** | Ta vitrine, comme `/pk vitrine` : les Pokémon que tu exposes, à ranger en glissant l'un sur l'autre (ou « Déplacer » puis la place voulue, au doigt) ou à retirer. Les vitrines des autres se regardent dans **Dresseurs**. Un Pokémon s'expose depuis sa fiche dans la boîte, avec l'étoile. La publier dans un salon se fait sur Discord. |
 | **Dresseurs** | Tous les dresseurs — ceux qui ont au moins un Pokémon —, du plus grand Pokédex au plus petit, avec une recherche. Un clic ouvre le profil : son **Pokédex** et sa **vitrine**. Rien que de la lecture, que Discord montre aussi avec un membre (`/pokedex membre:`, clic droit › Pokédex, `/pk vitrine voir`). Le dresseur et l'onglet ouverts sont dans l'adresse (`/dresseurs?user=…&onglet=vitrine`), pour partager un lien. |
 | **Infos** | Les règles en bref, rangées par thème avec un sommaire : gagner des points (points, loterie), attraper (apparitions et raretés, chances de capture par ball et par difficulté, boutique, Charme Chroma), safari et pêche (cannes et leurs prises les plus probables), faire grandir sa collection (starter de génération, évolution, œufs, verrou, objets), échanger et revendre, et les commandes `/pk` par thème. Chaque carte donne d'abord ses chiffres clés, puis le détail. Une génération programmée est annoncée avec sa date ; ses règles (pêche, boutique, starter) n'apparaissent qu'à son ouverture. Chaque chiffre vient des réglages en cours. |
 
 Le site ne fait rien que Discord ne fasse pas : tout reste faisable avec `/pk`, sauf le rangement
 du PC (places, noms des boîtes, surnoms), réservé au site parce qu'il ne change rien au jeu. Il ne
-gère pas encore les échanges, la loterie ni Métamorph comme joker d'évolution, qui se font sur
+gère pas encore la loterie ni Métamorph comme joker d'évolution, qui se font sur Discord.
+
+Sur un écran large, les onglets et ton porte-monnaie (solde et balls en poche) tiennent dans une
+colonne rouge à gauche, réduite à leurs pictogrammes sur un écran moyen ; sur un téléphone, le
+porte-monnaie reste en haut et les onglets passent en barre en bas de l'écran.
+
+## Échanges
+
+Ce sont **les mêmes offres** que dans le salon : une offre proposée sur le site s'y publie comme
+celles de Discord (dans le salon Pokémon), et une offre traitée d'un côté l'est de l'autre. Le
+formulaire passe par le brouillon de Discord, donc par les mêmes contrôles et les mêmes refus
+(stock, verrou, dernier de l'espèce, solde du destinataire, offre identique déjà ouverte) ; refusée,
+l'offre ne part pas. Proposer ne débite rien : c'est l'acceptation qui déplace points, objets et
+Pokémon, **tout d'un bloc ou rien**. Une offre qui demande une espèce sans désigner l'individu fait
+choisir, à l'acceptation, lequel part (jamais un verrouillé ni le dernier). Une offre « à son
+choix » ne s'accepte pas telle quelle : on y répond par une proposition, comme avec le bouton
 Discord.
 
 ## Capture
@@ -91,11 +107,18 @@ parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note so
   filtres s'ouvrent sous le bouton « Filtres » et restent dans l'adresse. Sur un écran large, la
   recherche, les outils (sélection, rang de la boîte) et leurs bandeaux tiennent dans une colonne à
   droite de la boîte ; sur un téléphone, ils passent au-dessus.
-- **Ranger plusieurs Pokémon** : « Sélectionner plusieurs », puis toucher les Pokémon à cocher, dans
+- **Agir sur plusieurs Pokémon** : « Sélectionner plusieurs », puis toucher les Pokémon à cocher, dans
   une ou plusieurs boîtes — ou « Toute la boîte », ou « Tout sélectionner » sur les résultats d'une
-  recherche —, choisir la boîte et « Ranger ». Ils prennent ses cases libres, dans l'ordre où ils
-  étaient rangés, puis **débordent dans les boîtes suivantes**, archivées exceptées ; ceux qui y
-  sont déjà restent. Faute de place jusqu'au plafond, rien ne bouge et le refus donne les chiffres.
+  recherche. Une barre reste collée en bas de l'écran avec le compte et les actions groupées :
+  - **Ranger** dans la boîte choisie : ils prennent ses cases libres, dans l'ordre où ils étaient
+    rangés, puis **débordent dans les boîtes suivantes**, archivées exceptées ; ceux qui y sont déjà
+    restent. Faute de place jusqu'au plafond, rien ne bouge et le refus donne les chiffres.
+  - **Verrouiller** ou **Déverrouiller** les cochés d'un coup.
+  - **Revendre** : le bouton dit ce que rapporteraient ceux qui peuvent partir (ni verrouillés, ni
+    derniers de leur espèce), à confirmer. Chacun part par le chemin de la revente : un refus n'arrête
+    pas les autres, et le message dit combien sont restés et pourquoi.
+  - **Échanger**, avec un seul Pokémon coché (et pas verrouillé) : le formulaire d'offre s'ouvre, ce
+    Pokémon déjà dans « Tu donnes ».
 - **Déplacer une boîte** : « Déplacer la boîte » puis son nouveau rang. Elle y part **entière**, avec
   son nom, son archivage et ses Pokémon (chacun garde sa case), et celles d'entre les deux se
   décalent d'un cran, comme des onglets.

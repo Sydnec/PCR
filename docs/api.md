@@ -68,6 +68,7 @@ Toutes les réponses sont en JSON. `:userId` vaut `me` ou un identifiant Discord
 | `GET /api/spawn` 🔒 | `{ refreshSeconds, cooldownSeconds, pausedUntil, wallet, safari, spawn, fishing, last, drops }` — l'apparition du salon. `spawn.charm` (ou `null`) : elle ne brille que pour les porteurs du Charme Chroma de sa génération (`label`, `image`, `mine` : le visiteur en est un, et `spawn.shiny` est alors vrai pour lui) |
 | `GET /api/events` 🔒 | Flux SSE (nouveau en v2) : un événement `refresh`, sans donnée, après chaque changement public (apparition, lancer, capture, fuite, objet au sol, parc, échanges, paris). La page relit alors ses routes ; la relecture périodique reste le secours. Le flux se ferme à l'arrêt du serveur, et le navigateur se reconnecte seul |
 | `GET /api/safari` 🔒 | `{ offer, visit }` — ce que le dresseur peut faire du parc, et sa visite en cours (`null` sinon) |
+| `GET /api/me/trades` 🔒 | `{ trades, canPropose, expiryHours }` (nouveau en v2) — les offres encore ouvertes qui te regardent, les plus récentes d'abord : `{ id, from, to, openOffer, offer, request, status, expiresAt, counterOf, needsChoice, mine, forMe, evolutions }`. Un côté : `{ kind, text }` avec `kind` `pokemon` (`speciesId`, `pokemonId`, `shiny`, `sex`, `form`, `fertile`), `points` (`amount`), `item` (`key`, `label`, `quantity`) ou `open` |
 | `GET /api/me/pc` 🔒 | `{ slotsPerBox, columns, maxBoxes, boxNameLength, nicknameLength, boxes, pokemon }` — la boîte PC ; chaque boîte porte `archived` |
 | `GET /api/admin/config` 🔑 | `{ status, tree }` — la configuration en arbre ; `status` : `{ ok, reason? }`, `reason` nommant les surcharges en base écartées |
 | `GET /api/admin/points?days` 🔑 | `{ from, to, times, trainers: [{ id, name, balance, values }] }` — la courbe des soldes : `values[i]` est le solde à `times[i]` (240 intervalles ; avant son premier mouvement, le solde d'avant, 0 pour un nouveau venu), du plus riche au plus pauvre. `days` (1 à 3650) borne la période ; sans lui, tout le journal |
@@ -156,6 +157,10 @@ ou par un groupe `{ "speciesId": 25, "isShiny": false, "sex": "F" }` — les deu
 | `POST /api/me/showcase` | `{ pokemonId, shown, place? }` | la vitrine (comme `GET …/showcase`) — `shown` vrai l'expose (au bout, ou à la place `place`), faux le retire ; 409 si la vitrine est pleine ou s'il n'y est pas |
 | `POST /api/me/showcase/order` | `{ order }` (identifiants, dans l'ordre voulu) | la vitrine — seuls les Pokémon encore exposés bougent |
 | `POST /api/me/pokemon/:id/lock` | `{ locked }` (booléen) | `{ id, locked }` — verrouillé, il ne part plus (ni revente, ni échange, ni sacrifice) |
+| `POST /api/me/trades` | `{ to, give, get, counterOf? }` — `to` : un identifiant (`null` : ouvert à tous) ; un côté : `{ kind: "pokemon", pokemonId }` (à donner) ou `{ kind: "pokemon", speciesId, pokemonId? }` (à recevoir), `{ kind: "points", amount }`, `{ kind: "item", key, quantity }`, `{ kind: "open" }` | `{ sent, to, counter }` (nouveau en v2) — par le brouillon de Discord ; un refus est un `409` avec son texte, et rien n'est enregistré |
+| `POST /api/me/trades/:id/accept` | `{ pokemonId? }` | `{ done, message }`, ou `{ choose: { speciesId, choices } }` quand l'offre laisse choisir l'individu à donner (nouveau en v2) — tout d'un bloc : `409` et rien de débité si un côté manque |
+| `POST /api/me/trades/:id/decline` | `{}` | `{ status }` (nouveau en v2) — le destinataire refuse |
+| `POST /api/me/trades/:id/cancel` | `{}` | `{ status }` (nouveau en v2) — l'auteur retire son offre |
 | `POST /api/admin/config` 🔑 | `{ path, value }` | `{ path, before, after }` — comme `/admin config` |
 
 Un lancer répond toujours `200` : un raté ou un « trop tard » sont des issues du jeu, pas des

@@ -1,0 +1,4 @@
+type = "feature"
+name = "Les échanges sur le site"
+description = "Un onglet Échanges sur le site : les offres qui t'attendent, celles ouvertes à tous et les tiennes. Accepte, refuse, contre-propose ou propose un échange, et retrouve-le dans le salon comme les autres."
+announce = false
