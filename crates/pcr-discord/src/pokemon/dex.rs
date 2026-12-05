@@ -183,7 +183,8 @@ fn panel(dex: &Dex, name: &str) -> Component {
     let list = if dex.entries.is_empty() {
         "Aucune espèce ne correspond à ces filtres.".to_owned()
     } else {
-        dex.entries.iter().map(line).collect::<Vec<_>>().join("\n")
+        let cells: Vec<String> = dex.entries.iter().map(line).collect();
+        format!("```\n{}\n```", format::columns(&cells, COLUMNS))
     };
     // La légende ne s'affiche que sur les pages qui portent un repère : elle n'a rien à expliquer
     // sur les quatre cinquièmes du Pokédex.
@@ -214,21 +215,21 @@ fn plural(count: usize) -> &'static str {
     if count > 1 { "s" } else { "" }
 }
 
-/// Une espèce : son numéro, possédée ou non, son nom (affiché même manquante : on veut savoir quoi
-/// chasser), 🔒 ou 🥚, puis ses exemplaires en trop et ses shiny.
+/// Deux colonnes : trois débordent d'un écran de téléphone, où un bloc de code ne se replie pas
+/// proprement.
+const COLUMNS: usize = 2;
+
+/// Une espèce : son numéro, possédée (✅) ou non (❔), son nom (affiché même manquante : on veut
+/// savoir quoi chasser), 🔒 ou 🥚, puis ses exemplaires en trop et ses shiny. En bloc de code, pour
+/// que les colonnes s'alignent : pas de gras, la coche dit ce qui est possédé.
 fn line(entry: &Entry) -> String {
     let species = entry.species;
+    let status = if entry.owned.any() { "✅" } else { "❔" };
+    let mut text = format!("{} {status} {}", dex_number(species), species.name);
     let mark = entry.obtention.mark();
-    let mark = if mark.is_empty() {
-        String::new()
-    } else {
-        format!(" {mark}")
-    };
-    let number = dex_number(species);
-    if !entry.owned.any() {
-        return format!("`{number}` ❔ {}{mark}", species.name);
+    if !mark.is_empty() {
+        let _ = write!(text, " {mark}");
     }
-    let mut text = format!("`{number}` ✅ **{}**{mark}", species.name);
     if entry.owned.normal > 1 {
         let _ = write!(text, " ×{}", format::number(entry.owned.normal));
     }
