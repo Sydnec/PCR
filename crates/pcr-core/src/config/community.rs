@@ -37,6 +37,9 @@ section! {
         /// Le refus d'accès d'un membre parti est retenu ce temps-là, pour ne pas interroger Discord à
         /// chaque requête ; un membre revenu entre au plus tard après ce délai.
         access_denial_cache_seconds "accessDenialCacheSeconds": u32 = 60,
+        /// Un accès accordé est retenu ce temps-là : le bot v2 ne garde pas les membres en cache, et
+        /// un membre privé du rôle perd le site au plus tard après ce délai.
+        access_cache_seconds "accessCacheSeconds": u32 = 60,
         /// Cadence de relecture de l'apparition en cours par l'onglet Capture (secours du SSE).
         spawn_refresh_seconds "spawnRefreshSeconds": u32 = 3,
     }

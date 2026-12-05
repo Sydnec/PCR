@@ -39,6 +39,8 @@ rand = { version = "0.10.4", default-features = false, features = ["std", "std_r
 # Les images que dessine le bot (vitrine, /zarbi) : lire les illustrations, écrire la grille.
 png = "0.18.0"
 regex = "1.13.2"
+# Le site : jetons de session aléatoires et leur empreinte SHA-256 (déjà tirée par rustls).
+ring = "0.17.14"
 # preserve_order : les réglages de jeu se listent dans leur ordre de déclaration, comme en v1.
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
@@ -53,6 +55,8 @@ futures-util = { version = "0.3.34", default-features = false, features = ["std"
 # en v1 ; déjà tirée par url).
 unicode-normalization = "0.1.26"
 tower-http = { version = "0.7.1", features = ["trace", "timeout"] }
+# Les tests du site appellent le routeur sans réseau (déjà tirée par axum).
+tower = { version = "0.5.3", features = ["util"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 twilight-cache-inmemory = "0.18.0"

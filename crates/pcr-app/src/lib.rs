@@ -24,6 +24,7 @@ pub mod randomizabaise;
 pub mod reactions;
 pub mod redistribution;
 pub mod reminders;
+pub mod site;
 pub mod stats;
 #[cfg(test)]
 mod testing;

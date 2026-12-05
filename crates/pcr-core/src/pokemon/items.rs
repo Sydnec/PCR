@@ -18,6 +18,21 @@ pub struct CatalogueItem<'a> {
     pub sprite: Option<&'a str>,
 }
 
+/// Les images des objets (dépôt de sprites de PokéAPI), comme en v1.
+const IMAGE_BASE: &str = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items";
+
+/// L'image d'un objet sur le site, `None` sans sprite ou pour un nom qui n'en est pas un (il finirait
+/// dans une adresse).
+pub fn image_url(sprite: Option<&str>) -> Option<String> {
+    sprite
+        .filter(|s| {
+            !s.is_empty()
+                && s.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        })
+        .map(|s| format!("{IMAGE_BASE}/{s}.png"))
+}
+
 /// L'icône d'un objet qui n'en a pas, ni sa ball.
 const DEFAULT_EMOJI: &str = "📦";
 

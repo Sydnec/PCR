@@ -2,7 +2,7 @@
 //! journalise.
 
 use pcr_core::refusal::Refusal;
-use pcr_db::DbError;
+pub use pcr_db::DbError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum UseCaseError {

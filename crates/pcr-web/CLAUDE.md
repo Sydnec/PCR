@@ -1,6 +1,11 @@
 # pcr-web — site et API (axum)
 
-- `router(app)` assemble les routes ; `serve` arrête proprement à l'arrêt du bot.
+- `Site` (état partagé : `App`, port `Discord`, caches d'accès et d'écritures) ; `router(site)` assemble
+  `/healthz`, `api::routes()` et le front (`assets`, embarqué par `build.rs`). `serve` arrête proprement.
+- Extracteurs : `auth::Member` (session + accès revérifié), `auth::Admin` (403 sinon), `guard::Write<T>`
+  (Origin, JSON, limite par minute, 16 Ko). Erreurs : `error::ApiError` → `{ "error" }`.
+- Sessions : jeton aléatoire en cookie, empreinte en base (`pcr_app::site`). Discord derrière le trait
+  `discord::Discord` (faux dans `tests/site.rs`).
 - `/healthz` : HTTP + base uniquement (Discord est signalé, jamais bloquant) ; c'est ce que vérifie le
   script de déploiement avant de garder une version.
 - P6 : routes aux **formes JSON v1** (`docs/api.md`, `git show origin/main:modules/web/api.js`), OAuth2

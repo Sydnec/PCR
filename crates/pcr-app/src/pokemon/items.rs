@@ -22,6 +22,8 @@ pub struct BallStock {
     pub key: &'static str,
     pub label: String,
     pub emoji: String,
+    /// L'image du site (`None` sans sprite).
+    pub image: Option<String>,
     pub count: i64,
 }
 
@@ -44,6 +46,7 @@ fn balls_in(config: &Pokemon, rows: &[(String, i64)]) -> Vec<BallStock> {
                 key: item.key,
                 label: item.label.to_owned(),
                 emoji: item.emoji.to_owned(),
+                image: items::image_url(item.sprite),
                 count,
             })
         })
