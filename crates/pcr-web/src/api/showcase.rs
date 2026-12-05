@@ -1,4 +1,4 @@
-//! La vitrine d'un dresseur et la page Dresseurs.
+//! La vitrine d'un dresseur, la ranger depuis le site, et la page Dresseurs.
 
 use std::collections::HashMap;
 
@@ -9,8 +9,12 @@ use axum::{
 use pcr_app::pokemon::{dex, pc::Boxed, showcase};
 use serde_json::{Value, json};
 
-use super::collection::{individual_json, target};
-use crate::{Site, auth::Member, error::ApiError, trainers};
+use super::{
+    collection::{individual_json, target},
+    pc::{integer, strict_integer},
+    throw::positive_id,
+};
+use crate::{Site, auth::Member, error::ApiError, guard::Write, trainers};
 
 /// La vitrine de `user` telle que le site la montre.
 pub async fn showcase_json(site: &Site, viewer: i64, user: i64) -> Result<Value, ApiError> {
@@ -64,4 +68,56 @@ pub async fn trainers(State(site): State<Site>, _member: Member) -> Result<Json<
     Ok(Json(
         json!({ "dexSize": ranking.total, "trainers": trainers }),
     ))
+}
+
+/// `POST /api/me/showcase` : exposer un Pokémon (`shown`, à la place `place` s'il y en a une) ou le
+/// retirer, comme `/pk vitrine`. Rend la vitrine telle que la base la voit ensuite.
+pub async fn change(
+    State(site): State<Site>,
+    write: Write<Value>,
+) -> Result<Json<Value>, ApiError> {
+    let body = &write.body;
+    let id = positive_id(body.get("pokemonId"))
+        .ok_or_else(|| ApiError::bad_request("pokemonId invalide."))?;
+    let shown = body
+        .get("shown")
+        .and_then(Value::as_bool)
+        .ok_or_else(|| ApiError::bad_request("shown : true ou false."))?;
+    let place = match body.get("place") {
+        None => None,
+        value => Some(
+            integer(value)
+                .and_then(|place| usize::try_from(place).ok())
+                .filter(|place| *place >= 1)
+                .ok_or_else(|| ApiError::bad_request("place : un entier à partir de 1."))?,
+        ),
+    };
+    let user = write.member.id;
+    if shown {
+        showcase::expose(&site.app, user, id, place).await?;
+    } else {
+        showcase::withdraw(&site.app, user, id).await?;
+    }
+    Ok(Json(showcase_json(&site, user, user).await?))
+}
+
+/// `POST /api/me/showcase/order` : les identifiants dans l'ordre voulu ; seuls les Pokémon encore
+/// exposés bougent.
+pub async fn order(State(site): State<Site>, write: Write<Value>) -> Result<Json<Value>, ApiError> {
+    let invalid = || ApiError::bad_request("order : la liste des Pokémon exposés, dans l'ordre.");
+    let slots = pcr_core::pokemon::showcase::slots(&site.app.game_config().pokemon);
+    let list = write
+        .body
+        .get("order")
+        .and_then(Value::as_array)
+        .filter(|list| !list.is_empty() && list.len() <= slots)
+        .ok_or_else(invalid)?;
+    let ids = list
+        .iter()
+        .map(|id| strict_integer(Some(id)).filter(|id| *id > 0))
+        .collect::<Option<Vec<_>>>()
+        .ok_or_else(invalid)?;
+    let user = write.member.id;
+    showcase::order(&site.app, user, &ids).await?;
+    Ok(Json(showcase_json(&site, user, user).await?))
 }

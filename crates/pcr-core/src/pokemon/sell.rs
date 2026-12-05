@@ -51,6 +51,12 @@ pub const UNKNOWN_SPECIES: &str = "❌ Espèce inconnue.";
 /// Une panne : la transaction a été annulée, rien n'est parti.
 pub const FAILED: &str = "❌ Erreur base de données, rien n'a été vendu.";
 
+/// Une panne au milieu d'une revente par lot (le récapitulatif du parc) : ce qui est déjà vendu
+/// l'est pour de bon, ce Pokémon-ci et les suivants restent.
+pub fn not_sold(id: i64) -> String {
+    format!("Erreur base de données : #{id} n'a pas été revendu.")
+}
+
 /// Une espèce ou un objet qui n'a pas de prix.
 pub fn not_for_sale(name: &str) -> String {
     format!("❌ **{name}** ne se revend pas.")

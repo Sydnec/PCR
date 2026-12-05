@@ -13,6 +13,7 @@ mod me;
 mod pc;
 mod rules;
 mod safari;
+mod sell;
 mod shop;
 mod showcase;
 mod spawn;
@@ -56,8 +57,14 @@ pub fn routes() -> Router<Site> {
         .route("/api/me/pokemon/{pokemon}/lock", post(pc::lock))
         .route("/api/me/pokemon/{pokemon}/nickname", post(pc::nickname))
         .route("/api/users/{user}/showcase", get(showcase::view))
+        .route("/api/me/showcase", post(showcase::change))
+        .route("/api/me/showcase/order", post(showcase::order))
         .route("/api/trainers", get(showcase::trainers))
         .route("/api/shop", get(shop::view))
+        .route("/api/shop/buy", post(shop::buy))
+        .route("/api/me/sell", post(sell::pokemon))
+        .route("/api/me/sell-many", post(sell::many))
+        .route("/api/me/sell-item", post(sell::item))
         .route("/api/spawn", get(spawn::spawn))
         .route("/api/safari", get(safari::view))
         .route("/api/safari/enter", post(safari::enter))

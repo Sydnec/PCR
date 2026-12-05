@@ -263,3 +263,33 @@ async fn an_item_quantity_must_be_positive() {
     );
     t.close().await;
 }
+
+#[tokio::test]
+async fn a_lot_keeps_what_sold_before_a_failure_and_stops_there() {
+    let t = TestApp::new("sell-many", NOW).await;
+    for id in 1..=4 {
+        give(&t, id, ASH, PIDGEY, if id == 2 { "locked" } else { "" }).await;
+    }
+    give(&t, 9, MISTY, PIDGEY, "").await;
+    // La panne frappe après la première vente : #1 part, le reste du lot n'est pas tenté.
+    t.sql(
+        "CREATE TRIGGER panne BEFORE INSERT ON points_log
+         WHEN (SELECT COUNT(*) FROM pokemon_sales) >= 1
+         BEGIN SELECT RAISE(ABORT, 'panne'); END;",
+    )
+    .await;
+    let report = many(&t.app, ASH, &[9, 1, 2, 1, 3]).await;
+    assert_eq!(report.sold, [1]);
+    assert!(report.failed);
+    assert_eq!(
+        report.refused,
+        [
+            (9, "❌ Le Pokémon #9 n'est pas dans cette boîte.".to_owned()),
+            (2, rules::locked(2)),
+            (3, rules::not_sold(3)),
+        ]
+    );
+    assert_eq!(report.points, balance(&t, ASH).await);
+    assert_eq!(ids(&t, ASH).await, "2,3,4");
+    t.close().await;
+}

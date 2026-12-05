@@ -39,7 +39,8 @@ impl ApiError {
 
     /// Le jeu refuse (dernier exemplaire, solde insuffisant…) : le texte du refus.
     pub fn refused(message: impl Into<String>) -> Self {
-        Self::new(StatusCode::CONFLICT, message)
+        let message = message.into();
+        Self::new(StatusCode::CONFLICT, site_text(&message))
     }
 
     pub fn not_found() -> Self {
@@ -64,6 +65,12 @@ impl ApiError {
             "Discord ne répond pas, réessaie dans un instant.",
         )
     }
+}
+
+/// Un texte du jeu tel que le site le montre : les refus portent une croix sur Discord, que la v1
+/// ajoutait au moment de répondre ; le site les recevait sans, et les affiche dans ses propres toasts.
+pub fn site_text(text: &str) -> &str {
+    text.strip_prefix("❌ ").unwrap_or(text)
 }
 
 impl IntoResponse for ApiError {

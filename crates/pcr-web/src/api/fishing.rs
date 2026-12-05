@@ -6,13 +6,18 @@ use pcr_app::{App, error::UseCaseError, pokemon::fishing};
 use pcr_core::pokemon::fishing as rules;
 use serde_json::{Value, json};
 
-use crate::{Site, error::ApiError, guard::Write};
+use crate::{
+    Site,
+    error::{ApiError, site_text},
+    guard::Write,
+};
 
 pub async fn cast(State(site): State<Site>, write: Write<Value>) -> Result<Json<Value>, ApiError> {
     let Some(rod) = write.body.get("rod").and_then(Value::as_str) else {
         return Err(ApiError::bad_request("rod manquante."));
     };
-    let refused = |message: &str| json!({ "ok": false, "message": message, "price": null });
+    let refused =
+        |message: &str| json!({ "ok": false, "message": site_text(message), "price": null });
     Ok(Json(
         match fishing::cast(&site.app, write.member.id, rod, &mut App::rng()).await {
             Ok(fishing::Cast::Bitten { price, .. }) => {

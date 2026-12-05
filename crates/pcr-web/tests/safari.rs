@@ -158,10 +158,7 @@ async fn a_finished_visit_shares_its_recap_once() {
     assert_eq!(twice.status(), StatusCode::CONFLICT);
     let twice = json_of(twice).await;
     assert_eq!(twice["shared"], true);
-    assert_eq!(
-        twice["error"],
-        pcr_core::pokemon::safari::text::ALREADY_SHARED
-    );
+    assert_eq!(twice["error"], "Ce bilan a déjà été partagé.");
 }
 
 #[tokio::test]
@@ -176,6 +173,6 @@ async fn a_closed_park_cannot_be_entered() {
     assert_eq!(closed.status(), StatusCode::CONFLICT);
     assert_eq!(
         json_of(closed).await["error"],
-        pcr_core::pokemon::safari::text::PARK_CLOSED
+        "Ce parc safari a fermé ses portes."
     );
 }
