@@ -26,7 +26,10 @@ une heure creuse, hors événement (parc safari ouvert, pari en cours de résolu
    git clone --depth 1 -b dev https://github.com/Sydnec/PCR /tmp/pcr
    sudo /tmp/pcr/deploy/provision.sh prod --proxy-ip <IP du proxy> --admin-net <réseau d'admin>
    ```
-   **Ne lance pas encore** `pcr-update.timer` : la v2 ne doit pas démarrer avant le jour J.
+   **Ne lance pas encore** `pcr-update.timer` : la v2 ne doit pas démarrer avant le jour J. Ne
+   relance pas non plus `provision.sh` d'ici là : sur une VM déjà configurée, il active ce timer.
+   Un `--admin-net` faux coupe les nouvelles connexions SSH : garde ta session ouverte et vérifie
+   d'en ouvrir une seconde avant de fermer la première.
 3. **Réglages repris du `.env` v1**, copié sur la VM prod (`scp`, jamais dans git) :
    ```bash
    sudo /tmp/pcr/deploy/env-from-v1.sh ~/pcr-v1.env --env prod --proxy-ip <IP du proxy>
@@ -83,7 +86,7 @@ Sur la VM prod :
    sudo install -d -o pcr -g pcr /var/lib/pcr/v1
    sudo install -o pcr -g pcr -m 0640 ~/v1/* /var/lib/pcr/v1/
    sudo runuser -u pcr -- /usr/local/lib/pcr-migrate --config /etc/pcr/instance.toml migrate-v1 /var/lib/pcr/v1
-   less /var/lib/pcr/migrate-v1-report.txt
+   sudo less /var/lib/pcr/migrate-v1-report.txt
    ```
    `migrate-v1` reprend le `botdata-<année>.db` de l'année en cours à Paris (`--year` pour une
    autre, par exemple une bascule début janvier). Un `ÉCART` dans le rapport : **stop**, on revient à

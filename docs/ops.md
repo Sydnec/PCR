@@ -212,14 +212,17 @@ préférence bot v1 arrêté, copie-les sur dev, puis :
 ```bash
 sudo install -d -o pcr -g pcr /var/lib/pcr/v1
 sudo install -o pcr -g pcr -m 0640 points.db botdata-2026.db config.json /var/lib/pcr/v1/
-sudo systemctl stop pcr
+# Sinon pcr-update relance le bot en pleine conversion.
+sudo systemctl stop pcr-update.timer pcr
 sudo mv /var/lib/pcr/pcr.db /var/lib/pcr/pcr.db.avant-migrate-v1
 sudo rm -f /var/lib/pcr/pcr.db-wal /var/lib/pcr/pcr.db-shm /var/lib/pcr/stats-2026.db
 sudo runuser -u pcr -- /opt/pcr/current/pcr --config /etc/pcr/instance.toml migrate-v1 /var/lib/pcr/v1
-less /var/lib/pcr/migrate-v1-report.txt
-sudo systemctl start pcr
+sudo less /var/lib/pcr/migrate-v1-report.txt
+sudo systemctl start pcr pcr-update.timer
 ```
 
+- `/var/lib/pcr` n'est lisible que par `pcr` : un joker (`*`) dedans se développe dans ton shell,
+  qui ne voit rien. Passe par `sudo sh -c 'rm -f /var/lib/pcr/…*'`, et lis le rapport avec `sudo`.
 - `migrate-v1` lit des copies des fichiers v1, refuse un schéma v1 qui n'est pas celui de la v1 gelée
   (v1.22.3) et ne remplace jamais une base v2 existante. En cas d'échec, rien n'est écrit ; l'erreur
   nomme la table et la contrainte qu'une ligne v1 viole. Une seule conversion à la fois (dossier de
