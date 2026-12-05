@@ -110,7 +110,7 @@ pub(super) async fn page_of(
 /// La boîte : son titre (avec l'espèce et son image quand elle filtre), une ligne par Pokémon, les
 /// pages, le filtre, le retour à l'aventure, et le menu des fiches. Chacun voit la même boîte : seule
 /// la fiche d'un Pokémon distingue son propriétaire.
-fn panel(config: &GameConfig, found: &BoxPage, name: &str) -> Component {
+pub(crate) fn panel(config: &GameConfig, found: &BoxPage, name: &str) -> Component {
     let mut title = format!("### 📦 Boîte de {name}");
     if let Some(species) = found.species {
         let _ = write!(title, " — {}", species.name);

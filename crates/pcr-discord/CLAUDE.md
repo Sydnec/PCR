@@ -76,6 +76,8 @@
 - `messages.rs` : chaque message d'un membre (pas d'un bot, MP compris) → `pcr_app::points::on_message` ;
   ceux du serveur seulement → `pcr_app::pokemon::spawn::on_message` et `pcr_app::pokemon::eggs::on_message`.
 - `announce.rs` : au premier READY, annonce de version (prod) ou aperçu des fragments en attente (dev).
+- `panels_test.rs` : chaque panneau rendu sur une base remplie passe la validation de twilight (ajouter
+  tout nouveau panneau).
 - `public_messages.rs` : le port d'écriture des messages publics. Un type de message = un rendu dans
   `renderer()`, qui relit la base au moment d'écrire et désigne les rôles qu'il peut appeler (`Rendered`) :
   toute autre mention reste muette ; codes Discord « disparu » repris de la v1.

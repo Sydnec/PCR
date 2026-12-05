@@ -134,7 +134,7 @@ fn describe(app: &App, touch: &Touch) -> String {
 }
 
 /// Les cannes : une ligne chacune, la règle du jeu, la touche en attente ; un bouton par canne qu'on a.
-fn panel(view: &View) -> Component {
+pub(crate) fn panel(view: &View) -> Component {
     let lines: Vec<String> = view
         .rods
         .iter()

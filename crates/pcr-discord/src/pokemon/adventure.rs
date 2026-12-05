@@ -58,7 +58,7 @@ async fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
 }
 
 /// Le panneau : `name` est celui d'un autre dresseur (échappé), `None` pour sa propre aventure.
-fn panel(
+pub(crate) fn panel(
     summary: &cases::Summary,
     owner: i64,
     name: Option<&str>,

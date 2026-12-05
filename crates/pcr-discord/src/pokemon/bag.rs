@@ -45,7 +45,7 @@ pub(super) async fn edit(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
 
 /// Le sac : `name` est celui d'un autre dresseur (échappé), `None` pour le sien, qu'il tutoie et où
 /// il revend.
-fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
+pub(crate) fn panel(bag: &Bag, owner: i64, name: Option<&str>) -> Component {
     let mut text = name.map_or_else(
         || "### 🎒 Ton inventaire".to_owned(),
         |name| format!("### 🎒 Inventaire de {name}"),
