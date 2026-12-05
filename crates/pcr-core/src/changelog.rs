@@ -76,7 +76,8 @@ pub fn parse_entry(text: &str) -> Result<Entry, toml::de::Error> {
     toml::from_str(text)
 }
 
-/// Ce qu'on poste sur Discord pour une version : sections dans l'ordre des types.
+/// Ce qu'on poste sur Discord pour une version : des champs dans l'ordre des types, chacun sous la
+/// limite d'un champ d'embed. Une section trop longue continue sur les champs suivants, sans titre.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Announcement {
     pub count: usize,
@@ -85,6 +86,11 @@ pub struct Announcement {
 
 /// Limite d'un champ d'embed Discord.
 const FIELD_MAX: usize = 1024;
+/// Limites d'un message : 6 000 caractères pour tous ses embeds réunis, 25 champs par embed.
+const MESSAGE_MAX: usize = 6000;
+const FIELDS_MAX: usize = 25;
+/// Le titre d'un champ qui continue la section du dessus : Discord en exige un.
+const CONTINUED: &str = "\u{200b}";
 
 /// `None` quand aucune entrée n'est à annoncer.
 pub fn announcement(entries: &[Entry]) -> Option<Announcement> {
@@ -92,21 +98,56 @@ pub fn announcement(entries: &[Entry]) -> Option<Announcement> {
     if announced.is_empty() {
         return None;
     }
-    let sections = [Kind::Feature, Kind::Enhancement, Kind::Fix, Kind::Chore]
-        .into_iter()
-        .filter_map(|kind| {
-            let lines: Vec<String> = announced
-                .iter()
-                .filter(|entry| entry.kind == kind)
-                .map(|entry| format!("• **{}**: {}", entry.name, entry.description))
-                .collect();
-            (!lines.is_empty()).then(|| (kind.title(), truncate(&lines.join("\n"))))
-        })
-        .collect();
+    let mut sections = Vec::new();
+    for kind in [Kind::Feature, Kind::Enhancement, Kind::Fix, Kind::Chore] {
+        let mut title = kind.title();
+        let mut field = String::new();
+        for entry in announced.iter().filter(|entry| entry.kind == kind) {
+            let line = truncate(&format!("• **{}**: {}", entry.name, entry.description));
+            // Une ligne ne se coupe jamais entre deux champs : le champ plein part, la ligne ouvre
+            // le suivant.
+            if !field.is_empty() && field.chars().count() + 1 + line.chars().count() > FIELD_MAX {
+                sections.push((title, std::mem::take(&mut field)));
+                title = CONTINUED;
+            }
+            if !field.is_empty() {
+                field.push('\n');
+            }
+            field.push_str(&line);
+        }
+        if !field.is_empty() {
+            sections.push((title, field));
+        }
+    }
     Some(Announcement {
         count: announced.len(),
         sections,
     })
+}
+
+/// Les champs répartis en messages : le premier porte aussi l'en-tête (`header` caractères : titre,
+/// description, pied), chacun tient dans les limites d'un message. Une grosse version (la 2.0.0)
+/// part ainsi en plusieurs messages au lieu d'être tronquée.
+pub fn pages(
+    sections: &[(&'static str, String)],
+    header: usize,
+) -> Vec<Vec<(&'static str, String)>> {
+    let mut pages = vec![Vec::new()];
+    let mut used = header;
+    for (name, value) in sections {
+        let size = name.chars().count() + value.chars().count();
+        let page = pages.last_mut().expect("at least one page");
+        if !page.is_empty() && (used + size > MESSAGE_MAX || page.len() == FIELDS_MAX) {
+            pages.push(Vec::new());
+            used = 0;
+        }
+        pages
+            .last_mut()
+            .expect("at least one page")
+            .push((*name, value.clone()));
+        used += size;
+    }
+    pages
 }
 
 /// Coupe comme la v1 (1020 caractères puis « ... »), sans jamais couper un caractère en deux.
@@ -159,6 +200,46 @@ mod tests {
         Changelog::parse(RELEASES).expect("releases.toml parses");
         for text in UNRELEASED {
             parse_entry(text).expect("unreleased entry parses");
+        }
+    }
+
+    /// L'annonce de la prochaine version, toutes entrées comprises, tient dans les limites de
+    /// Discord sans rien tronquer.
+    #[test]
+    fn the_pending_announcement_fits_without_truncation() {
+        let entries: Vec<Entry> = UNRELEASED
+            .iter()
+            .map(|text| parse_entry(text).expect("entry"))
+            .collect();
+        let Some(announcement) = announcement(&entries) else {
+            return;
+        };
+        for entry in entries.iter().filter(|entry| entry.announce) {
+            let line = format!("• **{}**: {}", entry.name, entry.description);
+            assert!(
+                line.chars().count() <= FIELD_MAX,
+                "trop long : {}",
+                entry.name
+            );
+            assert!(
+                announcement
+                    .sections
+                    .iter()
+                    .any(|(_, value)| value.contains(&line)),
+                "manque : {}",
+                entry.name
+            );
+        }
+        for page in pages(&announcement.sections, 300) {
+            assert!(page.len() <= FIELDS_MAX);
+            let size: usize = page
+                .iter()
+                .map(|(name, value)| name.chars().count() + value.chars().count())
+                .sum();
+            assert!(size + 300 <= MESSAGE_MAX, "{size} caractères");
+            for (_, value) in &page {
+                assert!(value.chars().count() <= FIELD_MAX);
+            }
         }
     }
 }
