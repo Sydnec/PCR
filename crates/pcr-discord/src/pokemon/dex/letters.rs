@@ -9,13 +9,9 @@ use pcr_app::{
     pokemon::dex::{self, Letters},
 };
 use pcr_core::{format, pokemon::dex::progress};
-use twilight_model::channel::message::{
-    Component,
-    component::{ButtonStyle, UnfurledMediaItem},
-};
+use twilight_model::channel::message::{Component, component::UnfurledMediaItem};
 use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, SectionBuilder, TextDisplayBuilder,
-    ThumbnailBuilder,
+    ContainerBuilder, SectionBuilder, TextDisplayBuilder, ThumbnailBuilder,
 };
 
 use super::trainer_name;
@@ -25,13 +21,13 @@ use crate::{Ctx, interactions::Edit};
 const GREY: u32 = 0x4f_54_5c;
 const READ_FAILED: &str = "❌ Impossible de lire la collection.";
 
-/// Les lettres de `user` à la place du Pokédex, suivies du bouton `back` qui y ramène. Un refus (un
-/// bouton d'avant la fermeture de la 2ᵉ génération) ou une lecture ratée laisse le Pokédex en place.
-pub(crate) async fn show(ctx: &Ctx, user: i64, back: &str) -> Edit {
+/// Les lettres de `user`, dans un panneau privé à part. Un refus (un bouton d'avant la fermeture de
+/// la 2ᵉ génération) ou une lecture ratée s'y dit à la place.
+pub(crate) async fn show(ctx: &Ctx, user: i64) -> Edit {
     match dex::letters(&ctx.app, user).await {
         Ok(letters) => {
             let name = trainer_name(ctx, user).await;
-            Edit::Panel(vec![panel(&letters, &name, Some(back))])
+            Edit::Panel(vec![panel(&letters, &name)])
         }
         Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
         Err(UseCaseError::Db(error)) => {
@@ -42,7 +38,7 @@ pub(crate) async fn show(ctx: &Ctx, user: i64, back: &str) -> Edit {
 }
 
 /// Le panneau des lettres de `name` (échappé).
-pub(crate) fn panel(letters: &Letters, name: &str, back: Option<&str>) -> Component {
+pub(crate) fn panel(letters: &Letters, name: &str) -> Component {
     let known = letters.letters.len();
     let mine: Vec<_> = letters
         .letters
@@ -102,7 +98,7 @@ pub(crate) fn panel(letters: &Letters, name: &str, back: Option<&str>) -> Compon
         content_type: None,
     })
     .build();
-    let mut container = ContainerBuilder::new()
+    let container = ContainerBuilder::new()
         .accent_color(Some(GREY))
         .component(
             SectionBuilder::new(thumbnail)
@@ -116,17 +112,5 @@ pub(crate) fn panel(letters: &Letters, name: &str, back: Option<&str>) -> Compon
             )
             .build(),
         );
-    if let Some(back) = back {
-        container = container.component(
-            ActionRowBuilder::new()
-                .component(
-                    ButtonBuilder::new(ButtonStyle::Secondary)
-                        .custom_id(back)
-                        .label("◀ Pokédex")
-                        .build(),
-                )
-                .build(),
-        );
-    }
     container.build().into()
 }

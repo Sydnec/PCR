@@ -112,56 +112,6 @@ pub fn signed(n: i64) -> String {
     }
 }
 
-/// La largeur d'un texte en police fixe, telle que Discord l'affiche dans un bloc de code : un emoji
-/// (✅, ❔, ✨, 🔒…) occupe deux cases, un sélecteur de variante aucune, le reste une.
-pub fn monospace_width(text: &str) -> usize {
-    text.chars()
-        .map(|c| match u32::from(c) {
-            0xFE00..=0xFE0F | 0x200D => 0,
-            0x1F000.. | 0x2705 | 0x2728 | 0x2753..=0x2755 | 0x274C | 0x2B50 => 2,
-            _ => 1,
-        })
-        .sum()
-}
-
-/// Des cellules rangées en `columns` colonnes alignées, lues de haut en bas puis de gauche à droite
-/// comme un Pokédex papier : chaque colonne prend la largeur de sa plus longue cellule, séparée de
-/// la suivante par deux espaces. À afficher dans un bloc de code, seule police où l'alignement tient.
-pub fn columns(cells: &[String], columns: usize) -> String {
-    let columns = columns.max(1);
-    let rows = cells.len().div_ceil(columns);
-    let widths: Vec<usize> = cells
-        .chunks(rows.max(1))
-        .map(|column| {
-            column
-                .iter()
-                .map(|cell| monospace_width(cell))
-                .max()
-                .unwrap_or(0)
-        })
-        .collect();
-    (0..rows)
-        .map(|row| {
-            let mut line = String::new();
-            for (column, width) in widths.iter().enumerate() {
-                let Some(cell) = cells.get(column * rows + row) else {
-                    break;
-                };
-                if column > 0 {
-                    line.push_str("  ");
-                }
-                line.push_str(cell);
-                // La dernière colonne n'a rien à aligner derrière elle.
-                if column + 1 < widths.len() {
-                    line.push_str(&" ".repeat(width - monospace_width(cell)));
-                }
-            }
-            line.trim_end().to_owned()
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,27 +163,5 @@ mod tests {
         assert_eq!(decimal(0.15), "0,15");
         assert_eq!(percent(1.0, 0), "100 %");
         assert_eq!(percent(0.000_123, 3), "0,012 %");
-    }
-
-    #[test]
-    fn cells_line_up_in_columns_read_top_down() {
-        let cells: Vec<String> = [
-            "#001 ✅ Bulbizarre ✨",
-            "#002 ❔ Herbizarre",
-            "#003 ✅ Florizarre",
-            "#004 ❔ Salamèche 🔒",
-            "#005 ✅ Reptincel",
-        ]
-        .iter()
-        .map(|cell| (*cell).to_owned())
-        .collect();
-        assert_eq!(
-            columns(&cells, 2),
-            "#001 ✅ Bulbizarre ✨  #004 ❔ Salamèche 🔒\n\
-             #002 ❔ Herbizarre     #005 ✅ Reptincel\n\
-             #003 ✅ Florizarre"
-        );
-        assert_eq!(monospace_width("#001 ✅ Bulbizarre ✨"), 21);
-        assert_eq!(columns(&[], 2), "");
     }
 }

@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Filtres du Pokédex en haut"
-description = "Sur Discord, les filtres du Pokédex sont au-dessus de la liste des Pokémon ; les pages, le classement et les lettres de Zarbi restent en dessous."
-announce = true

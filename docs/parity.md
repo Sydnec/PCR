@@ -115,7 +115,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure › Starter** (P5b)
 - [x] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [x] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher** (P5b)
-- [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
+- [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)**
 - [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
 - [x] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée** (P5h)
 
@@ -181,20 +181,20 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - une commande, `/pokedex [espece] [membre]`, et le clic droit › Pokédex sur un membre remplacent
   `/pk pokedex`, `/pk info`, `/pk classement` et `/pk zarbis`. Le panneau garde les filtres, les
   pages et leurs textes ; ses boutons deviennent `pk:dex…` ;
-- le classement s'ouvre depuis le Pokédex, dans son panneau privé, avec un bouton de retour (la v1 le
-  publiait dans le salon) ; un dresseur que Discord ne retrouve plus y est désigné par sa mention,
+- le classement s'ouvre depuis le Pokédex, dans un panneau privé à part (la v1 le publiait dans le
+  salon) ; un dresseur que Discord ne retrouve plus y est désigné par sa mention,
   comme dans `/classement` (la v1 : « Inconnu ») ; à égalité parfaite, l'identifiant départage ;
 - le Pokédex et le classement ne comptent que les espèces des générations ouvertes : une génération
   refermée sort de la progression, du compte des shiny et du total des captures, dans les deux (la v1
   les comptait encore, jusqu'à « 152/151 espèces ») ;
-- les lettres de Zarbi suivent la fiche de `/pokedex espece:Zarbi`, ou s'ouvrent du bouton
-  « 🔤 Lettres de Zarbi » du Pokédex (dès que Zarbi est jouable) ;
+- les lettres de Zarbi suivent la fiche de `/pokedex espece:Zarbi` (le Pokédex n'a plus de place
+  pour leur bouton : cinq rangées, dont quatre de menus) ;
 - avec `membre`, la fiche d'une espèce se lit dans la collection de ce dresseur, qu'elle nomme, à la
   troisième personne (« Son Pokédex », « Dans sa boîte ») ; une espèce se tape par son numéro
   (l'autocomplétion) ou son nom entier (la v1 : le numéro seul) ;
-- le dresseur affiché est nommé par son pseudo sur le serveur (la v1 : son nom de compte) ; les trois
-  colonnes de l'embed deviennent deux colonnes alignées dans un bloc de code (les composants v2
-  n'ont pas de colonnes ; trois débordent sur mobile), sans le gras des espèces possédées.
+- le dresseur affiché est nommé par son pseudo sur le serveur (la v1 : son nom de compte) ; le Pokédex
+  garde l'embed à trois colonnes de la v1 ; le classement s'ouvre de son bouton « 🏆 Classement »
+  dans un panneau privé à part (un message ne passe pas d'un embed aux composants v2).
 
 Écarts assumés de Mon aventure et du Centre (P4f, détail dans [pokemon/README.md](pokemon/README.md)) :
 

@@ -59,16 +59,16 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     générations ouvertes. Un 🔒 marque les espèces qu'aucune apparition ne donnera jamais — elles ne
     s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles qui ne sortent que
     d'un œuf. **Les filtres du site** s'y choisissent dans le panneau : menus de rareté, de
-    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules,
-    possédées / manquantes et shiny, **au-dessus de la liste** ; les pages, le classement et les
-    lettres de Zarbi sont en dessous. Le filtre se rappelle en tête, avec ce qu'il
+    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules à côté
+    des pages, possédées / manquantes et shiny. La page s'affiche en trois colonnes, comme en v1. Le filtre se rappelle en tête, avec ce qu'il
     retient ; un changement ramène à la première page. Le filtre et la page voyagent dans les
     boutons : ils répondent encore après un redémarrage du bot.
   - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
-    de Pokémon. **🔤 Lettres de Zarbi** (dès la 2ᵉ génération) : les lettres réunies par le
-    dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les formes de
-    la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit l'alphabet.
-    Un bouton ramène au Pokédex, à la même page et aux mêmes filtres.
+    de Pokémon. Il s'ouvre dans un panneau privé à part, sous le Pokédex qui reste en place.
+  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/pokedex espece:Zarbi` : les lettres réunies
+    par le dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les
+    formes de la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit
+    l'alphabet.
   - Avec `espece` (son numéro, que propose l'autocomplétion, ou son nom entier) : la même fiche que
     le bouton des apparitions — type, rareté, difficulté, répartition mâle/femelle avec les sexes
     qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec

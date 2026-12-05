@@ -41,6 +41,8 @@ pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
                 components: panel, ..
             } => ui::ephemeral_panel(panel).into(),
             Edit::Panels(panels) => ui::ephemeral_panel(panels.concat()).into(),
+            // Aucun refus de rappel n'est un embed.
+            Edit::Embed { .. } => ui::ephemeral_text(FAILED).into(),
         };
     }
     let app = ctx.app.clone();

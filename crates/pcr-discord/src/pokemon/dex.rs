@@ -1,8 +1,8 @@
 //! Le panneau du Pokédex (`/pokedex`, clic droit › Pokédex) : la progression, une page d'espèces, les
 //! filtres du site (menus et bascules), et ses deux voisins, le classement des dresseurs (`ranking`)
-//! et les lettres de Zarbi (`letters`). Textes de la v1, dont l'embed devient un conteneur. Tout se
-//! redessine depuis le `custom_id` (dresseur, filtres, page) : un clic répond encore après un
-//! redémarrage.
+//! et les lettres de Zarbi (`letters`). Textes et embed de la v1, à trois colonnes : seul un embed
+//! en a, et un bloc de code est illisible sur téléphone. Tout se redessine depuis le `custom_id`
+//! (dresseur, filtres, page) : un clic répond encore après un redémarrage.
 
 pub(crate) mod letters;
 pub(crate) mod ranking;
@@ -14,18 +14,19 @@ use pcr_core::{
     format,
     links::translation::escape_inline,
     pokemon::{
-        dex::{ALL, Button, Filters, Key, NOOP, Nav, progress},
+        dex::{ALL, Button, Filters, Key, Nav, progress},
         display::dex_number,
         weights::Obtention,
     },
 };
+use twilight_model::channel::message::Embed;
 use twilight_model::channel::message::{
     Component,
     component::{ButtonStyle, SelectMenuType},
 };
-use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, SelectMenuBuilder, SelectMenuOptionBuilder,
-    TextDisplayBuilder,
+use twilight_util::builder::{
+    embed::{EmbedBuilder, EmbedFieldBuilder, EmbedFooterBuilder},
+    message::{ActionRowBuilder, ButtonBuilder, SelectMenuBuilder, SelectMenuOptionBuilder},
 };
 
 use crate::{
@@ -88,34 +89,14 @@ pub(crate) fn component(ctx: &Ctx, button: Button<'_>, values: &[String]) -> Rep
                 Ok(page(&ctx, user, filters, 0, Step::Set(key, value)).await)
             })
         }
-        Button::Ranking {
-            user,
-            filters,
-            page,
-        } => {
-            let back = back(user, filters, page);
-            Reply::later_update(async move { Ok(ranking::show(&ctx, &back).await) })
-        }
-        Button::Letters {
-            user,
-            filters,
-            page,
-        } => {
-            let back = back(user, filters, page);
-            Reply::later_update(async move { Ok(letters::show(&ctx, user, &back).await) })
+        // Le Pokédex est un embed, le classement et les lettres des panneaux v2 : Discord ne laisse pas
+        // un message changer de genre, ils s'ouvrent donc dans un panneau privé à part, sous le
+        // Pokédex qui reste en place.
+        Button::Ranking { .. } => Reply::later(true, async move { Ok(ranking::show(&ctx).await) }),
+        Button::Letters { user, .. } => {
+            Reply::later(true, async move { Ok(letters::show(&ctx, user).await) })
         }
     }
-}
-
-/// Le bouton qui ramène au Pokédex, à la page et aux filtres d'où l'on vient.
-fn back(user: i64, filters: &str, page: usize) -> String {
-    Button::Page {
-        user,
-        filters,
-        page,
-        nav: Nav::Back,
-    }
-    .encode()
 }
 
 /// Le pseudo du dresseur sur le serveur, échappé : il entre dans un titre mis en forme.
@@ -144,8 +125,13 @@ async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step
     };
     match dex::view(&ctx.app, request).await {
         Ok(dex) => {
-            let name = trainer_name(ctx, user).await;
-            Edit::Panel(vec![panel(&dex, &name)])
+            // Un titre d'embed n'interprète pas le Markdown : le pseudo y va brut.
+            let name = trainer_label(ctx, user).await;
+            let (embed, components) = panel(&dex, &name);
+            Edit::Embed {
+                embed: Box::new(embed),
+                components,
+            }
         }
         // Au clic, le panneau reste : l'erreur part à sa suite (sur `/pokedex`, elle le remplace).
         Err(error) => {
@@ -155,13 +141,13 @@ async fn page(ctx: &Ctx, user: i64, filters: String, wanted: usize, change: Step
     }
 }
 
-/// Le Pokédex : la progression du Pokédex entier, le filtre et ce qu'il retient, les filtres, la
-/// page, puis les pages et les voisins.
-fn panel(dex: &Dex, name: &str) -> Component {
+/// Le Pokédex : l'embed de la v1 (la progression du Pokédex entier, le filtre et ce qu'il retient,
+/// la page en trois colonnes, la légende en pied), puis les pages, les bascules et le classement,
+/// et les menus de filtres. Les composants d'un message classique vont toujours sous l'embed.
+fn panel(dex: &Dex, name: &str) -> (Embed, Vec<Component>) {
     let (percent, bar) = progress(dex.species, dex.total);
-    let mut header = format!(
-        "### 📕 Pokédex de {name}\n{bar}\n**{}**/{} espèces ({percent} %) · ✨ **{}** · **{}** \
-         captures au total",
+    let mut description = format!(
+        "{bar}\n**{}**/{} espèces ({percent} %) · ✨ **{}** · **{}** captures au total",
         format::number(count(dex.species)),
         format::number(count(dex.total)),
         format::number(count(dex.shinies)),
@@ -171,7 +157,7 @@ fn panel(dex: &Dex, name: &str) -> Component {
     // entier.
     if !dex.filters.is_empty() {
         let _ = write!(
-            header,
+            description,
             "\n🔎 {} : **{}** espèce{}, dont **{}** possédée{}",
             dex.filters.describe(&dex.catalog),
             format::number(count(dex.matching)),
@@ -180,36 +166,36 @@ fn panel(dex: &Dex, name: &str) -> Component {
             plural(dex.owned_here),
         );
     }
-    let list = if dex.entries.is_empty() {
-        "Aucune espèce ne correspond à ces filtres.".to_owned()
-    } else {
-        let cells: Vec<String> = dex.entries.iter().map(line).collect();
-        format!("```\n{}\n```", format::columns(&cells, COLUMNS))
-    };
     // La légende ne s'affiche que sur les pages qui portent un repère : elle n'a rien à expliquer
     // sur les quatre cinquièmes du Pokédex.
     let has = |obtention| dex.entries.iter().any(|entry| entry.obtention == obtention);
-    let mut footer = format!("-# Page {}/{}", dex.page.current + 1, dex.page.pages);
+    let mut footer = format!("Page {}/{}", dex.page.current + 1, dex.page.pages);
     if has(Obtention::Evolution) {
         footer.push_str(" · 🔒 ne s'obtient que par évolution ou par échange");
     }
     if has(Obtention::Egg) {
         footer.push_str(" · 🥚 ne sort que d'un œuf");
     }
-    // Les filtres au-dessus de la liste, qu'on règle avant de lire ; les pages et les voisins en
-    // dessous, là où l'on arrive en fin de lecture.
-    let mut container = ContainerBuilder::new()
-        .accent_color(Some(RED))
-        .component(TextDisplayBuilder::new(header).build());
-    for row in filters(dex) {
-        container = container.component(row);
+    let mut embed = EmbedBuilder::new()
+        .title(format!("📕 Pokédex de {name}"))
+        .color(RED)
+        .description(description)
+        .footer(EmbedFooterBuilder::new(footer));
+    let lines: Vec<String> = dex.entries.iter().map(line).collect();
+    if lines.is_empty() {
+        embed = embed.field(EmbedFieldBuilder::new(
+            BLANK,
+            "Aucune espèce ne correspond à ces filtres.",
+        ));
     }
-    container
-        .component(TextDisplayBuilder::new(list).build())
-        .component(TextDisplayBuilder::new(footer).build())
-        .component(navigation(dex))
-        .build()
-        .into()
+    // Trois colonnes façon Pokédex, chacune bien en deçà des 1 024 caractères d'un champ ; un
+    // téléphone les empile, lisibles.
+    for column in lines.chunks(lines.len().div_ceil(COLUMNS).max(1)) {
+        embed = embed.field(EmbedFieldBuilder::new(BLANK, column.join("\n")).inline());
+    }
+    let mut components = vec![navigation(dex)];
+    components.extend(filters(dex));
+    (embed.build(), components)
 }
 
 fn count(value: usize) -> i64 {
@@ -220,21 +206,26 @@ fn plural(count: usize) -> &'static str {
     if count > 1 { "s" } else { "" }
 }
 
-/// Deux colonnes : trois débordent d'un écran de téléphone, où un bloc de code ne se replie pas
-/// proprement.
-const COLUMNS: usize = 2;
+/// Les colonnes de l'embed de la v1.
+const COLUMNS: usize = 3;
+/// Le nom d'un champ sans titre : Discord en exige un, la v1 y mettait une espace de largeur nulle.
+const BLANK: &str = "\u{200b}";
 
-/// Une espèce : son numéro, possédée (✅) ou non (❔), son nom (affiché même manquante : on veut
-/// savoir quoi chasser), 🔒 ou 🥚, puis ses exemplaires en trop et ses shiny. En bloc de code, pour
-/// que les colonnes s'alignent : pas de gras, la coche dit ce qui est possédé.
+/// Une espèce : son numéro, possédée ou non, son nom (affiché même manquante : on veut savoir quoi
+/// chasser), 🔒 ou 🥚, puis ses exemplaires en trop et ses shiny.
 fn line(entry: &Entry) -> String {
     let species = entry.species;
-    let status = if entry.owned.any() { "✅" } else { "❔" };
-    let mut text = format!("{} {status} {}", dex_number(species), species.name);
     let mark = entry.obtention.mark();
-    if !mark.is_empty() {
-        let _ = write!(text, " {mark}");
+    let mark = if mark.is_empty() {
+        String::new()
+    } else {
+        format!(" {mark}")
+    };
+    let number = dex_number(species);
+    if !entry.owned.any() {
+        return format!("`{number}` ❔ {}{mark}", species.name);
     }
+    let mut text = format!("`{number}` ✅ **{}**{mark}", species.name);
     if entry.owned.normal > 1 {
         let _ = write!(text, " ×{}", format::number(entry.owned.normal));
     }
@@ -247,16 +238,10 @@ fn line(entry: &Entry) -> String {
     text
 }
 
-/// Les filtres : les deux bascules, puis les menus (celui des générations dès qu'il y en a deux
-/// d'ouvertes).
+/// Les menus de filtres (celui des générations dès qu'il y en a deux d'ouvertes).
 fn filters(dex: &Dex) -> Vec<Component> {
     let code = dex.filters.encode();
-    let toggles = ActionRowBuilder::new()
-        .component(toggle(dex, &code, Key::View))
-        .component(toggle(dex, &code, Key::Shiny))
-        .build()
-        .into();
-    let mut rows = vec![toggles];
+    let mut rows = Vec::new();
     for key in [Key::Rarity, Key::Generation, Key::Type, Key::Obtention] {
         // Une seule génération ouverte : rien à choisir.
         if key == Key::Generation && dex.catalog.choices(key).len() < 2 {
@@ -267,7 +252,9 @@ fn filters(dex: &Dex) -> Vec<Component> {
     rows
 }
 
-/// Les pages, puis le classement et les lettres de Zarbi : cinq boutons au plus, une rangée.
+/// Une rangée de cinq boutons, le plus qu'elle tient : les pages, les deux bascules et le
+/// classement. Un message classique n'a que cinq rangées et les menus en prennent quatre : le numéro
+/// de page reste en pied d'embed, et les lettres de Zarbi s'ouvrent par `/pokedex espece:Zarbi`.
 fn navigation(dex: &Dex) -> Component {
     let code = dex.filters.encode();
     let user = dex.user;
@@ -281,7 +268,7 @@ fn navigation(dex: &Dex) -> Component {
         .encode()
     };
     let single = dex.page.pages <= 1;
-    let mut row = ActionRowBuilder::new()
+    ActionRowBuilder::new()
         .component(
             ButtonBuilder::new(ButtonStyle::Secondary)
                 .custom_id(turn(dex.page.previous(), Nav::Previous))
@@ -291,18 +278,13 @@ fn navigation(dex: &Dex) -> Component {
         )
         .component(
             ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(NOOP)
-                .label(format!("{}/{}", dex.page.current + 1, dex.page.pages))
-                .disabled(true)
-                .build(),
-        )
-        .component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
                 .custom_id(turn(dex.page.next(), Nav::Next))
                 .label("▶")
                 .disabled(single)
                 .build(),
         )
+        .component(toggle(dex, &code, Key::View))
+        .component(toggle(dex, &code, Key::Shiny))
         .component(
             ButtonBuilder::new(ButtonStyle::Secondary)
                 .custom_id(
@@ -315,23 +297,9 @@ fn navigation(dex: &Dex) -> Component {
                 )
                 .label("🏆 Classement")
                 .build(),
-        );
-    if dex.unown {
-        row = row.component(
-            ButtonBuilder::new(ButtonStyle::Secondary)
-                .custom_id(
-                    Button::Letters {
-                        user,
-                        filters: &code,
-                        page: dex.page.current,
-                    }
-                    .encode(),
-                )
-                .label("🔤 Lettres de Zarbi")
-                .build(),
-        );
-    }
-    row.build().into()
+        )
+        .build()
+        .into()
 }
 
 /// Une bascule affiche la valeur retenue, en couleur, ou ce qu'elle montre au repos.
