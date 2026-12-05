@@ -25,12 +25,14 @@ pub mod rarity;
 pub mod safari;
 pub mod sell;
 pub mod shop;
+pub mod showcase;
 pub mod spawn;
 pub mod species;
 pub mod starter;
 pub mod tables;
 pub mod throw;
 pub mod trades;
+pub mod unown;
 pub mod weights;
 
 use crate::config::Pokemon;

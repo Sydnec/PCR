@@ -51,7 +51,33 @@ impl Http {
             .map_err(|_| format!("{url}: timed out"))?
     }
 
+    /// Les octets d'une réponse réussie (une image), en suivant ses redirections ; une erreur donne
+    /// le statut ou dit pourquoi rien n'est venu.
+    pub async fn bytes(
+        &self,
+        url: &str,
+        user_agent: &str,
+        timeout: Duration,
+    ) -> Result<Vec<u8>, String> {
+        let (status, body) = tokio::time::timeout(timeout, self.fetch_raw(url, user_agent))
+            .await
+            .map_err(|_| format!("{url}: timed out"))??;
+        if (200..300).contains(&status) {
+            Ok(body.to_vec())
+        } else {
+            Err(format!("{url}: HTTP {status}"))
+        }
+    }
+
     async fn fetch(&self, url: &str, user_agent: &str) -> Result<Page, String> {
+        let (status, body) = self.fetch_raw(url, user_agent).await?;
+        Ok(Page {
+            status,
+            body: String::from_utf8_lossy(&body).into_owned(),
+        })
+    }
+
+    async fn fetch_raw(&self, url: &str, user_agent: &str) -> Result<(u16, Bytes), String> {
         let mut uri: Uri = url.parse().map_err(|e| format!("{url}: {e}"))?;
         for _ in 0..=REDIRECTS {
             let request = Request::get(uri.clone())
@@ -78,10 +104,7 @@ impl Http {
                 .await
                 .map_err(|e| format!("{uri}: {e}"))?
                 .to_bytes();
-            return Ok(Page {
-                status: status.as_u16(),
-                body: String::from_utf8_lossy(&body).into_owned(),
-            });
+            return Ok((status.as_u16(), body));
         }
         Err(format!("{url}: too many redirects"))
     }

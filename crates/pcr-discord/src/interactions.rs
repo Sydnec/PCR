@@ -22,9 +22,12 @@ use crate::{
     commands::{
         admin, bet, betstats, birthday, classement, color, cotd, ecaflip, edit, estimate, help,
         join, mesrappels, pokedex, poll, randomizabaise, rappel, safe_place, solde, version, week,
+        zarbi,
     },
     links, pokemon, reminders, ui,
 };
+
+mod write;
 
 const GENERIC_ERROR: &str = "Une erreur est survenue, réessaie dans un instant.";
 pub const EXPIRED: &str = "Ce panneau a expiré, relance la commande.";
@@ -102,6 +105,16 @@ pub enum Edit {
     /// Plusieurs panneaux, quand un message n'y suffit pas (`/admin poids`) : le premier remplace
     /// la réponse, les suivants partent à sa suite, avec la même visibilité.
     Panels(Vec<Vec<Component>>),
+    /// Une image jointe (`name`, à citer par `attachment://name`), sous un panneau v2 qui la montre, ou
+    /// seule si `components` est vide (`/zarbi`).
+    Image {
+        components: Vec<Component>,
+        name: String,
+        png: Vec<u8>,
+    },
+    /// La réponse publique s'efface, et un refus privé part à sa place (`/zarbi` sans image : on
+    /// n'annonce pas une panne à tout le salon).
+    Withdraw(String),
 }
 
 pub async fn handle(ctx: Ctx, interaction: Interaction) {
@@ -218,44 +231,7 @@ async fn complete(
     } else {
         MessageFlags::empty()
     };
-    let request = client
-        .update_response(&interaction.token)
-        .allowed_mentions(Some(&silent));
-    let sent = match &edit {
-        // Le message du composant reste tel quel : l'avis part à sa suite.
-        Edit::Notice(text) => {
-            client
-                .create_followup(&interaction.token)
-                .allowed_mentions(Some(&silent))
-                .content(text)
-                .flags(visibility)
-                .await
-        }
-        // Le menu qui a servi disparaît avec le texte qui le remplace.
-        Edit::Text(text) if update => request.content(Some(text)).components(Some(&[])).await,
-        Edit::Text(text) | Edit::Content(text) => request.content(Some(text)).await,
-        Edit::Classic {
-            content,
-            components,
-        } => {
-            request
-                .content(Some(content))
-                .components(Some(components))
-                .await
-        }
-        Edit::Panel(components) => {
-            request
-                .components(Some(components))
-                .flags(MessageFlags::IS_COMPONENTS_V2)
-                .await
-        }
-        Edit::Panels(panels) => {
-            request
-                .components(Some(panels.first().map_or(&[], Vec::as_slice)))
-                .flags(MessageFlags::IS_COMPONENTS_V2)
-                .await
-        }
-    };
+    let sent = write::write(client, interaction, &edit, update, visibility).await;
     if let Err(error) = sent {
         tracing::warn!(?error, "could not complete deferred interaction");
         return;
@@ -346,6 +322,9 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
                 crate::pokemon::trades::USER_COMMAND => {
                     crate::pokemon::trades::user(ctx, interaction, command)
                 }
+                crate::pokemon::showcase::USER_COMMAND => {
+                    crate::pokemon::showcase::user(ctx, interaction, command)
+                }
                 name => {
                     tracing::warn!(name, "unknown user command");
                     ui::ephemeral_text(EXPIRED).into()
@@ -373,6 +352,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "rappel" => rappel::run(ctx, interaction, command),
             "safe-place" => safe_place::run(ctx, command),
             "week" => week::run(ctx, interaction, command),
+            "zarbi" => zarbi::run(ctx, interaction, command).await,
             "solde" => solde::run(ctx, interaction, command).await,
             "version" => ui::ephemeral_panel(version::panel(ctx).await).into(),
             name => {

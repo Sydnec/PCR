@@ -308,6 +308,11 @@ fn owner_buttons(
         sell::pokemon_price(&config.pokemon, species, individual.shiny)
     });
     buttons.extend(super::super::sell::sheet_button(price, individual.id, from));
+    buttons.push(super::super::showcase::sheet_button(
+        individual.id,
+        individual.showcase,
+        from,
+    ));
     if let Some(species) = species.filter(|species| evolution::evolves(generation, species)) {
         buttons.push(
             ButtonBuilder::new(ButtonStyle::Success)

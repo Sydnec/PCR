@@ -17,6 +17,7 @@ pub mod pc;
 pub mod safari;
 pub mod sell;
 pub mod shop;
+pub mod showcase;
 pub mod spawn;
 pub mod starter;
 pub mod throws;

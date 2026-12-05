@@ -94,13 +94,14 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     échange, qu'on obtient en recevant le premier stade. Les verrouillés servent
     d'abord à évoluer et à rester au Pokédex, seuls les libres se sacrifient. Ce qui est mis de côté
     reste échangeable : l'option ne change que ce que la liste montre.
-- `/pk vitrine voir [membre]` / `/pk vitrine ajouter <espece> <individu> [place]` /
-  `/pk vitrine retirer <pokemon>` : la **vitrine**, où chacun expose jusqu'à six Pokémon
+- **🏆 Vitrine** (Mon aventure, clic droit › Vitrine ; **🏆 Exposer** sur la fiche d'un Pokémon) :
+  la **vitrine**, où chacun expose jusqu'à six Pokémon
   (`pokemon.showcase.slots`) aux autres, en un seul bloc : une image que le bot dessine, trois
   Pokémon par ligne dans des cases de taille fixe (`pokemon.showcase.imageCell` pixels), puis une
   ligne par Pokémon avec son surnom, sa rareté, sa ball et son identifiant. C'est du décor : un Pokémon exposé reste jouable, mais le bot le sacrifie ou le
   revend en dernier quand il choisit lui-même. Revendu, échangé ou sacrifié, il quitte la vitrine ;
-  s'il évolue, il y reste. Sa propre vitrine porte un bouton **« 📤 Montrer à tout le monde »** qui
+  s'il évolue, il y reste. Dans sa propre vitrine, le menu choisit un Pokémon, qui avance (⬅️),
+  recule (➡️) ou sort (↩️). Elle porte aussi un bouton **« 📤 Montrer à tout le monde »** qui
   la publie dans le salon, une fois par heure au plus (`pokemon.showcase.shareCooldownMinutes`).
   Réponses privées.
 - **🥚 Pondre** (fiche d'un parent) / **🥚 Œuf** (Mon aventure) : faire pondre un couple d'une famille

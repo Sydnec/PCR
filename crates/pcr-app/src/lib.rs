@@ -59,6 +59,8 @@ pub struct App {
     /// Le dernier lancer de chaque dresseur (ms) : un anti-spam, pas un état de jeu. Perdu au
     /// redémarrage sans dommage : paiement et capture restent gardés en base.
     pub(crate) last_throws: Arc<std::sync::Mutex<std::collections::HashMap<i64, i64>>>,
+    /// Les illustrations réduites des images du bot (vitrine, `/zarbi`) : un cache.
+    pub(crate) sprites: Arc<pokemon::images::Sprites>,
 }
 
 impl App {
@@ -75,6 +77,7 @@ impl App {
             public_messages: Arc::default(),
             restart: Arc::default(),
             last_throws: Arc::default(),
+            sprites: Arc::default(),
         }
     }
 

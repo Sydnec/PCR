@@ -24,6 +24,7 @@ http-body-util.workspace = true
 hyper-rustls.workspace = true
 hyper-util.workspace = true
 jiff.workspace = true
+png.workspace = true
 rand = { workspace = true, features = ["sys_rng"] }
 rustls.workspace = true
 serde_json.workspace = true

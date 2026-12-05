@@ -109,15 +109,15 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk inventaire [membre]` — Affiche les objets que tu as trouvés → **Mon aventure › Sac**
 - [x] `/pk loterie` — Tente ta chance : un tirage par jour, un lot ou rien → **Centre › Loterie ; Mon aventure › Tenter** (bouton « 🎰 Loterie » des deux)
 - [x] `/pk safari` — Paie l'entrée du parc safari : 25 actions gratuites et des raretés boostées → **Centre › 🏕️ Parc safari** (P5g)
-- [ ] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine**
-- [ ] `/pk vitrine ajouter espece individu [place]` — Expose un de tes Pokémon dans ta vitrine, ou change sa place → **Fiche individu › Vitrine**
-- [ ] `/pk vitrine retirer pokemon` — Retire un Pokémon de ta vitrine → **Mon aventure › Vitrine**
+- [x] `/pk vitrine voir [membre]` — Ta vitrine, ou celle d'un autre dresseur → **Mon aventure › Vitrine ; clic droit › Vitrine** (P5h)
+- [x] `/pk vitrine ajouter espece individu [place]` — Expose un de tes Pokémon dans ta vitrine, ou change sa place → **Fiche individu › Vitrine** (P5h ; la place se change dans la vitrine, ⬅️ ➡️)
+- [x] `/pk vitrine retirer pokemon` — Retire un Pokémon de ta vitrine → **Mon aventure › Vitrine** (P5h ; et la fiche)
 - [x] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure › Starter** (P5b)
 - [x] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [x] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher** (P5b)
 - [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)** (et bouton « 🔤 Lettres de Zarbi » du Pokédex)
 - [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
-- [ ] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée**
+- [x] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée** (P5h)
 
 Écarts assumés des apparitions (P4b, détail dans [pokemon/capture.md](pokemon/capture.md)) :
 
@@ -339,6 +339,21 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - le tirage horaire est revendiqué par heure de Paris dans `job_runs` : un redémarrage ne tire pas
   deux fois la même heure ; le balayage tourne toutes les 5 minutes.
 
+Écarts assumés de la vitrine et de `/zarbi` (P5h) :
+
+- `/pk vitrine` devient Mon aventure › 🏆 Vitrine (celle du dresseur regardé) et clic droit ›
+  Vitrine ; un Pokémon s'expose ou se retire depuis sa fiche (🏆 Exposer), et sa vitrine se range
+  par un menu : le Pokémon choisi avance, recule ou sort. La vitrine vide cite la fiche au lieu de
+  `/pk vitrine ajouter` ;
+- ajouter un Pokémon à une place donnée tient dans une transaction (la v1 l'ajoutait au bout, puis
+  le déplaçait) ;
+- la vitrine montrée dans le salon a pour titre « Vitrine de *pseudo* » (une mention n'a pas sa
+  place dans un titre) ; la garde vérifie aussi le droit de joindre un fichier, sans lequel l'image
+  ne partirait pas ; un envoi refusé à coup sûr (4xx) rend la revendication, comme en v1 ;
+- l'image est celle de la v1 (cases de `showcase.imageCell`, trois par ligne, la dernière centrée ;
+  lettres de Zarbi sur la pierre) ; les illustrations réduites restent en cache (200), téléchargées
+  par le même client HTTP que le reste du bot.
+
 ## 3. Administration (`/admin`)
 
 - [x] `/admin points cible montant` — Donne (ou retire) des points à un dresseur ou à tout un rôle
@@ -377,7 +392,7 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 - [x] `poke_td_back` · `poke_td_cancel` · `poke_td_find` · `poke_td_go` · `poke_td_ind` · `poke_td_kind` · `poke_td_pick` · `poke_td_pts` · `poke_td_side` (brouillon privé, remplacé par `pk:tds` · `pk:tdb` · `pk:tdg` · `pk:tdc` · `pk:tdk` · `pk:tdp` · `pk:tdi` · `pk:tdu` · `pk:tdpts` · `pk:tdf`, et `pk:tdx` depuis la fiche, `pk:hub|trade` depuis le Centre, `pcr_core::pokemon::trades::draft::Button`, P5f ; les brouillons de la v1 répondent « panneau expiré »)
 - [x] `poke_cmp` · `poke_cmpg` · `poke_cmpgo` · `poke_cmpn` · `poke_cmpr` · `poke_cmpt` · `poke_dup` · `poke_dupr` · `poke_dupsp` · `poke_dupspr` (panneaux éphémères de la comparaison et des doublons, remplacés par `pk:cmp…` et `pk:dup…`, P5e ; les panneaux v1 répondent « panneau expiré »)
 - [x] `poke_safari_bait` · `poke_safari_ball` · `poke_safari_cancel` · `poke_safari_enter` · `poke_safari_flee` · `poke_safari_gens` · `poke_safari_go` · `poke_safari_live` · `poke_safari_share` (inchangés, `pcr_core::pokemon::safari::Button`, P5g ; tout vit en base, ils répondent encore après la bascule ; le Centre ouvre l'entrée par `pk:hub|safari`)
-- [ ] `poke_showcase_share`
+- [x] `poke_showcase_share` (inchangé, `pcr_core::pokemon::showcase::Button::Share`, P5h ; les autres boutons de la vitrine sont des `pk:vit…`)
 
 ## 5. Minuteurs (désormais en heure de Paris, rattrapés via `job_runs`)
 

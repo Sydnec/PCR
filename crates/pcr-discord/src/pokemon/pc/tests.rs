@@ -132,7 +132,7 @@ fn an_individual_sheet_fits_and_shows_its_owner_s_buttons_only_to_him() {
             .map(|id| id.split('|').next().unwrap_or_default().to_owned())
             .collect::<Vec<_>>()
     };
-    assert_eq!(ids_of(true), ["pk:lock", "pk:nick", "pk:box"]);
+    assert_eq!(ids_of(true), ["pk:lock", "pk:nick", "pk:vitx", "pk:box"]);
     assert_eq!(
         ids_of(false),
         ["pk:box"],
@@ -170,7 +170,7 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     assert_eq!(
         actions(&pidgey, true),
         [
-            "pk:lock", "pk:nick", "pk:sell", "pk:evo", "pk:tdx", "pk:box"
+            "pk:lock", "pk:nick", "pk:sell", "pk:vitx", "pk:evo", "pk:tdx", "pk:box"
         ]
     );
     assert_eq!(actions(&pidgey, false), ["pk:box"]);
@@ -181,7 +181,7 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     };
     assert_eq!(
         actions(&locked, true),
-        ["pk:lock", "pk:nick", "pk:evo", "pk:box"]
+        ["pk:lock", "pk:nick", "pk:vitx", "pk:evo", "pk:box"]
     );
     let shiny = Individual {
         shiny: true,
@@ -189,7 +189,9 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     };
     assert_eq!(
         actions(&shiny, true),
-        ["pk:lock", "pk:nick", "pk:evo", "pk:tdx", "pk:box"]
+        [
+            "pk:lock", "pk:nick", "pk:vitx", "pk:evo", "pk:tdx", "pk:box"
+        ]
     );
     // Sans évolution (Tauros), pas de bouton « Évoluer ».
     let tauros = Individual {
@@ -198,7 +200,9 @@ fn a_free_sellable_pokemon_offers_its_sale_and_evolution_to_its_owner_only() {
     };
     assert_eq!(
         actions(&tauros, true),
-        ["pk:lock", "pk:nick", "pk:sell", "pk:tdx", "pk:box"]
+        [
+            "pk:lock", "pk:nick", "pk:sell", "pk:vitx", "pk:tdx", "pk:box"
+        ]
     );
 }
 
@@ -234,7 +238,7 @@ fn a_fertile_parent_offers_to_lay_once_a_baby_exists() {
     assert_eq!(
         actions(&pikachu, 2),
         [
-            "pk:lock", "pk:nick", "pk:sell", "pk:evo", "pk:lay", "pk:tdx", "pk:box"
+            "pk:lock", "pk:nick", "pk:sell", "pk:vitx", "pk:evo", "pk:lay", "pk:tdx", "pk:box"
         ]
     );
     // En génération 1, aucun bébé : personne ne pond.
