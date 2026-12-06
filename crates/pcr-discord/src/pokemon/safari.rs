@@ -90,14 +90,13 @@ pub(crate) fn component(ctx: &Ctx, interaction: &Interaction, button: Button) ->
             TextDisplayBuilder::new(text::CANCELLED).build().into(),
         ])
         .into(),
-        Button::Share { session } => match posting_problem(interaction, Permissions::empty()) {
-            Some(problem) => ui::ephemeral_text(problem).into(),
-            None => publish(ctx, interaction, user, session, signature, false),
-        },
-        Button::Live { session } => match posting_problem(interaction, Permissions::empty()) {
-            Some(problem) => ui::ephemeral_text(problem).into(),
-            None => publish(ctx, interaction, user, session, signature, true),
-        },
+        Button::Share { session } | Button::Live { session } => {
+            let streamed = matches!(button, Button::Live { .. });
+            match share_channel(ctx, interaction) {
+                Ok(channel) => publish(ctx, user, session, channel, signature, streamed),
+                Err(problem) => ui::ephemeral_text(problem).into(),
+            }
+        }
         Button::Ball { .. } | Button::Bait { .. } | Button::Flee { .. } => match button.action() {
             Some((action, session, token)) => act(ctx, user, session, token, action),
             None => ui::ephemeral_text(EXPIRED).into(),
@@ -266,22 +265,37 @@ fn act(ctx: &Ctx, user: i64, session: i64, token: i64, action: rules::Action) ->
     })
 }
 
-/// Publie le bilan (`streamed` : le direct) dans le salon du clic, signé de qui clique.
+/// Où part un partage : le salon du clic, sauf le salon du Centre, réservé à son message permanent
+/// (demande du mainteneur) : le bilan et le direct vont alors dans le salon des apparitions, que le
+/// bot écrit déjà, d'où l'absence de contrôle des droits. La confirmation nomme le salon choisi.
+fn share_channel(ctx: &Ctx, interaction: &Interaction) -> Result<i64, String> {
+    let discord = &ctx.app.instance.discord;
+    let clicked = interaction.channel.as_ref().map(|channel| channel.id.get());
+    if let (Some(clicked), Some(center), Some(spawns)) = (
+        clicked,
+        discord.pokemon_center_channel_id,
+        discord.pokemon_channel_id,
+    ) && clicked == center
+    {
+        return Ok(crate::id(spawns));
+    }
+    if let Some(problem) = posting_problem(interaction, Permissions::empty()) {
+        return Err(problem);
+    }
+    clicked
+        .map(crate::id)
+        .ok_or_else(|| text::NO_CHANNEL.to_owned())
+}
+
+/// Publie le bilan (`streamed` : le direct) dans `channel`, signé de qui clique.
 fn publish(
     ctx: &Ctx,
-    interaction: &Interaction,
     user: i64,
     session: i64,
+    channel: i64,
     author: Author,
     streamed: bool,
 ) -> Reply {
-    let Some(channel) = interaction
-        .channel
-        .as_ref()
-        .map(|channel| crate::id(channel.id.get()))
-    else {
-        return ui::ephemeral_text(text::NO_CHANNEL).into();
-    };
     let ctx = ctx.clone();
     Reply::later_update(async move {
         let app = &ctx.app;
