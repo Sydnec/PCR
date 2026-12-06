@@ -310,6 +310,12 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             Some(InteractionData::ApplicationCommand(command)) if command.name == "pokedex" => {
                 pokedex::autocomplete(ctx, command)
             }
+            Some(InteractionData::ApplicationCommand(command)) if command.name == "echange" => {
+                crate::commands::echange::autocomplete(ctx, interaction, command).await
+            }
+            Some(InteractionData::ApplicationCommand(command)) if command.name == "revendre" => {
+                crate::commands::revendre::autocomplete(ctx, interaction, command).await
+            }
             _ => Vec::new(),
         };
         return Ok(ui::autocomplete(choices).into());

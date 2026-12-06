@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "pcr"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1369,7 +1369,7 @@ dependencies = [
 
 [[package]]
 name = "pcr-app"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "arc-swap",
  "bytes",
@@ -1394,7 +1394,7 @@ dependencies = [
 
 [[package]]
 name = "pcr-core"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "jiff",
  "rand",
@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "pcr-db"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "rusqlite",
  "serde_json",
@@ -1421,7 +1421,7 @@ dependencies = [
 
 [[package]]
 name = "pcr-discord"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "anyhow",
  "jiff",
@@ -1443,7 +1443,7 @@ dependencies = [
 
 [[package]]
 name = "pcr-web"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "axum",
  "futures-util",

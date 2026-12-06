@@ -20,7 +20,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
   **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique**, ses
-  **🎣 cannes**, un brouillon d'**🤝 Échanges** (aussi `/echange [membre]`), et le
+  **🎣 cannes**, un brouillon d'**🤝 Échanges** (aussi `/echange` : sans option le brouillon, avec `je_donne`, `mon_individu` et `je_recois` l'offre part directement), et le
   **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
 - `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien

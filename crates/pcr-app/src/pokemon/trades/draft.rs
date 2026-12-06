@@ -32,7 +32,9 @@ mod propose;
 mod tests;
 
 pub use compose::{Composed, Composition, compose};
-pub use find::{Found, find_items, find_species, individuals};
+pub use find::{
+    Found, find_items, find_species, free_individuals, individuals, items_of, species_of,
+};
 pub use propose::{Proposed, propose};
 
 /// Un brouillon relu.

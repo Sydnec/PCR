@@ -34,13 +34,28 @@ pub async fn find_species(
     which: Which,
     needle: &str,
 ) -> Result<Vec<Found>, UseCaseError> {
+    let now_ms = app.clock.now().as_millisecond();
+    let owner = {
+        let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
+        load(&mut conn, user, id, now_ms)
+            .await?
+            .parties(which)
+            .owner
+    };
+    Ok(species_of(app, owner, needle).await?)
+}
+
+/// Les espèces que `owner` peut céder (personne : tout le Pokédex ouvert), sans brouillon : les
+/// options de `/echange` se remplissent avant qu'il existe.
+pub async fn species_of(
+    app: &App,
+    owner: Option<i64>,
+    needle: &str,
+) -> Result<Vec<Found>, DbError> {
     let config = app.game_config();
     let generation = super::super::super::generation(app);
-    let now_ms = app.clock.now().as_millisecond();
     let needle = search_key(needle);
-    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
-    let draft = load(&mut conn, user, id, now_ms).await?;
-    let Some(owner) = draft.parties(which).owner else {
+    let Some(owner) = owner else {
         return Ok(species::search(&needle, generation)
             .map(|species| Found {
                 label: species.name.to_owned(),
@@ -48,6 +63,7 @@ pub async fn find_species(
             })
             .collect());
     };
+    let mut conn = app.db.reader().acquire().await?;
     let rows = owned::of_user(&mut conn, owner).await?;
     Ok(counts(&rows)
         .into_iter()
@@ -74,14 +90,30 @@ pub async fn find_items(
     needle: &str,
     quantity: i64,
 ) -> Result<Vec<Found>, UseCaseError> {
+    let now_ms = app.clock.now().as_millisecond();
+    let owner = {
+        let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
+        load(&mut conn, user, id, now_ms)
+            .await?
+            .parties(which)
+            .owner
+    };
+    Ok(items_of(app, owner, needle, quantity).await?)
+}
+
+/// Les objets que `owner` peut céder, à `quantity` chacun (personne : tout le catalogue ouvert),
+/// sans brouillon.
+pub async fn items_of(
+    app: &App,
+    owner: Option<i64>,
+    needle: &str,
+    quantity: i64,
+) -> Result<Vec<Found>, DbError> {
     let config = app.game_config();
     let generation = super::super::super::generation(app);
-    let now_ms = app.clock.now().as_millisecond();
     let needle = search_key(needle);
-    let mut conn = app.db.reader().acquire().await.map_err(DbError::from)?;
-    let draft = load(&mut conn, user, id, now_ms).await?;
     let matches = |label: &str| search_key(label).contains(&needle);
-    let Some(owner) = draft.parties(which).owner else {
+    let Some(owner) = owner else {
         return Ok(items::all(&config.pokemon)
             .filter(|item| {
                 item.is_tradable()
@@ -94,6 +126,7 @@ pub async fn find_items(
             })
             .collect());
     };
+    let mut conn = app.db.reader().acquire().await?;
     Ok(inventory::inventory(&mut conn, owner)
         .await?
         .into_iter()
@@ -117,5 +150,18 @@ pub async fn individuals(app: &App, user: i64, id: i64) -> Result<Vec<Creature>,
         return Ok(Vec::new());
     };
     let rows = offers::candidates(&mut conn, user, i64::from(species), MENU).await?;
+    Ok(rows.iter().filter_map(creature_of).collect())
+}
+
+/// Les Pokémon de `species` que `user` peut céder ou revendre (ni verrouillés ni le dernier), les plus
+/// récents d'abord, avec leur identifiant : les options `mon_individu` et `individu` des commandes.
+pub async fn free_individuals(
+    app: &App,
+    user: i64,
+    species: u16,
+    limit: i64,
+) -> Result<Vec<Creature>, DbError> {
+    let mut conn = app.db.reader().acquire().await?;
+    let rows = offers::candidates(&mut conn, user, i64::from(species), limit).await?;
     Ok(rows.iter().filter_map(creature_of).collect())
 }
