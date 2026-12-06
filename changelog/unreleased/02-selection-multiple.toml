@@ -1,4 +1,0 @@
-type = "feature"
-name = "Plusieurs Pokémon à la fois"
-description = "Dans ta boîte, « Choisir plusieurs Pokémon » permet d'en verrouiller, déverrouiller ou revendre plusieurs d'un coup."
-announce = true

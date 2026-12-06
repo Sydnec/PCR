@@ -1,4 +1,0 @@
-type = "feature"
-name = "Centre Pokémon : adieu les /pk"
-description = "Les commandes `/pk` disparaissent. Tout part du **Centre Pokémon** (loterie, boutique, pêche, échanges, parc safari) et de deux commandes : `/pokedex` (Pokédex, fiches, classement) et `/pokemon` (boîte, fiches de tes Pokémon, sac, œuf, doublons, starter). Un clic droit sur un membre › Applications ouvre son Pokédex ou sa vitrine, ou propose un échange."
-announce = true

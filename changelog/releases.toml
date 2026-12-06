@@ -1,3 +1,49 @@
 # Versions publiées, de la plus récente à la plus ancienne. Écrit par `cargo xtask release` à partir
 # de changelog/unreleased/*.toml : ne pas modifier à la main. Embarqué dans le binaire, qui annonce
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
+
+[[release]]
+version = "2.0.0"
+date = "2026-12-06"
+
+[[release.entry]]
+type = "feature"
+name = "Centre Pokémon : adieu les /pk"
+description = "Les commandes `/pk` disparaissent. Tout part du **Centre Pokémon** (loterie, boutique, pêche, échanges, parc safari) et de deux commandes : `/pokedex` (Pokédex, fiches, classement) et `/pokemon` (boîte, fiches de tes Pokémon, sac, œuf, doublons, starter). Un clic droit sur un membre › Applications ouvre son Pokédex ou sa vitrine, ou propose un échange."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "La 3e génération arrive"
+description = "135 nouvelles espèces, d'Arcko à Deoxys, s'ouvrent le 1er janvier 2027 à minuit, avec leurs starters, de nouvelles prises à la pêche et un Charme Chroma de 3e génération."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Plusieurs Pokémon à la fois"
+description = "Dans ta boîte, « Choisir plusieurs Pokémon » permet d'en verrouiller, déverrouiller ou revendre plusieurs d'un coup."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Récap annuel"
+description = "Le 1er janvier, le bot publie le récap de l'année avec ses podiums, et le bouton « Mon récap » te montre tes propres chiffres."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Nouveau site"
+description = "Le site fait peau neuve : capture en direct, échanges, loterie, Métamorph pour évoluer et sélection de plusieurs Pokémon dans la Boîte. Reconnecte-toi une fois avec Discord."
+announce = false
+
+[[release.entry]]
+type = "fix"
+name = "Comment obtenir une espèce introuvable"
+description = "La fiche d'une espèce introuvable à l'état sauvage dit de quel Pokémon elle évolue et avec quel objet (Tarpaud : Têtarte avec une Roche Royale), sur Discord comme sur le site."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Voir le shiny depuis le Pokédex"
+description = "Sur le site, la fiche d'une espèce que tu as déjà dans ton Pokédex a un bouton Shiny pour voir sa version chromatique."
+announce = false
