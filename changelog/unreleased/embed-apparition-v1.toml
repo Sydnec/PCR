@@ -1,4 +1,0 @@
-type = "fix"
-name = "Apparitions : retour de l'ancien affichage"
-description = "L'annonce d'un Pokémon sauvage, sa capture et sa fuite retrouvent la présentation d'avant la 2.0 : rareté et type côte à côte, participants et balls lancées bien rangés."
-announce = true

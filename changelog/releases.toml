@@ -3,6 +3,22 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.0.1"
+date = "2026-12-06"
+
+[[release.entry]]
+type = "enhancement"
+name = "Retour de /echange, /revendre et /loterie"
+description = "Les échanges, la revente et la loterie ont de nouveau leur commande : `/echange [membre]` ouvre un brouillon d'échange, `/revendre pokemon` tes doublons, `/revendre objet` ton sac, et `/loterie` lance le tirage du jour. Les boutons du Centre et de Mon aventure restent là."
+announce = true
+
+[[release.entry]]
+type = "fix"
+name = "Apparitions : retour de l'ancien affichage"
+description = "L'annonce d'un Pokémon sauvage, sa capture et sa fuite retrouvent la présentation d'avant la 2.0 : rareté et type côte à côte, participants et balls lancées bien rangés."
+announce = true
+
+[[release]]
 version = "2.0.0"
 date = "2026-12-06"
 
