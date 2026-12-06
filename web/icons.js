@@ -63,6 +63,44 @@ const PATHS = {
   evolve: [["path", { d: "M6 13l6-6 6 6M6 19l6-6 6 6" }]],
   // Un carton à couvercle : une boîte PC archivée.
   archive: [["path", { d: "M3 4h18v4H3zM5 8v12h14V8M10 12h4" }]],
+  // Les onglets de la navigation.
+  ball: [
+    ["circle", { cx: 12, cy: 12, r: 9 }],
+    ["path", { d: "M3 12h6M15 12h6" }],
+    ["circle", { cx: 12, cy: 12, r: 3 }],
+  ],
+  grid: [
+    ["rect", { x: 3, y: 3, width: 7, height: 7, rx: 1.5 }],
+    ["rect", { x: 14, y: 3, width: 7, height: 7, rx: 1.5 }],
+    ["rect", { x: 3, y: 14, width: 7, height: 7, rx: 1.5 }],
+    ["rect", { x: 14, y: 14, width: 7, height: 7, rx: 1.5 }],
+  ],
+  book: [["path", { d: "M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8" }]],
+  bag: [["path", { d: "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2" }]],
+  shop: [["path", { d: "M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5" }]],
+  swap: [["path", { d: "M4 8h13l-3-3M20 16H7l3 3" }]],
+  users: [
+    ["circle", { cx: 9, cy: 8, r: 3.5 }],
+    ["path", { d: "M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" }],
+  ],
+  info: [
+    ["circle", { cx: 12, cy: 12, r: 9 }],
+    ["path", { d: "M12 11v6M12 7.5h.01" }],
+  ],
+  gear: [
+    ["circle", { cx: 12, cy: 12, r: 3 }],
+    ["path", { d: "M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" }],
+  ],
+  more: [
+    ["circle", { cx: 5, cy: 12, r: 1.2, fill: "currentColor" }],
+    ["circle", { cx: 12, cy: 12, r: 1.2, fill: "currentColor" }],
+    ["circle", { cx: 19, cy: 12, r: 1.2, fill: "currentColor" }],
+  ],
+  logout: [["path", { d: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" }]],
+  coins: [
+    ["ellipse", { cx: 12, cy: 6, rx: 7, ry: 3 }],
+    ["path", { d: "M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" }],
+  ],
 };
 
 const SVG = "http://www.w3.org/2000/svg";

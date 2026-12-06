@@ -18,6 +18,8 @@ noieraient la table.
 | ☀️ Pierre Soleil | 0,34 % (1 sur 297), dès la 2ᵉ gén. | Ortide devient Joliflor plutôt que Rafflesia ; tient lieu d'un sacrifice | 500 |
 | 👑 Roche Royale | 0,34 % (1 sur 297), dès la 2ᵉ gén. | Têtarte devient Tarpaud, Ramoloss devient Roigada ; tient lieu d'un sacrifice | 500 |
 | ⚙️ Catalyseur | 0,34 % (1 sur 297), dès la 2ᵉ gén. | le seul moyen de faire évoluer Onix, Insécateur, Hypocéan et Porygon ; tient lieu d'un sacrifice | 500 |
+| 🦷 Dent Océan | 0,34 % (1 sur 297), dès la 3ᵉ gén. | Coquiperl devient Serpang ; tient lieu d'un sacrifice | 500 |
+| 🐚 Écaille Océan | 0,34 % (1 sur 297), dès la 3ᵉ gén. | Coquiperl devient Rosabyss ; tient lieu d'un sacrifice | 500 |
 | 💎 Pépite | 0,84 % (1 sur 119) | rien, sinon se revendre | 4 000 |
 | 🎟️ Ticket Safari | 0,34 % (1 sur 297) | une entrée du parc, sans passer par la caisse | — |
 
@@ -40,8 +42,9 @@ les autres, y compris à qui n'a pas lancé une seule ball, mais pas à celui qu
 première : ce qu'un Pokémon capturé lâche revient aux autres. L'annonce dit alors « Il a lâché »
 plutôt que « Il tenait ». C'est la seule récompense du jeu qui ne demande pas d'avoir gagné quoi
 que ce soit, et la seule chose qu'une apparition perdue peut encore donner. Le verrou est en base,
-comme toujours : deux clics simultanés, un seul ramasseur, et un crédit qui échoue repose l'objet
-par terre plutôt que de le faire disparaître.
+comme toujours : deux clics simultanés, un seul ramasseur, et un crédit qui échoue laisse l'objet
+par terre plutôt que de le faire disparaître. Sans salon des apparitions configuré, rien ne tombe :
+l'objet suit son capteur, ou part avec le fuyard.
 
 - **Un objet est une clé et un compteur.** Nom, icône et description vivent dans `pokemon.items` —
   réglables à chaud, comme les balls. Une entrée `ball: "poke"` lui fait *emprunter* le libellé et
@@ -55,7 +58,7 @@ par terre plutôt que de le faire disparaître.
 - **Une seule Master Ball en poche.** `maxHeld` plafonne ce qu'un dresseur garde d'un objet : au-delà,
   chaque exemplaire gagné (tenu par un Pokémon, ramassé, tiré à la loterie) se vend d'office
   `overflowValue` points — 10 000 pour la Master Ball —, et la réponse le dit. Deux gains simultanés
-  n'en laissent qu'une, et si les points ne passent pas, la ball se garde plutôt que de se perdre.
+  n'en laissent qu'une, et la vente se joue dans la même transaction que le gain : rien ne se perd.
   Un échange qui la ferait dépasser chez son receveur est refusé, à la proposition comme à
   l'acceptation ; une Master Ball contre une Master Ball passe. Les remboursements rendent ce qu'ils
   ont pris sans regarder la limite, et `/admin item` passe outre. Ce que les dresseurs gardaient au-delà
@@ -89,7 +92,7 @@ par terre plutôt que de le faire disparaître.
 ## Objets d'évolution
 
 **Un objet d'évolution tient lieu d'un sacrifice**, et le prix en points reste celui du stade —
-sauf l'Évolyte, gratuite comme les pierres qu'elle remplace. `/pk evolution` propose un bouton par objet utilisable qu'on a
+sauf l'Évolyte, gratuite comme les pierres qu'elle remplace. L'écran ✨ Évoluer d'une fiche propose un bouton par objet utilisable qu'on a
 en poche, et le site une image à cliquer dans la bande d'évolution.
 
 - **L'Évolyte laisse choisir, et ne coûte aucun point** (`freePoints`). Sur Évoli, choisir sa forme
@@ -100,9 +103,12 @@ en poche, et le site une image à cliquer dans la bande d'évolution.
 - **Certaines formes ne s'obtiennent qu'avec leur objet** (`evolution.targets` :
   `{ espèce: forme }`). Sans Pierre Soleil, Ortide devient Rafflesia ; sans Roche Royale, Têtarte
   devient Tartard et Ramoloss Flagadoss — l'objet change la forme, il ne débloque pas l'évolution.
-  Sans Catalyseur, Onix, Insécateur, Hypocéan et Porygon n'évoluent pas du tout. Dans les jeux, ces
+  Sans Catalyseur, Onix, Insécateur, Hypocéan et Porygon n'évoluent pas du tout, ni Coquiperl sans
+  Dent Océan (Serpang) ou Écaille Océan (Rosabyss). Dans les jeux, ces
   quatre-là évoluent en changeant de dresseur avec un objet tenu : ici, l'objet suffit, et
   l'échange ne les fait plus évoluer. Kadabra, Machopeur, Gravalanch et Spectrum, eux, évoluent
-  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)).
-- **Les trois objets de la 2ᵉ génération** (`generation: 2`) n'entrent dans les mains des Pokémon
-  et dans la loterie qu'à son ouverture (voir [Générations](README.md#générations)).
+  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)), comme
+  Barpau en Milobellus dès la 3ᵉ génération (les données suivent la 5ᵉ, faute de concours de
+  beauté).
+- **Les trois objets de la 2ᵉ génération** (`generation: 2`) et les deux de la 3ᵉ (`generation: 3`)
+  n'entrent dans les mains des Pokémon et dans la loterie qu'à l'ouverture de leur génération (voir [Générations](README.md#générations)).

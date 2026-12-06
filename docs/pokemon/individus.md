@@ -18,22 +18,25 @@ le distingue des autres.
 - **Sa forme**, pour les espèces qui en ont : la lettre d'un **Zarbi**. Une seule entrée de
   Pokédex pour toutes, mais chaque Zarbi porte sa lettre, tirée à parts égales à l'apparition — que
   l'annonce montre, « Un Zarbi K sauvage apparaît ! » — ou au parc, avec son image. Les 26 lettres
-  d'Or et Argent arrivent avec la 2ᵉ génération ; « ! » et « ? », de Rubis et Saphir, viendront
-  avec la 3ᵉ. La lettre suit le Zarbi partout (boîte, échange, revente, autocomplétion), et la fiche
-  de l'espèce (`/pk info`, le site) compte celles qu'on possède : « Formes : 5/26 ». Devant un
+  d'Or et Argent arrivent avec la 2ᵉ génération ; « ! » et « ? », de Rubis et Saphir, arrivent
+  avec la 3ᵉ (ils ne s'écrivent pas avec `/zarbi`, qui n'écrit que des lettres). La lettre suit le Zarbi partout (boîte, échange, revente, autocomplétion), et la fiche
+  de l'espèce (`/pokedex <espèce>`, le site) compte celles qu'on possède : « Formes : 5/26 ». Devant un
   Zarbi apparu ou rencontré au parc, elle dit d'abord si on a déjà sa lettre, shiny ou non. La règle du
   dernier exemplaire reste celle de l'espèce : il reste toujours un Zarbi, quelle que soit sa
   lettre.
 
-`/pk boite [pokemon] [membre]` les montre un par un, page par page : les plus récents, ou ceux
-d'une espèce.
+La **boîte** (`/pokemon` › Boîte) les montre un par un, page par page : les plus récents, ou ceux
+d'une espèce ; son menu ouvre la fiche de chacun. Dans sa propre boîte, un second menu
+(« Choisir plusieurs Pokémon ») en coche plusieurs de la page pour les **verrouiller**, les
+**déverrouiller** ou les **revendre** d'un coup, comme la sélection du site ; la revente dit d'abord ce
+qu'elle rapporte. Si la boîte a bougé entre le choix et le clic (une capture décale la page), le clic
+est refusé et l'on choisit à nouveau.
 
 ## Le numéro
 
-Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans `/pk boite`. Il ne
-change jamais, même quand le Pokémon évolue ou change de dresseur. `/pk evolution`, `/pk echange`
-et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi les siens, désigné par son
-numéro — facultatif pour l'évolution et la revente, où le bot choisit sinon. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
+Chaque Pokémon a un **numéro** (`#123`), affiché en tête de sa ligne dans la boîte et sur sa fiche. Il ne
+change jamais, même quand le Pokémon évolue ou change de dresseur. Un Pokémon évolue depuis sa fiche ; `/pk echange`
+demande l'espèce, puis l'individu parmi les siens, désigné par son numéro. Un Pokémon se revend depuis sa fiche. `/pk oeuf pondre` accepte un groupe ou `#123` ; l'autocomplétion propose les numéros dès
 qu'on tape `#`.
 
 Sur le [site](../site.md#boîte-pc), chacun range aussi ses Pokémon dans les boîtes de son PC et
@@ -49,12 +52,12 @@ qu'il n'est pas le dernier. Avec un Salamèche et un Salamèche shiny, l'un ou l
 
 ## Le verrou
 
-Pour qu'un Pokémon précis ne parte jamais, on le **verrouille** : `/pk verrou <espece> <individu>`,
-ou le bouton « Verrouiller » de sa fiche sur le [site](../site.md#boîte-pc). Verrouillé, il ne se
+Pour qu'un Pokémon précis ne parte jamais, on le **verrouille** : le bouton « 🛡️ Verrouiller » de
+sa fiche (`/pokemon` › Boîte), ou celui de sa fiche sur le [site](../site.md#boîte-pc). Verrouillé, il ne se
 revend pas, ne s'échange pas et n'est jamais sacrifié ; il peut encore évoluer, après une
 confirmation, et pondre. Les **shiny et les légendaires arrivent verrouillés** — capture, parc,
 œuf, échange —, et ceux qu'on avait déjà l'ont été une fois, à la mise à jour
-(`pokemon.lockByDefault` : `shiny`, `legendary`). Il est marqué 🛡️ dans `/pk boite` et dans les
+(`pokemon.lockByDefault` : `shiny`, `legendary`). Il est marqué 🛡️ dans la boîte et dans les
 listes des commandes.
 
 ## Qui part quand on cède
@@ -65,9 +68,7 @@ verrouillé.
 
 - **Revente** : un individu précis, ou `quantite` normaux de l'espèce choisis par le bot. Un shiny
   se choisit, il ne part jamais dans le lot.
-- **Évolution** : on choisit l'individu qui **évolue**, ou on laisse le bot faire : il prend
-  d'abord les sacrifices, puis fait évoluer le suivant dans le même ordre, jamais un verrouillé.
-  Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
+- **Évolution** : on fait évoluer un individu depuis sa fiche (✨ Évoluer). Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
   n'importe quel sexe et de n'importe quelle variante, sont choisis par le bot et disparaissent.
 - **Échange** : ce qu'on donne se désigne (`mon_individu`), fertilité comprise — qui reçoit une
   femelle fertile doit pouvoir compter dessus : si elle pond ou est verrouillée entre-temps,
@@ -76,7 +77,7 @@ verrouillé.
   parmi ceux qui peuvent partir. L'individu change de dresseur sans cesser d'être lui-même :
   numéro, shiny, ball, fertilité, sexe et surnom le suivent. Il arrive avec la date de l'échange,
   à la première case libre du PC, et verrouillé s'il est shiny ou légendaire.
-  Quand l'offre naît du bouton de `/pk comparer`, c'est le bot qui choisit l'individu qu'on
+  Quand l'offre naît de la comparaison (clic droit › Comparer), c'est le bot qui choisit l'individu qu'on
   donne, selon la règle ci-dessus : le moins précieux d'abord, jamais un verrouillé ni le dernier
   de l'espèce. Un shiny déverrouillé ne part qu'à défaut d'un normal libre qui ne soit pas en
   vitrine, et l'offre le montre.

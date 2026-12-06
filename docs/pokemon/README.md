@@ -3,7 +3,8 @@
 # 🔴 Pokémon
 
 Système de capture qui sert de **puits à points** : chaque lancer de ball débite des points,
-que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sauf `/zarbi`.
+que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex` et
+`/zarbi` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
 
 - [Capture & Pokédex](capture.md) — apparitions, balls, shiny, fiche d'espèce.
 - [Individus](individus.md) — sexe, ball de capture, fertilité, `#numéro`, toujours un exemplaire.
@@ -16,36 +17,77 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
 
 ## Commandes
 
-- `/pk pokedex [membre]` : collection, doublons, shinies et progression. Réponse privée. Une entrée
-  est une **espèce**, shiny ou non. Un 🔒 marque les espèces qu'aucune apparition ne donnera
-  jamais — elles ne s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles
-  qui ne sortent que d'un œuf. **Les filtres du site** s'y choisissent dans la réponse : menus de
-  rareté, de génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux
-  bascules à côté des pages, possédées / manquantes et shiny. Le filtre se rappelle en tête, avec
-  ce qu'il retient ; un changement ramène à la première page. Pas d'options de commande : `/pk`
-  frôle la limite de 8 000 caractères que Discord impose à une commande.
-- `/pk zarbis [membre]` : les lettres de Zarbi réunies (avec leur nombre et ✨ leurs shiny) et
-  celles qui manquent, sur les formes de la génération ouverte. Réponse privée. Zarbi n'a qu'une
-  entrée de Pokédex : c'est ici qu'on suit l'alphabet.
+- **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
+  salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
+  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique**, ses
+  **🎣 cannes**, un brouillon d'**🤝 Échanges**, et le
+  **🖥️ Site** dans le navigateur. Le bot le poste au
+  démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
+- `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
+  il a de Pokémon, d'espèces au Pokédex et d'objets en poche, et ce qui s'ouvre de là. Le clic droit
+  sur un membre › Applications › **Aventure** ouvre la sienne. Celle d'un autre dresseur se lit sans
+  rien pouvoir y changer ; le lien du site n'est montré qu'à soi.
+  - **📦 Boîte** : les Pokémon un par un, les plus récents d'abord, page par page
+    (`pokemon.box.pageSize`) — `#numéro`, surnom, sexe, ball (ou origine), date, 🛡️ les
+    verrouillés, 🏆 les exposés, les stériles (voir [Individus](individus.md)). **🔎 Espèce** ne
+    montre qu'une espèce (son nom ou son numéro, dans une fenêtre de saisie ; vide : toutes). Le menu
+    sous la page ouvre la **fiche** d'un Pokémon : son image, son surnom, sa provenance, sa date
+    d'arrivée et ce qui le distingue, avec un bouton qui ramène à la même page.
+  - Sur sa fiche, son propriétaire le **🛡️ verrouille** ou le **🔓 déverrouille**. **Verrouillé, il
+    ne part jamais** — ni revente, ni échange, ni sacrifice — mais peut encore évoluer, après
+    confirmation, et pondre. Les shiny et les légendaires arrivent verrouillés
+    (`pokemon.lockByDefault`), y compris reçus en échange.
+  - Sur sa fiche, **💰 Revendre** le vend à son prix (affiché sur le bouton), après une
+    confirmation : jamais un verrouillé, un shiny ou un légendaire, ni le dernier de son espèce.
+  - Sur sa fiche, **🤝 Échanger** ouvre un brouillon d'échange qui le donne (pas un verrouillé).
+  - Sur sa fiche aussi, **✏️ Renommer** lui donne un surnom, ou le retire (champ vide). Le même que
+    sur le [site](../site.md), par la même fonction : limite `pokemon.pc.nicknameLength`, ancien
+    surnom rappelé pour pouvoir le remettre. Il apparaît devant l'espèce dans la boîte et dans la
+    vitrine, et suit le Pokémon quand il évolue ou change de dresseur.
+  - **🎒 Sac** : les objets en poche, dans l'ordre du catalogue, avec ce qu'ils font et ce qu'ils
+    rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)). Son menu
+    **💰 Revendre un objet** les revend (voir [Revente](revente.md)).
+  - **🎰 Loterie** : le tirage du jour, pour soi.
+  - **🌱 Starter** : son starter de génération (voir [Starter](starter.md)), dès qu'une génération
+    ouverte en propose un.
+  - **📕 Pokédex** ouvre le sien dans un nouveau panneau ; **🖥️ Site** ouvre le
+    [site](../site.md), où l'on se connecte avec son compte Discord.
+- `/pokedex [espece] [membre]` : le **Pokédex** d'un dresseur (soi par défaut), ou la **fiche d'une
+  espèce**. Réponse privée. Le clic droit sur un membre › Applications › **Pokédex** ouvre le sien.
+  - Sans `espece` : collection, doublons, shinies et progression, page par page
+    (`pokemon.pokedex.pageSize`). Une entrée est une **espèce**, shiny ou non, et ne compte que les
+    générations ouvertes. Un 🔒 marque les espèces qu'aucune apparition ne donnera jamais — elles ne
+    s'obtiennent que par évolution, avec un objet ou par échange —, un 🥚 celles qui ne sortent que
+    d'un œuf. **Les filtres du site** s'y choisissent dans le panneau : menus de rareté, de
+    génération (dès qu'il y en a deux d'ouvertes), de type et d'obtention, et deux bascules à côté
+    des pages, possédées / manquantes et shiny. La page s'affiche en trois colonnes, comme en v1. Le filtre se rappelle en tête, avec ce qu'il
+    retient ; un changement ramène à la première page. Le filtre et la page voyagent dans les
+    boutons : ils répondent encore après un redémarrage du bot.
+  - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
+    de Pokémon. Il s'ouvre dans un panneau privé à part, sous le Pokédex qui reste en place.
+  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/pokedex espece:Zarbi` : les lettres réunies
+    par le dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les
+    formes de la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit
+    l'alphabet.
+  - Avec `espece` (son numéro, que propose l'autocomplétion, ou son nom entier) : la même fiche que
+    le bouton des apparitions — type, rareté, difficulté, répartition mâle/femelle avec les sexes
+    qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec
+    `membre`, la fiche se lit dans sa collection à lui (« Son Pokédex », « Dans sa boîte »). Pour
+    Zarbi, ses lettres suivent la fiche.
 - `/zarbi <texte>` : publie le message dans le salon, écrit en Zarbi dans une image (une
   illustration par lettre, `pokemon.unownText.lettersPerLine` par ligne). Il faut posséder le Zarbi
   de chaque lettre du message, et seules les lettres se vérifient : une lettre accentuée compte
   comme sa lettre de base (« é » demande E), et les chiffres, la ponctuation, les emojis et les
   mentions ne demandent rien et ne se dessinent pas. Refus privé qui nomme les lettres manquantes.
   Au plus `pokemon.unownText.maxLetters` lettres.
-- `/pk boite [pokemon] [membre]` : les Pokémon un par un, page par page — `#numéro`, sexe, ball,
-  date, fertilité, et 🛡️ les verrouillés (voir [Individus](individus.md)).
-- `/pk renommer <espece> <individu> [surnom]` : donne un surnom à un de tes Pokémon, ou le retire
-  (`surnom` vide). Le même que sur le [site](../site.md), par la même fonction : limite
-  `pokemon.pc.nicknameLength`, rognage signalé dans la réponse, ancien surnom rappelé pour pouvoir le
-  remettre. Il apparaît devant l'espèce dans `/pk boite` et dans la vitrine, et suit le Pokémon
-  quand il évolue ou change de dresseur. Réponse privée.
-- `/pk doublons [membre] [pokemon] [evolutions]` : les espèces qu'un dresseur a en plusieurs
-  exemplaires, dans l'ordre du Pokédex, et combien peuvent s'échanger — tout sauf un par espèce,
-  hors verrouillés 🛡️. Avec une espèce, l'inverse : les dresseurs qui l'ont en double, ceux qui
-  peuvent en céder le plus d'abord. Dans les deux sens, un doublon dont tous les exemplaires en trop
-  sont verrouillés n'apparaît pas. Réponse privée, page par page.
-  - `evolutions` met de côté 🧬 ce qu'il faut pour les évolutions qui manquent au Pokédex du
+- **🔁 Doublons** (Mon aventure, la sienne ou celle d'un autre) : les espèces qu'un dresseur a en
+  plusieurs exemplaires, dans l'ordre du Pokédex, et combien peuvent s'échanger — tout sauf un par
+  espèce, hors verrouillés 🛡️. Chez soi, le menu **💰 Revendre en lot** revend les normaux d'une
+  espèce (les moins précieux d'abord, jamais un shiny ni le dernier), la quantité dans une fenêtre.
+  **🔁 Qui l'a en double**, sous la fiche de `/pokedex <espèce>` : l'inverse, les dresseurs qui l'ont
+  en double, ceux qui peuvent en céder le plus d'abord. Dans les deux sens, un doublon dont tous les
+  exemplaires en trop sont verrouillés n'apparaît pas. Réponse privée, page par page.
+  - **🧬 Garder de quoi évoluer** met de côté 🧬 ce qu'il faut pour les évolutions qui manquent au Pokédex du
     dresseur affiché, lignée entière : s'il manque Florizarre, assez d'Herbizarre pour le faire
     évoluer, et assez de Bulbizarre pour faire ces Herbizarre. Le compte suit le tarif des
     évolutions sans objet ni Métamorph — avec le sien pour une forme qui n'existe qu'avec un objet
@@ -53,70 +95,64 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
     échange, qu'on obtient en recevant le premier stade. Les verrouillés servent
     d'abord à évoluer et à rester au Pokédex, seuls les libres se sacrifient. Ce qui est mis de côté
     reste échangeable : l'option ne change que ce que la liste montre.
-- `/pk vitrine voir [membre]` / `/pk vitrine ajouter <espece> <individu> [place]` /
-  `/pk vitrine retirer <pokemon>` : la **vitrine**, où chacun expose jusqu'à six Pokémon
+- **🏆 Vitrine** (Mon aventure, clic droit › Vitrine ; **🏆 Exposer** sur la fiche d'un Pokémon) :
+  la **vitrine**, où chacun expose jusqu'à six Pokémon
   (`pokemon.showcase.slots`) aux autres, en un seul bloc : une image que le bot dessine, trois
   Pokémon par ligne dans des cases de taille fixe (`pokemon.showcase.imageCell` pixels), puis une
   ligne par Pokémon avec son surnom, sa rareté, sa ball et son identifiant. C'est du décor : un Pokémon exposé reste jouable, mais le bot le sacrifie ou le
   revend en dernier quand il choisit lui-même. Revendu, échangé ou sacrifié, il quitte la vitrine ;
-  s'il évolue, il y reste. Sa propre vitrine porte un bouton **« 📤 Montrer à tout le monde »** qui
+  s'il évolue, il y reste. Dans sa propre vitrine, le menu choisit un Pokémon, qui avance (⬅️),
+  recule (➡️) ou sort (↩️). Elle porte aussi un bouton **« 📤 Montrer à tout le monde »** qui
   la publie dans le salon, une fois par heure au plus (`pokemon.showcase.shareCooldownMinutes`).
   Réponses privées.
-- `/pk verrou <espece> <individu>` : verrouille ou déverrouille un Pokémon. **Verrouillé, il ne part
-  jamais** — ni revente, ni échange, ni sacrifice — mais peut encore évoluer, après confirmation,
-  et pondre. Les shiny et les légendaires arrivent verrouillés (`pokemon.lockByDefault`), y compris
-  reçus en échange. Réponse privée.
-- `/pk oeuf pondre <parent1> <parent2>` / `/pk oeuf voir` : faire pondre un couple d'une famille à bébé,
-  suivre l'œuf (voir [Œufs](oeufs.md)).
-- `/pk classement` : classement des dresseurs par espèces distinctes.
-- `/pk info <pokemon>` : la même fiche que le bouton des apparitions — type, rareté,
-  difficulté, répartition mâle/femelle avec les sexes qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le
-  dresseur en a déjà.
-- `/pk evolution <espece> [individu]` : fait évoluer un Pokémon de l'espèce. L'individu est
-  facultatif : sans lui, le bot prend les sacrifices parmi les moins précieux — hors vitrine, les
-  normaux avant les shiny, puis les stériles, puis les plus récents —, fait évoluer le suivant, et ne touche
-  jamais à un verrouillé. Celui qui évolue reste lui-même : même numéro, même ball, même sexe,
-  même fertilité, shiny s'il l'était, et verrouillé s'il l'était — un verrouillé évolue après une
-  confirmation, s'il est choisi. Les autres Pokémon de l'évolution sont des **sacrifices** : des
-  exemplaires de l'espèce, shiny ou non (les normaux partent d'abord), jamais un verrouillé, et il
-  en reste toujours un. Avec un Salamèche et un Salamèche shiny, on peut faire évoluer le shiny
-  avec des bonbons ou des Métamorph : le normal garde l'entrée. Les lignées à embranchement (Évoli)
-  peuvent évoluer au hasard, ou vers une cible choisie pour plus cher — gratuitement avec une
-  Évolyte. Certaines formes ne s'obtiennent qu'avec leur objet : Joliflor, Tarpaud, Roigada,
-  Steelix… (voir [Objets](objets.md#objets-dévolution)). La commande ne propose que les chemins
-  réellement praticables, objets d'évolution compris.
+- **🥚 Pondre** (fiche d'un parent) / **🥚 Œuf** (Mon aventure) : faire pondre un couple d'une famille
+  à bébé, suivre l'œuf (voir [Œufs](oeufs.md)).
+- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte) : fait évoluer ce Pokémon-là. L'écran dit
+  ce que coûte l'évolution et ne propose que les chemins réellement praticables, objets d'évolution
+  et Métamorph compris ; sans rien à proposer, il dit ce qui manque, avec les chiffres. Celui qui
+  évolue reste lui-même : même numéro, même ball, même sexe, même fertilité, shiny s'il l'était, et
+  verrouillé s'il l'était — un verrouillé évolue après une confirmation. Les autres Pokémon de
+  l'évolution sont des **sacrifices** choisis par le bot : des exemplaires de l'espèce, shiny ou non
+  (les moins précieux d'abord : hors vitrine, les normaux avant les shiny, puis les stériles, puis
+  les plus récents), jamais un verrouillé, et il en reste toujours un. Avec un Salamèche et un
+  Salamèche shiny, on peut faire évoluer le shiny avec des bonbons ou des Métamorph : le normal garde
+  l'entrée. Les lignées à embranchement (Évoli) peuvent évoluer au hasard, ou vers une cible choisie
+  pour plus cher — gratuitement avec une Évolyte. Certaines formes ne s'obtiennent qu'avec leur
+  objet : Joliflor, Tarpaud, Roigada, Steelix… (voir [Objets](objets.md#objets-dévolution)).
+  Sacrifices, objet, points et journal tiennent dans une seule transaction : un refus ou une panne
+  en chemin ne prend rien. Réponse privée.
   **Métamorph sert de joker** : quand il manque des sacrifices, un bouton propose de les remplacer
   par des Métamorph, shiny ou non (les normaux d'abord), un par sacrifice
   (`pokemon.evolution.dittosPerCopy`). Les exemplaires de l'espèce partent d'abord, et il reste
   toujours un Métamorph. Il n'est jamais pris sans qu'on le demande, et le choix de la forme
   (Évoli) reste possible avec lui.
-- `/pk echange [membre]` + de quoi remplir **chaque côté** : un Pokémon, des points ou un objet.
-  - **Sans `membre`, l'offre est ouverte à tous** : publiée sans mention, sans bouton « Refuser ».
+- **Échanger** : un Pokémon, des points ou un objet de **chaque côté**, préparés dans un
+  **brouillon privé** qui s'ouvre de trois façons : **🤝 Échanges** au Centre Pokémon (ouvert à tous,
+  « à son choix » par défaut), **🤝 Échanger** sur la fiche d'un de ses Pokémon (déjà donné, ouvert à
+  tous) et le clic droit sur un membre › Applications › **Échanger** (vers lui, 0 point demandé par
+  défaut). Le menu du brouillon choisit ou retire le destinataire ; sans destinataire, l'offre est
+  ouverte à tous. « Ce que je donne » et « Ce que je demande » proposent un Pokémon, un objet, des
+  points, rien ou (pour ce qu'on demande) « à son choix », avec des menus et des fenêtres de saisie
+  (recherche d'une espèce ou d'un objet, montant, quantité, individu qu'on donne). Chaque côté se
+  contrôle dès qu'on le choisit, et de nouveau à « Proposer », qui publie l'offre dans le salon du
+  clic en mentionnant son destinataire. Le brouillon dure 15 minutes (`pokemon.trade.draftMinutes`).
+  Deux clics rapprochés sur « Proposer » ne publient qu'une offre.
+  - **Ouverte à tous**, l'offre est publiée sans mention, sans bouton « Refuser ».
     **Le premier qui accepte l'emporte** (deux clics simultanés, un seul échange), jamais son
     auteur. S'il lui manque ce qui est demandé, ou s'il dépasserait une limite (Master Ball,
     cannes), lui seul lit le refus et l'offre reste ouverte aux autres. Ce qu'on demande se
     choisit dans tout le Pokédex ouvert et les objets échangeables : c'est celui qui accepte qui
-    doit l'avoir. Sans `je_recois`, elle est **« à son choix »** : chacun fait sa proposition par
-    contre-offre ; `je_recois: 0` en fait un cadeau que le premier venu prend.
+    doit l'avoir. « À son choix », chacun fait sa proposition par contre-offre ; « Rien » demandé
+    en fait un cadeau que le premier venu prend.
   - **N'importe qui, sauf l'auteur, peut contre-proposer** à une offre ouverte : sa contre-offre
     part vers l'auteur seul, et l'offre ouverte **reste ouverte**. Acceptée directement, elle
     annule les contre-offres encore en attente ; une contre-offre acceptée (même après plusieurs
     allers-retours) la ferme en **« 🤝 Conclu par une contre-offre »**, avec le nom de l'autre
     dresseur, et annule les autres.
-  - **Sans autre option**, `/pk echange membre:@x` (ou `/pk echange` seul, ouvert à tous, « à son
-    choix » par défaut) ouvre un **brouillon privé** : « Ce que je donne »
-    et « Ce que je demande » proposent un Pokémon, un objet, des points ou rien, avec des menus et
-    des fenêtres de saisie (recherche d'une espèce ou d'un objet, montant, quantité, individu qu'on
-    donne). « Proposer » publie la même offre que la commande, après avoir revérifié les deux côtés.
-    Le brouillon est privé et dure 15 minutes (`pokemon.trade.draftMinutes`).
-  - Chaque côté tient en une seule option, `je_donne` / `je_recois`, qui accepte une espèce, un objet
-    ou des points. Un **nombre tapé** vaut des points : `je_donne: 3000`. Une quantité d'objet se
-    tape devant son nom : `je_donne: 3 bonbon` (1 par défaut quand on choisit l'objet dans la
-    liste). `mon_individu` désigne un individu précis de l'espèce que tu donnes. Pas de mélange
-    dans un côté. `0` (ou « Rien ») fait un cadeau : `je_donne: 0` pour demander sans rien donner,
-    `je_recois: 0` pour offrir sans rien demander. **Sans `je_recois`, l'offre demande 0 point**, et
-    « Ce que je demande » du brouillon part de 0 point.
-  - Sans `mon_individu`, c'est le moins précieux de l'espèce qui part, le plus récent à égalité.
+  - « Rien (0 point) » d'un côté fait un cadeau : rien donné pour demander, rien demandé pour
+    offrir. Deux côtés à 0 point, ou rien offert contre « à son choix », ne font pas d'offre.
+  - Sans individu choisi, c'est le moins précieux de l'espèce qui part, le plus récent à égalité,
+    désigné dès l'offre.
     Le Pokémon demandé ne se désigne que par son espèce : **le destinataire choisit lequel**,
     parmi ses Pokémon libres, dans un menu privé qui s'ouvre quand il clique sur « Accepter ».
   - Tous les objets s'échangent, sauf les charmes : ils se gagnent en complétant un Pokédex, et un
@@ -125,14 +161,14 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
     Pokémon doivent toujours être là, sinon l'offre échoue en disant ce qui manque (« tu en as 1,
     il en faut 2 »), sans rien perdre ni créer.
   - **Contre-offre** : le destinataire d'une offre en cours peut cliquer sur **« Contre-offre »**.
-    Un brouillon privé s'ouvre avec les côtés inversés (il donne ce qu'on lui demandait, il demande
+    Le brouillon privé s'ouvre avec les côtés inversés (il donne ce qu'on lui demandait, il demande
     ce qu'on lui offrait), et il change ce qu'il veut des deux côtés avant d'envoyer. L'offre
     d'origine devient **« ↩️ Contre-offre »**, boutons retirés, et la nouvelle part dans l'autre sens,
     avec son échéance neuve, en mentionnant l'ancien auteur. Il peut accepter, refuser ou contrer à
     son tour, sans limite. Si l'offre d'origine a été acceptée, refusée, annulée ou a expiré entre-temps,
     la contre-offre est refusée et rien n'est créé.
-  - **« 🎁 À son choix »** : pour ce qu'on reçoit (`je_recois`, ou « Ce que je demande » du brouillon),
-    on peut ne rien préciser. L'offre se lit « @A propose X à @B, contre ce qu'il voudra » et ne
+  - **« 🎁 À son choix »** : pour ce qu'on reçoit (« Ce que je demande » du brouillon), on peut ne
+    rien préciser. L'offre se lit « @A propose X à @B, contre ce qu'il voudra » et ne
     s'accepte pas telle quelle : à la place d'« Accepter », le destinataire clique sur **« Faire une
     proposition »**, ce qui ouvre la même contre-offre, avec ce qu'on lui offrait déjà demandé et ce
     qu'il donne à choisir (Pokémon, objet ou points, avec les mêmes contrôles qu'un échange
@@ -147,54 +183,50 @@ que la capture réussisse ou non. Toutes ses commandes vivent sous **`/pk`**, sa
   **Seuls les doublons s'échangent** : contrairement
   aux jeux, avoir capturé un Pokémon ne suffit pas à le garder au Pokédex, il faut le posséder. Il
   en reste toujours au moins un de chaque espèce, shiny ou non, et l'autocomplétion ne propose que
-  ce qu'on a en trop — `/pk doublons membre` le montre avant de proposer, et `/pk comparer`
+  ce qu'on a en trop — la recherche du brouillon ne propose que ça, 🔁 Doublons le montre avant de
+  proposer, et clic droit › Comparer
   cherche les échanges qui servent aux deux.
   **Kadabra, Machopeur, Gravalanch et Spectrum** arrivent tels quels : l'échange ne les fait plus
-  évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** avec `/pk evolution` — ni points ni
-  sacrifice, à condition qu'il en reste un derrière lui, comme pour toute évolution : l'entrée du
-  Pokédex n'est jamais perdue. Sans individu choisi, `/pk evolution` prend d'abord un reçu en échange
-  (le moins précieux, jamais un verrouillé) : c'est lui qui évolue gratuitement. Le dresseur choisit
+  évoluer. Reçus en échange, ils évoluent ensuite **gratuitement** depuis leur fiche (✨ Évoluer) — ni
+  points ni sacrifice, à condition qu'il en reste un derrière lui, comme pour toute évolution :
+  l'entrée du Pokédex n'est jamais perdue. Le dresseur choisit
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
-  proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (`membre` : soi) :
-  il revient « reçu en échange », sans l'aide d'un autre dresseur.
-- `/pk comparer [membre] [pokemon] [evolutions]` : cherche les échanges **qui servent aux deux** —
-  une espèce contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Réponse privée,
-  page par page. Trois usages, selon l'option :
-  - `membre` compare les doublons de deux dresseurs : ce que tu peux donner, ce que l'autre peut
-    te donner, et combien d'échanges 1 contre 1 en sortent. Un shiny déverrouillé reste proposé,
-    signalé ✨. Deux menus choisissent un côté de l'échange chacun, puis **« Proposer cet
-    échange »** publie l'offre dans le salon, avec le destinataire mentionné : même offre, mêmes
-    boutons et même acceptation que `/pk echange`. Le bot choisit l'individu que tu donnes, le
-    moins précieux d'abord (voir [Individus](individus.md#qui-part-quand-on-cède)), et le
-    destinataire choisit le sien en acceptant. Une
-    offre identique encore ouverte n'est pas republiée (« tu as déjà proposé cet échange »), et une
-    offre que le salon n'a pas pu publier est annulée plutôt que laissée sans message.
-  - sans option : **avec qui échanger**, le dresseur qui permet le plus d'échanges d'abord.
-  - `pokemon` (n'importe quelle espèce, possédée ou non) : **à qui elle manque**. Si tu en as un
+  proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (clic droit ›
+  Échanger sur soi) : il revient « reçu en échange », sans l'aide d'un autre dresseur.
+- **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
+  contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
+  l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
+  déverrouillé reste proposé, signalé ✨. Deux menus choisissent un côté de l'échange chacun, puis
+  **🤝 Proposer cet échange** publie l'offre dans le salon, en mentionnant l'autre dresseur : tu
+  donnes ton exemplaire le moins précieux, il choisit lequel il donne en acceptant. Tout se relit au
+  clic : un choix qui n'est plus proposé réaffiche la comparaison avec un avis, et une offre
+  identique encore en attente n'est pas publiée deux fois. Réponse privée. Deux autres questions :
+  - **🤝 Avec qui échanger** (sous tes 🔁 Doublons) : le dresseur qui permet le plus d'échanges
+    d'abord ; un menu ouvre la comparaison avec l'un d'eux.
+  - **📥 À qui il manque** (sous la fiche de `/pokedex <espèce>`, possédée ou non) : si tu en as un
     en trop, chacun est accompagné de ce qu'il peut te donner en retour — un échange passe avant un
     cadeau ; sinon, la liste dit seulement qui n'en a pas.
-  - Dans les trois cas, `evolutions` (actif par défaut) met de côté, de chaque côté, ce qu'il faut
-    pour les évolutions qui manquent au Pokédex (voir `/pk doublons`). Ces Pokémon restent
-    échangeables avec `/pk echange`.
-- `/pk safari` : paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
-- `/pk inventaire [membre]` : les objets qu'un dresseur a en poche (voir [Objets](objets.md)).
-- `/pk loterie` : un tirage par jour et par dresseur (voir [Loterie](loterie.md)). Réponse privée.
-- `/pk pecher [canne]` : lance ta ligne avec une [canne](peche.md) (100 points le lancer) : un Pokémon
-  mord, réservé à toi, et s'enfuit au bout de 2 minutes. Sans option, tes cannes et ta touche en
-  cours. Ouverte avec la 2ᵉ génération. Réponse privée.
-- `/pk boutique [ball] [quantite]` : la [boutique des balls spéciales](boutique.md), ouverte avec la 2ᵉ
-  génération. Sans option, le catalogue et ton solde ; avec une ball, l'achat. Réponse privée.
-- `/pk starter [pokemon]` : choisis ton [starter de génération](starter.md) — définitif, avec confirmation —
-  ou, sans option, vois ta progression et tes paliers. Réponse privée.
-- `/pk web` : le lien du [site](../site.md), en réponse privée.
-- `/pk revendre pokemon <espece> [individu] [quantite]` / `/pk revendre objet <objet> [quantite]` :
-  convertit en points ce qu'on a en trop. Sans individu précis, `quantite` normaux de l'espèce
-  partent, les moins précieux d'abord ; un shiny se choisit. Un exemplaire de chaque espèce est
+  - Dans les trois cas, la réserve d'évolution 🧬 (active d'office, un bouton la retire) met de
+    côté, de chaque côté, ce qu'il faut pour les évolutions qui manquent au Pokédex (voir
+    🔁 Doublons). Ces Pokémon restent échangeables.
+- Centre › **🏕️ Parc safari** (l'ancienne `/pk safari`) : reprend ta visite, ou paie l'entrée du parc safari (voir [Parc Safari](safari.md)). Réponse privée.
+- **🎰 Loterie** (Centre Pokémon, ou Mon aventure) : un tirage par jour et par dresseur (voir
+  [Loterie](loterie.md)). Réponse privée ; `/solde` rappelle un tirage qui attend.
+- **🎣 Pêcher** (Centre Pokémon) : tes [cannes](peche.md) et un bouton par canne que tu as (100
+  points le lancer) : un Pokémon mord, réservé à toi, avec les balls juste en dessous, et s'enfuit au
+  bout de 2 minutes. « Reprendre ma touche » remet sous tes yeux celle qui attend. Ouverte avec la
+  2ᵉ génération. Réponse privée.
+- **🛒 Boutique** (Centre Pokémon) : la [boutique des balls spéciales](boutique.md), ouverte avec la
+  2ᵉ génération : le catalogue et ton solde, et un bouton d'achat par ball (la quantité se tape dans
+  une fenêtre). Réponse privée.
+- **🌱 Starter** (Mon aventure) : ton [starter de génération](starter.md), ta progression et tes
+  paliers, ou les trois starters entre lesquels choisir — définitif, avec confirmation. Réponse
+  privée.
+- **💰 Revendre** (voir [Revente](revente.md)) : convertit en points ce qu'on a en trop. Un Pokémon
+  se revend depuis sa fiche (`/pokemon` › Boîte), qui affiche son prix, après une confirmation ; un
+  objet depuis le Sac, dans un menu, avec sa quantité. Un exemplaire de chaque espèce est
   **toujours** conservé.
 
-`/pk evolution`, `/pk echange` et `/pk revendre pokemon` demandent l'espèce, puis l'individu parmi
-les siens — facultatif pour l'évolution, l'échange et la revente. `/pk oeuf pondre` accepte un groupe de la liste ou **`#numéro`** — le numéro qu'affiche
-`/pk boite` — pour désigner un Pokémon précis.
 - `/admin pokespawn` *(Admin)* : déclenche une apparition pour organiser un événement. Donne accès aux
   espèces hors pool naturel (légendaires, évolutions par échange ou par objet), avec forçage du shiny, texte
   d'annonce et mention de rôle.
@@ -233,7 +265,7 @@ nouvelles espèces, les légendaires, les bébés, les objets et le Charme Chrom
 fois (la base en garde la trace), même si le bot redémarre, et un bot éteint à l'heure dite
 l'envoie à son retour. Le [bilan de la saison](#bilan-de-saison) qui se ferme la suit.
 
-Apparitions, parc safari, Pokédex (251 espèces), recherche, fiches, évolutions et échanges la
+Apparitions, parc safari, Pokédex (251 espèces, 386 avec la 3ᵉ), recherche, fiches, évolutions et échanges la
 prennent en compte immédiatement. Ce qu'elle change :
 
 - **Des lignées s'allongent** : Nosferalto → Nostenfer, Leveinard → Leuphorie, Évoli → Mentali et
@@ -258,6 +290,29 @@ prennent en compte immédiatement. Ce qu'elle change :
   Magmar, Pikachu ou Rondoudou sont peu communs, Raichu, Mélodelfe et Grodoudou rares. Rareté, revente, apparitions et coût d'évolution suivent
   ce stade, comme la lignée qu'affiche la fiche.
 
+### La 3ᵉ génération
+
+Elle **s'ouvre d'elle-même le vendredi 1ᵉʳ janvier 2027 à minuit** (heure de Paris). Ses **135
+espèces** (Arcko à Deoxys) sont dans les données, cachées jusque-là, et l'ouverture suit les mêmes
+règles que la 2ᵉ (`pokemon.generationOpenings.3`, ou `/admin config pokemon.generation 3` pour
+ouvrir tout de suite). Ce qu'elle change :
+
+- **Trois starters** : Arcko, Poussifeu et Gobou (voir [Starter](starter.md)).
+- **Deux bébés** : Azurill (→ Marill) et Okéoké (→ Qulbutoké), qui sortent des [œufs](oeufs.md).
+  Comme Pichu en 2ᵉ génération, ils comptent dans le stade **dès maintenant** : Marill et
+  Qulbutoké passent au stade 2 (peu communs), Azumarill au stade 3 (rare).
+- **Coquiperl** n'évolue qu'avec la 🦷 Dent Océan (Serpang) ou l'🐚 Écaille Océan (Rosabyss), deux
+  objets qui entrent dans les mains des Pokémon et dans la loterie à l'ouverture. **Barpau** évolue
+  en Milobellus une fois reçu en échange. Chenipotte et Ningale ont deux branches : au hasard, ou
+  au choix contre `evolution.branchChoicePoints`, comme Évoli.
+- **Dix légendaires et fabuleux** : Regirock, Regice, Registeel, Latias, Latios, Kyogre, Groudon,
+  Rayquaza, Jirachi et Deoxys.
+- **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).
+- **Zarbi** gagne « ! » et « ? » (28 formes).
+- **Un Charme Chroma de 3ᵉ génération**.
+- **Les nouvelles espèces sortent plus souvent** : ×4 par rapport à la 1ʳᵉ (`spawn.generationBoost`
+  au carré), soit environ 61 % des apparitions.
+
 Refermer une génération (`pokemon.generation 1`, avec une date d'ouverture repoussée) cache ses
 espèces sans les retirer des collections ; elles réapparaissent à la réouverture.
 
@@ -266,7 +321,7 @@ espèces sans les retirer des collections ; elles réapparaissent à la réouver
 Une **saison** court d'une ouverture de génération à la suivante : la saison 1 va du début du jeu à
 l'ouverture de la 2ᵉ génération, la saison 2 de là à l'ouverture de la 3ᵉ. Quand la génération
 suivante s'ouvre, le salon des apparitions reçoit, juste après l'annonce, le **« Bilan de la saison N »** :
-deux embeds, *Les Pokémon* et *Les dresseurs*. Les podiums citent les dresseurs sans en notifier aucun.
+deux encadrés, *Les Pokémon* et *Les dresseurs*. Les podiums citent les dresseurs sans en notifier aucun.
 Une rubrique sans donnée n'est pas affichée, et un classement n'est tenu que sur assez de matière.
 
 - **Les Pokémon** : apparitions (pêche comprise), lancers (dont ceux du safari), points dépensés par
@@ -291,14 +346,11 @@ quand la 2ᵉ est ouverte, mais avec le Pokédex, les apparitions possibles et l
 Pour les administrateurs :
 
 - Le bilan part **exactement une fois**, même si deux passages du minuteur se croisent ou si le bot
-  redémarre : la table `pokemon_season_recaps` garde une ligne par saison (bornes, heure d'envoi,
-  message, statistiques en JSON). Un envoi qui échoue est retenté, après une attente qui grandit à
-  chaque essai (`retryMinutes` × le nombre d'essais) ; le bail d'un envoi interrompu par un arrêt
-  expire de la même façon. Une rubrique dont la lecture en base échoue est aussi une panne : le bilan
-  n'est ni publié amputé ni classé « rien à raconter », il est retenté de la même façon. Une fois le
-  message parti, l'écriture qui le note est retentée `recordRetries` fois (attente `recordRetryDelayMs`,
-  doublée à chaque essai) ; si elle échoue toujours, le journal le dit (« publié mais non
-  enregistré ») et le bilan sera renvoyé à l'expiration du bail.
+  redémarre : la table `pokemon_season_recaps` garde une ligne par saison (bornes, heure de
+  publication, statistiques en JSON), et le message se publie comme les autres messages publics du
+  bot, réessayé jusqu'à ce qu'il passe et jamais en double. Une rubrique dont la lecture en base
+  échoue est une panne : le bilan n'est ni publié amputé ni classé « rien à raconter », il est
+  retenté après une attente qui grandit à chaque essai (`retryMinutes` × le nombre d'essais).
 - Une visite au safari compte dans la saison où elle a **commencé** (`started_at`), telle qu'elle est au
   moment où le bilan est calculé : ses balls et son entrée, y compris les balls lancées après la fin de
   la saison par une visite encore en cours à l'ouverture de la génération.
@@ -311,7 +363,7 @@ Pour les administrateurs :
   nouvelles.
 - Les réglages sont dans `pokemon.seasonRecap` : `enabled`, `topSize` (5), `podiumSize` (3),
   `minThrowsForLuck` (30), `minLotteryDraws` (5), `minSpawnsForFleeRate` (5), `publishWithinHours`
-  (168), `retryMinutes` (10), `recordRetries` (3) et `recordRetryDelayMs` (500). `/admin saison` montre
+  (168) et `retryMinutes` (10) ; `recordRetries` et `recordRetryDelayMs` ne servent plus. `/admin saison` montre
   le bilan de la saison en cours avec les réglages du moment, et signale les rubriques qu'il n'a pas pu
   lire.
 - Trois choses sont suivies **à partir de la sortie de cette fonctionnalité** : les achats de la

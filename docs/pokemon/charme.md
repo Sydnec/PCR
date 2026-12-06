@@ -21,10 +21,10 @@ shiny** parmi les Pokémon de cette génération (`pokemon.shinyCharm.multiplier
 - **Le parc safari et les œufs** sont privés : les chances de shiny du porteur y sont doublées pour
   les espèces de sa génération (1 sur 125 au parc, et ×2 en plus des parents shiny dans un œuf,
   affiché par `/pk oeuf voir`).
-- **Les rôles** : `SHINY_CHARM_ROLE_ID_1`, `SHINY_CHARM_ROLE_ID_2` (`.env`). Le bot donne celui
-  de sa génération aux porteurs qui ont le rôle Pokémon (`POKEMON_ROLE_ID`), et le retire à qui
+- **Les rôles** : `[discord.shiny_charm_role_ids]` dans `instance.toml`, un par génération. Le bot
+  donne celui de sa génération aux porteurs qui ont le rôle Pokémon (`pokemon_role_id`), et le retire à qui
   quitte ce dernier : ne pas vouloir des pings du jeu, c'est ne pas vouloir ceux du charme non plus.
   Un modérateur peut le donner à la main à un porteur sans rôle Pokémon qui le demande : il le
   garde. Sans le charme, en revanche, jamais son rôle — l'inventaire fait foi, et le bot répare
-  les rôles au démarrage et à chaque changement. Sans ces variables, le charme joue quand même,
+  les rôles au démarrage et à chaque changement. Sans ces rôles, le charme joue quand même,
   sans rôle ni ping. Le bot doit pouvoir gérer ces rôles (placés sous le sien).

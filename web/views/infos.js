@@ -148,7 +148,7 @@ function lottery(rules) {
     facts([pct(rules.lottery.winChance), "de gagner un objet"]),
     list(
       rule(
-        "Un tirage par jour avec /pk loterie. Les chances de chaque objet sont dans « Objets »."
+        "Un tirage par jour, depuis le Centre sur Discord ou le Sac du site. Les chances de chaque objet sont dans « Objets »."
       ),
       rules.lottery.lotDecay > 0 && rules.lottery.lotDecay < 1
         ? rule(

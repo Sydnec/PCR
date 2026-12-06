@@ -1,0 +1,318 @@
+/* Le Sac, les Infos et l'Œuf. */
+
+/* ---------- Sac ---------- */
+
+/* Le solde en grand, comme le chiffre d'un compte. */
+.balance {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.balance strong {
+  font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La loterie du jour, sous le solde : un bandeau qui invite à jouer, puis l'issue. */
+.lottery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lottery h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.lottery p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.lottery-won {
+  font-weight: 700;
+}
+
+/* Les objets en cartes : l'image, le nom et l'effet, le compte en pastille. */
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.item-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Le panneau de revente passe sous la ligne de l'objet, sur toute sa largeur. */
+.item-sell {
+  flex-basis: 100%;
+}
+
+.item-sell input[type="number"] {
+  width: 5.5rem;
+}
+
+.item-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.item-icon .emoji {
+  width: 32px;
+  height: 32px;
+  font-size: 1.6rem;
+  line-height: 32px;
+}
+
+.item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* ---------- Infos ---------- */
+
+.rules-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rules-banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+/* La barre du haut colle en tête de page : un thème atteint par le sommaire ne
+   doit pas passer dessous. */
+.rules-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 76px;
+}
+
+.rules-theme h2 {
+  font-size: 1.2rem;
+}
+
+.rules-theme > p {
+  margin: 0;
+}
+
+/* Deux colonnes dès qu'il y a la place, une seule sur un téléphone ; une carte qui
+   porte un grand tableau prend toute la largeur. */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 12px;
+}
+
+.rules-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rules-wide {
+  grid-column: 1 / -1;
+}
+
+.rules-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rules-card p {
+  margin: 0;
+}
+
+.rules-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rules-fact {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.rules-fact strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-fact span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.rules-list ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.rules-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 10px 16px;
+}
+
+.rules-commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-commands li {
+  display: flex;
+  flex-direction: column;
+}
+
+.rules-commands code {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+/* Un tableau large défile dans sa carte plutôt que d'élargir la page. */
+.rules-scroll {
+  overflow-x: auto;
+}
+
+.rules-table {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-table th,
+.rules-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+/* Le nom d'une ligne (une canne, une rareté) ne se coupe pas. */
+.rules-card .rules-table td:first-child {
+  white-space: nowrap;
+}
+
+.rules-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+/* ---------- Œuf ---------- */
+
+.egg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+}
+
+.egg p {
+  margin: 0;
+}
+
+.egg-shell {
+  width: 64px;
+  height: 64px;
+  color: #c9a45c;
+}
+
+.egg-shell path {
+  fill: #f5e6c8;
+}
+
+.egg-bars {
+  display: grid;
+  gap: 6px;
+}
+
+.lay-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.lay-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lay-form select {
+  min-width: 220px;
+  font-weight: 400;
+}

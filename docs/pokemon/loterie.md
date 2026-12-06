@@ -2,7 +2,8 @@
 
 # 🎰 Loterie
 
-`/pk loterie` offre **un tirage par dresseur et par jour**. Trois fois sur quatre il donne quelque
+La loterie (bouton **🎰 Loterie** du Centre Pokémon ou de Mon aventure, ou le Sac du site) offre **un tirage par
+dresseur et par jour**. `/solde` rappelle à son propriétaire un tirage qui l'attend. Trois fois sur quatre il donne quelque
 chose, et **un gain sur deux est une ou deux Poké Balls, ou une Super Ball** : le tirage doit se
 sentir généreux sans l'être, d'où beaucoup de petits lots et très peu de gros.
 
@@ -37,7 +38,8 @@ d'exceptionnel. À `lotDecay: 1` on retrouve exactement l'ancien comportement.
 **Dès la 2ᵉ génération**, la ☀️ Pierre Soleil, la 👑 Roche Royale et le ⚙️ Catalyseur s'ajoutent
 (1,19 % chacun, un jour sur 84) **en prenant leur place sur « Rien »**, qui tombe à 21,43 % : aucun
 autre lot ne devient plus rare. `winChance` vaut en effet pour les objets de la 1ʳᵉ génération, et
-ceux d'une génération suivante s'y ajoutent.
+ceux d'une génération suivante s'y ajoutent. **Dès la 3ᵉ**, la 🦷 Dent Océan et l'🐚 Écaille Océan
+font de même (1,19 % chacune), et « Rien » tombe à 19,05 %.
 
 **La loterie a ses propres poids** (`lotteryWeight`, qui retombe sur `dropWeight` quand le
 catalogue n'en dit rien). Les deux tables ont été la même jusqu'à ce que la loterie doive donner
@@ -57,11 +59,10 @@ l'unité, ce qui évite d'écrire `1` à `1` sur les deux tiers des lignes.
 2ᵉ génération), en comptant les balls à leur prix et les objets à leur revente. C'est un rituel,
 pas un revenu.
 
-- **La journée est UTC**, comme le classement des messages : deux découpages du mot « jour » dans
-  le même bot seraient une source de bugs sans fin. L'embed annonce l'heure exacte du prochain
-  tirage plutôt qu'un « reviens demain », pour que personne n'ait à deviner le fuseau.
-- **Le tirage du jour se revendique**, comme un spawn ou un objet au sol : un INSERT gardé sur la
-  journée déjà jouée, dont on inspecte `this.changes`. Dix commandes lancées en même temps n'en
-  obtiennent qu'un seul.
-- **Un crédit qui échoue rend la journée.** Personne ne perd son tirage à cause d'une panne de
-  base ; le lot, lui, sera retiré au sort — c'est une loterie.
+- **La journée est celle de Paris**, comme partout dans le bot : le tirage revient à minuit. Le
+  panneau annonce l'heure exacte du prochain tirage plutôt qu'un « reviens demain ».
+- **Le tirage du jour se revendique**, comme un spawn ou un objet au sol : une écriture gardée sur
+  la journée déjà jouée. Dix clics lancés en même temps n'en obtiennent qu'un seul.
+- **Une panne rend la journée.** La revendication, le tirage, le lot et le journal tiennent dans une
+  seule transaction : personne ne perd son tirage à cause d'une panne de base ; le lot, lui, sera
+  retiré au sort — c'est une loterie.

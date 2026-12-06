@@ -5,26 +5,40 @@
 Première ébauche de l'interface web du jeu Pokémon, sur **pokepcr.simonbourlier.fr**. Il suffit de
 se connecter avec son compte Discord ; seuls les membres du serveur qui portent le **rôle par
 défaut** (`DEFAULT_ROLE_ID`, celui que reçoit tout nouveau membre) entrent. Un membre qui perd ce
-rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa session. `/pk web`
-en donne le lien, en réponse privée (ou dit que le site n'est pas en ligne, ou qu'il est réservé
-à ce rôle).
+rôle, ou quitte le serveur, perd l'accès aussitôt, sans attendre la fin de sa session. Le bouton
+**🖥️ Site** du Centre Pokémon et de `/pokemon` en ouvre le lien.
 
 | Page | Contenu |
 |---|---|
-| **Capture** (accueil) | Le Pokémon qui apparaît dans le salon Discord, en direct, avec son sexe et ses balls juste en dessous : rareté, types et difficulté en couleur, chances par ball, ton solde et tes balls en poche, et sa lignée avec ce que tu en possèdes (la fiche du bouton « Infos du Pokémon »). Une ball hors de portée est grisée, sauf si tu en as en poche. On lui **lance ses balls** comme depuis Discord. Un Zarbi dit si tu as déjà sa lettre, et ses 26 lettres s'affichent sous sa lignée, la sienne cerclée. Une apparition qui ne brille que pour les porteurs du [Charme Chroma](pokemon/charme.md) le dit, et s'affiche shiny pour eux. Ce qu'un Pokémon a laissé tomber s'affiche **au sol**, sous les balls (ou sous le dernier Pokémon parti), à **ramasser**. Sur le côté : le journal des lancers, la **Pêche** (2ᵉ génération) et le bouton du **parc safari**. Quand ça mord, la touche réservée à toi passe en tête de page, avec le temps qu'il lui reste. |
-| **Parc safari** | La visite du parc, ouverte depuis la Capture : la rencontre, ses chances et le risque qu'elle détale, la lignée du Pokémon avec ce que tu en possèdes (comme sur la Capture, lettre de Zarbi comprise), et les trois actions de Discord (Safari Ball, appât, fuite). Tes prises s'affichent sur le côté, et le récapitulatif à la fin, où elles se verrouillent ou se revendent par lot. |
+| **Capture** (accueil) | Le Pokémon qui apparaît dans le salon Discord, en direct, avec son sexe et ses balls juste en dessous : rareté, types et difficulté en couleur, chances par ball (ton solde et tes balls en poche restent dans la colonne des onglets), et sa lignée avec ce que tu en possèdes (la fiche du bouton « Infos du Pokémon »). Une ball hors de portée est grisée, sauf si tu en as en poche. On lui **lance ses balls** comme depuis Discord ; une capture s'annonce dans une notification, avec l'objet qu'il tenait. Un Zarbi dit si tu as déjà sa lettre, et ses lettres (26, 28 dès la 3ᵉ génération) s'affichent sous sa lignée, la sienne cerclée. Une apparition qui ne brille que pour les porteurs du [Charme Chroma](pokemon/charme.md) le dit, et s'affiche shiny pour eux. Ce qu'un Pokémon a laissé tomber s'affiche **au sol**, sous les balls (ou sous le dernier Pokémon parti), à **ramasser**. Sur le côté : le journal des lancers, la **Pêche** (2ᵉ génération) et le bouton du **parc safari**. Quand ça mord, la touche réservée à toi passe en tête de page, avec le temps qu'il lui reste. |
+| **Parc safari** | La visite du parc, ouverte depuis la Capture : la rencontre, ses chances et le risque qu'elle détale, la lignée du Pokémon avec ce que tu en possèdes (comme sur la Capture, lettre de Zarbi comprise), et les trois actions de Discord (Safari Ball, appât, fuite). Tes prises s'affichent sur le côté, et le bilan à la fin. |
 | **Boîte** | Ton PC : des boîtes de cases où tu ranges tes Pokémon comme tu veux. Une case ne montre que le sprite ; un clic ouvre la fiche (provenance, place, lignée, valeur), d'où l'on **surnomme**, **déplace**, **verrouille**, **expose en vitrine**, **revend** ou **fait évoluer** le Pokémon. |
-| **Pokédex** | Toutes les espèces des générations ouvertes, celles qu'on possède en couleur, avec une recherche et des **filtres** (rareté, génération, type, obtention, shiny possédé) rangés sous le bouton « Filtres », qui dit combien sont posés, et qui restent dans l'adresse. La fiche d'une espèce montre sa lignée, ce que tu en possèdes et les sexes que tu en as déjà. |
-| **Boutique** | Les balls spéciales (Appât Ball, Catalyseur Ball), comme `/pk boutique` : prix, effet, ce que tu en as sur le maximum, ce que tu en as acheté aujourd'hui sur le quota du jour, et l'achat par quantité. L'onglet n'apparaît qu'à l'ouverture de la 2ᵉ génération. Sur la Capture, toutes les balls s'affichent d'un coup, sans le bouton **Balls spéciales** de Discord, dans le même ordre : les ordinaires, la Master Ball, puis ces balls. |
-| **Sac** | Le solde et les objets. Un objet qui se revend montre son prix à l'unité et un bouton **Revendre** : on choisit la quantité, le total s'affiche avant de confirmer, comme `/pk revendre objet`. |
+| **Pokédex** | Toutes les espèces des générations ouvertes, celles qu'on possède en couleur, avec une recherche et des **filtres** (rareté, génération, type, obtention, shiny possédé) rangés sous le bouton « Filtres », qui dit combien sont posés, et qui restent dans l'adresse. La fiche d'une espèce montre sa lignée, ce que tu en possèdes et les sexes que tu en as déjà ; une espèce déjà dans ton Pokédex, shiny ou non, a un bouton **Shiny** qui montre sa version chromatique. |
+| **Boutique** | Les balls spéciales (Appât Ball, Catalyseur Ball), comme la Boutique du Centre Pokémon : prix, effet, ce que tu en as sur le maximum, ce que tu en as acheté aujourd'hui sur le quota du jour, et l'achat par quantité. L'onglet n'apparaît qu'à l'ouverture de la 2ᵉ génération. Sur la Capture, toutes les balls s'affichent d'un coup, sans le bouton **Balls spéciales** de Discord, dans le même ordre : les ordinaires, la Master Ball, puis ces balls. |
+| **Sac** | Le solde, la **loterie du jour** (le tirage du bouton Loterie du Centre ; l'onglet porte une pastille tant qu'il reste à jouer) et les objets. Un objet qui se revend montre son prix à l'unité et un bouton **Revendre** : on choisit la quantité, le total s'affiche avant de confirmer, comme le menu **💰 Revendre un objet** du Sac sur Discord. |
 | **Œuf** | L'œuf qui couve, ou le formulaire pour en **pondre** un. |
+| **Échanges** | Les offres encore ouvertes : celles qui t'attendent (l'onglet en porte le compte), celles ouvertes à tous et les tiennes, chacune avec ce que chaque côté donne et son échéance. On y **accepte**, **refuse**, **annule** ou **contre-propose** comme avec les boutons du message de l'offre, et on y **propose un échange** : avec qui (ou ouvert à tous), ce que tu donnes (un Pokémon de ta boîte, des points, un objet de ton sac) et ce que tu demandes (une espèce, des points, un objet, ou « à son choix » pour une offre ouverte à tous). Voir [Échanges](#échanges). |
 | **Vitrine** | Ta vitrine, comme `/pk vitrine` : les Pokémon que tu exposes, à ranger en glissant l'un sur l'autre (ou « Déplacer » puis la place voulue, au doigt) ou à retirer. Les vitrines des autres se regardent dans **Dresseurs**. Un Pokémon s'expose depuis sa fiche dans la boîte, avec l'étoile. La publier dans un salon se fait sur Discord. |
-| **Dresseurs** | Tous les dresseurs — ceux qui ont au moins un Pokémon —, du plus grand Pokédex au plus petit, avec une recherche. Un clic ouvre le profil : son **Pokédex** et sa **vitrine**. Rien que de la lecture, que Discord montre aussi avec un membre (`/pk pokedex`, `/pk vitrine voir`). Le dresseur et l'onglet ouverts sont dans l'adresse (`/dresseurs?user=…&onglet=vitrine`), pour partager un lien. |
+| **Dresseurs** | Tous les dresseurs — ceux qui ont au moins un Pokémon —, du plus grand Pokédex au plus petit, avec une recherche. Un clic ouvre le profil : son **Pokédex** et sa **vitrine**. Rien que de la lecture, que Discord montre aussi avec un membre (`/pokedex membre:`, clic droit › Pokédex, `/pk vitrine voir`). Le dresseur et l'onglet ouverts sont dans l'adresse (`/dresseurs?user=…&onglet=vitrine`), pour partager un lien. |
 | **Infos** | Les règles en bref, rangées par thème avec un sommaire : gagner des points (points, loterie), attraper (apparitions et raretés, chances de capture par ball et par difficulté, boutique, Charme Chroma), safari et pêche (cannes et leurs prises les plus probables), faire grandir sa collection (starter de génération, évolution, œufs, verrou, objets), échanger et revendre, et les commandes `/pk` par thème. Chaque carte donne d'abord ses chiffres clés, puis le détail. Une génération programmée est annoncée avec sa date ; ses règles (pêche, boutique, starter) n'apparaissent qu'à son ouverture. Chaque chiffre vient des réglages en cours. |
 
 Le site ne fait rien que Discord ne fasse pas : tout reste faisable avec `/pk`, sauf le rangement
-du PC (places, noms des boîtes, surnoms), réservé au site parce qu'il ne change rien au jeu. Il ne
-gère pas encore les échanges, la loterie ni Métamorph comme joker d'évolution, qui se font sur
+du PC (places, noms des boîtes, surnoms), réservé au site parce qu'il ne change rien au jeu.
+
+Sur un écran large, les onglets et ton porte-monnaie (solde et balls en poche) tiennent dans une
+colonne rouge à gauche, réduite à leurs pictogrammes sur un écran moyen ; sur un téléphone, le
+porte-monnaie reste en haut et les onglets passent en barre en bas de l'écran.
+
+## Échanges
+
+Ce sont **les mêmes offres** que dans le salon : une offre proposée sur le site s'y publie comme
+celles de Discord (dans le salon Pokémon), et une offre traitée d'un côté l'est de l'autre. Le
+formulaire passe par le brouillon de Discord, donc par les mêmes contrôles et les mêmes refus
+(stock, verrou, dernier de l'espèce, solde du destinataire, offre identique déjà ouverte) ; refusée,
+l'offre ne part pas. Proposer ne débite rien : c'est l'acceptation qui déplace points, objets et
+Pokémon, **tout d'un bloc ou rien**. Une offre qui demande une espèce sans désigner l'individu fait
+choisir, à l'acceptation, lequel part (jamais un verrouillé ni le dernier). Une offre « à son
+choix » ne s'accepte pas telle quelle : on y répond par une proposition, comme avec le bouton
 Discord.
 
 ## Capture
@@ -36,9 +50,11 @@ que soit la porte. L'annonce du salon suit : le journal des lancers et la captur
 comme d'habitude. La Master Ball demande une confirmation, comme sur Discord, et le site affiche son prix à
 toi : il monte à chaque achat (voir [la capture](pokemon/capture.md)).
 
-La page relit l'apparition toutes les `web.spawnRefreshSeconds` (5 par défaut), seulement quand
-elle est ouverte et visible, et avec elle le solde et les balls en poche : des points gagnés sur
-Discord s'affichent sans recharger. Changer de page relit aussi le solde. Les apparitions naissent toujours de l'activité du salon Discord.
+La page se met à jour **en direct** : dès qu'un Pokémon apparaît, est lancé, capturé ou s'enfuit, ou
+qu'un objet tombe ou se ramasse, elle relit l'apparition. En secours, elle la relit aussi toutes les
+`web.spawnRefreshSeconds` (5 par défaut), seulement quand elle est ouverte et visible, et avec elle
+le solde et les balls en poche : des points gagnés sur Discord s'affichent sans recharger.
+Changer de page relit aussi le solde. Les apparitions naissent toujours de l'activité du salon Discord.
 
 ## Parc safari
 
@@ -59,16 +75,7 @@ La visite est **la même** que sur Discord : une visite commencée sur le site s
 `/pk safari`, et inversement. Chaque action passe par le même chemin que les boutons, avec le même
 jeton : un double clic ne joue qu'une fois, et une action déjà jouée ailleurs est refusée.
 
-À la fin de la visite, le **récapitulatif** liste tes prises, chacune avec son numéro et ce qu'elle
-deviendrait à la revente : son prix, ou pourquoi elle ne part pas (verrouillée, dernière de son
-espèce, shiny). On les coche (ou « Tout »), puis on les **verrouille**, les **déverrouille** ou les
-**revend** d'un coup. La revente demande confirmation, avec le total : un « jusqu'à » quand deux
-Pokémon de la même espèce pourraient buter sur le dernier exemplaire. Chacun passe par le chemin de
-`/pk verrou` et `/pk revendre` avec son `#id` : ce qui ne peut pas partir reste, et sa raison
-s'affiche sous la liste. Une prise revendue ou échangée depuis reste au bilan, grisée. Comme le
-partage, le récapitulatif ne vit que sur l'écran de fin : ensuite, c'est la boîte.
-
-Le bouton **« Partager dans le salon Pokémon »** publie le bilan : c'est le bot
+À la fin de la visite, le bouton **« Partager dans le salon Pokémon »** publie le bilan : c'est le bot
 qui poste, signé de ton pseudo et de ton avatar, comme avec le bouton Discord. Le verrou est le même :
 un bilan partagé d'un côté ne l'est plus de l'autre. Le bouton n'est là que sur l'écran de fin, un
 rechargement de la page le fait disparaître.
@@ -83,10 +90,12 @@ Des boîtes de `pokemon.pc.slotsPerBox` cases (30), sur `columns` colonnes (6). 
 `minBoxes` (8), et toujours une vide, non archivée, après la dernière occupée, jusqu'à `maxBoxes` (60).
 
 La fiche d'un Pokémon réunit ses actions en haut, sous son nom : le champ du surnom, l'interrupteur
-du verrou, puis des boutons à icône (déplacer, revendre, faire évoluer, nommés dans leur bulle).
+du verrou, puis des boutons à icône (déplacer, revendre, faire évoluer, échanger, nommés dans leur bulle).
 Revendre et faire évoluer ouvrent une bande qui dit ce qu'il en coûte, à valider ou annuler ; sur
 une lignée à embranchement, la forme s'y choisit en cliquant sur son sprite, et un objet d'évolution
-qu'on a en poche (Super Bonbon, Évolyte, Catalyseur…) en cliquant sur son image. Un bouton grisé l'est
+qu'on a en poche (Super Bonbon, Évolyte, Catalyseur…) en cliquant sur son image. Quand il manque
+des exemplaires à sacrifier, **Métamorph en renfort** s'y propose comme sur Discord, avec ce qu'il en
+part. Échanger ouvre la proposition d'échange avec ce Pokémon à donner. Un bouton grisé l'est
 parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note sous la barre le dit.
 
 - **Ranger** : glisser un Pokémon sur une case, ou choisir « Déplacer » dans sa fiche puis
@@ -99,11 +108,18 @@ parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note so
   filtres s'ouvrent sous le bouton « Filtres » et restent dans l'adresse. Sur un écran large, la
   recherche, les outils (sélection, rang de la boîte) et leurs bandeaux tiennent dans une colonne à
   droite de la boîte ; sur un téléphone, ils passent au-dessus.
-- **Ranger plusieurs Pokémon** : « Sélectionner plusieurs », puis toucher les Pokémon à cocher, dans
+- **Agir sur plusieurs Pokémon** : « Sélectionner plusieurs », puis toucher les Pokémon à cocher, dans
   une ou plusieurs boîtes — ou « Toute la boîte », ou « Tout sélectionner » sur les résultats d'une
-  recherche —, choisir la boîte et « Ranger ». Ils prennent ses cases libres, dans l'ordre où ils
-  étaient rangés, puis **débordent dans les boîtes suivantes**, archivées exceptées ; ceux qui y
-  sont déjà restent. Faute de place jusqu'au plafond, rien ne bouge et le refus donne les chiffres.
+  recherche. Une barre reste collée en bas de l'écran avec le compte et les actions groupées :
+  - **Ranger** dans la boîte choisie : ils prennent ses cases libres, dans l'ordre où ils étaient
+    rangés, puis **débordent dans les boîtes suivantes**, archivées exceptées ; ceux qui y sont déjà
+    restent. Faute de place jusqu'au plafond, rien ne bouge et le refus donne les chiffres.
+  - **Verrouiller** ou **Déverrouiller** les cochés d'un coup.
+  - **Revendre** : le bouton dit ce que rapporteraient ceux qui peuvent partir (ni verrouillés, ni
+    derniers de leur espèce), à confirmer. Chacun part par le chemin de la revente : un refus n'arrête
+    pas les autres, et le message dit combien sont restés et pourquoi.
+  - **Échanger**, avec un seul Pokémon coché (et pas verrouillé) : le formulaire d'offre s'ouvre, ce
+    Pokémon déjà dans « Tu donnes ».
 - **Déplacer une boîte** : « Déplacer la boîte » puis son nouveau rang. Elle y part **entière**, avec
   son nom, son archivage et ses Pokémon (chacun garde sa case), et celles d'entre les deux se
   décalent d'un cran, comme des onglets.
@@ -120,7 +136,7 @@ parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note so
   nom de son espèce.
 - Surnom comme nom de boîte s'enregistrent **en sortant du champ**, ou sur Entrée, sans bouton ;
   Échap abandonne.
-- **Verrouiller un Pokémon** depuis sa fiche, comme `/pk verrou` : il ne part plus (ni revente, ni
+- **Verrouiller un Pokémon** depuis sa fiche, comme sur Discord (`/pokemon` › Boîte) : il ne part plus (ni revente, ni
   échange, ni sacrifice) et porte un bouclier dans sa case. Il peut encore évoluer : la bande
   d'évolution le rappelle, et la valider vaut confirmation.
 
@@ -171,21 +187,19 @@ l'identifiant à chaque requête : le lien masqué n'est qu'un confort.
 ## Mise en ligne
 
 ```
-Navigateur → Cloudflare → VM cloudflared → VM Nginx Proxy Manager → VM du bot (WEB_PORT)
+Navigateur → Cloudflare → VM cloudflared → VM Nginx Proxy Manager → VM du bot (web.listen)
 ```
 
 1. **Discord** (portail développeur → OAuth2) : noter le *Client Secret* et ajouter la redirection
    `https://pokepcr.simonbourlier.fr/api/auth/callback`.
-2. **VM du bot**, dans `.env` :
+2. **VM du bot** : dans `/etc/pcr/instance.toml`,
    ```
-   WEB_PORT=8787
-   WEB_HOST=<IP locale de la VM du bot>
-   WEB_BASE_URL=https://pokepcr.simonbourlier.fr
-   DISCORD_CLIENT_SECRET=<Client Secret>
-   WEB_SESSION_SECRET=<openssl rand -hex 32>
+   [web]
+   listen = "<IP locale de la VM du bot>:8787"
+   public_url = "https://pokepcr.simonbourlier.fr"
    ```
-   `WEB_HOST` est indispensable ici : par défaut, le serveur n'écoute que la machine elle-même, et
-   Nginx Proxy Manager est sur une autre. Redémarrer ensuite le bot.
+   et dans `/etc/pcr/pcr.env`, `DISCORD_CLIENT_SECRET=<Client Secret>`. L'IP locale est
+   indispensable ici : Nginx Proxy Manager est sur une autre machine. Redémarrer ensuite le bot.
    Ouvrir ce port **à la seule VM du proxy** (avec ufw, par exemple :
    `sudo ufw allow from <IP de la VM NPM> to any port 8787 proto tcp`).
 3. **Nginx Proxy Manager**, un *Proxy Host* :
@@ -204,7 +218,7 @@ Pour vérifier : `https://pokepcr.simonbourlier.fr/api/health` répond `{"ok":tr
 ## Sécurité du montage
 
 - L'API ne se fie à aucun en-tête du proxy (ni IP ni `X-Forwarded-*`) : tout passe par la
-  connexion Discord et le cookie signé. Atteindre le port en direct ne donne rien de plus que le
+  connexion Discord et le cookie de session. Atteindre le port en direct ne donne rien de plus que le
   site. Le pare-feu le réserve quand même au proxy.
 - Entre le proxy et le bot, le trafic passe en HTTP sur le réseau local, cookie de session
   compris. C'est acceptable sur un réseau de confiance ; sinon, isoler les VM dans un VLAN.

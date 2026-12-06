@@ -16,24 +16,31 @@
   `spawn.generationBoost` (2 par défaut) pour chaque génération qu'elle compte après la 1ʳᵉ : ×1 en
   1ʳᵉ, ×2 en 2ᵉ, ×4 en 3ᵉ. À l'ouverture de la 2ᵉ, chacune de ses espèces apparaît donc deux fois
   plus qu'une de la 1ʳᵉ au même stade, et la 2ᵉ pèse environ 53 % des apparitions au lieu de 36 %.
+  À l'ouverture de la 3ᵉ, ses 135 espèces pèsent environ 61 % des apparitions (18 % pour la 1ʳᵉ,
+  21 % pour la 2ᵉ).
   `/admin poids` donne le détail par génération. Le parc safari n'a pas ce facteur : on y choisit sa
   génération.
 - **La rareté suit le stade** (commun, peu commun, rare), sauf pour les **starters** : leurs lignées
-  (`starterLines` : Bulbizarre, Salamèche, Carapuce, Germignon, Héricendre, Kaiminus) commencent un
+  (`starterLines` : Bulbizarre, Salamèche, Carapuce, Germignon, Héricendre, Kaiminus, Arcko,
+  Poussifeu, Gobou) commencent un
   cran plus haut. Salamèche est peu commun, Reptincel rare et Dracaufeu **🟣 très rare**, une rareté
   à part, entre rare et légendaire (poids 18, `veryRareWeight`). Un starter pèse donc comme le stade
   d'au-dessus, et la rareté vaut aussi pour la revente et l'annonce.
 - **Zarbi sort deux fois plus** qu'un autre stade 1 de sa génération (`speciesFactors`, au parc
-  safari aussi) : ses 26 lettres sont à réunir.
+  safari aussi) : ses 26 lettres sont à réunir, 28 avec « ! » et « ? » dès la 3ᵉ génération.
 - **Seuls les très rares et les légendaires mentionnent le rôle Pokémon** à leur apparition
   (`pingRarities`), avec les shiny.
 - **Fuite autonome** : chaque apparition reçoit une durée de vie tirée au hasard entre 45 minutes et 1 h 30
   (`fleeAfterMinutes`). Passé ce délai, un Pokémon que personne n'a capturé s'enfuit de lui-même,
   sans dépendre de l'activité du serveur — un salon silencieux ne reste donc jamais figé sur le même
   Pokémon. La durée de vie n'est jamais affichée. Celle d'un légendaire est multipliée par
-  `legendaryFleeMultiplier` (2 par défaut), sur le minimum comme sur le maximum.
+  `legendaryFleeMultiplier` (2 par défaut), sur le minimum comme sur le maximum. Un Pokémon dont le
+  message a disparu (supprimé par un modérateur) s'enfuit lui aussi au balayage suivant : plus
+  personne ne le voit.
 - **Course à un vainqueur** : tout le monde peut lancer autant de balls qu'il veut, le premier jet
-  réussi remporte le Pokémon. Les balls ratées sont définitivement perdues.
+  réussi remporte le Pokémon. Les balls ratées sont définitivement perdues. Le paiement, le tirage et
+  la capture se jouent d'un bloc : battu de peu, ton lancer ne coûte rien (« 💨 Ce Pokémon n'est plus
+  là ! »), il n'y a rien à rembourser.
 - **Panneau de relance** : la réponse privée à un lancer porte elle-même les quatre balls et se
   **réécrit** à chaque jet, au lieu d'empiler un message par lancer. Une ball que tu as en poche
   y est marquée « offerte » (avec le nombre qu'il te reste) : elle part avant tes points. Plus besoin de remonter à
@@ -54,7 +61,7 @@
 - **La Master Ball renchérit à chaque achat** : `price` est celui de la première, puis chaque Master
   Ball payée en points coûte `priceGrowth` fois la précédente (×1,2 : 10 000, 12 000, 14 400… avec le
   prix par défaut). Le compte est **propre à chaque dresseur** et ne redescend jamais. Les Master
-  Balls offertes ne le font pas avancer, ni un lancer remboursé (battu à la milliseconde) : le
+  Balls offertes ne le font pas avancer, ni un lancer remboursé du temps de la v1 : le
   compte se lit dans le journal des lancers, ce qu'un dresseur a réellement payé. `priceGrowth` à
   1 rend le prix fixe. Le bouton du salon ne montre donc pas de prix — il serait faux pour presque
   tous — : c'est la **confirmation** qui dit le tien, et son bouton le porte (`poke_master_ok`) :
@@ -77,7 +84,11 @@
   possède déjà ; devant un Zarbi, si sa lettre est déjà dans sa boîte (« 🆕 Le Zarbi B te
   manque ! »), shiny ou non — suivie de
   **son solde de points et des balls qu'il a en poche**, l'autre question qu'on se pose devant une
-  apparition. `/solde` affiche le même embed.
+  apparition. `/solde` affiche le même embed. La fiche seule s'ouvre aussi avec `/pokedex <espèce>`.
+- **Une seule apparition à la fois, sans verrou** : la revendication, la fuite du Pokémon en place et
+  la naissance du suivant tiennent dans une seule transaction, que la base fait passer l'une après
+  l'autre. Dix messages simultanés ne font apparaître qu'un Pokémon, et un redémarrage au mauvais
+  moment ne perd plus l'annonce : elle part au retour du bot.
 - **L'annonce finit toujours sur ce que dit la base.** Ses réécritures passent une à une, le
   contenu relu au moment d'écrire : un rafraîchissement parti juste avant la capture ne peut plus
   reposer l'embed « actif » par-dessus celui de la victoire. Discord qui refuse une fois se

@@ -1,49 +1,73 @@
-name: CI - Lint & Test
+name: CI
 
+# Sur les PR, et appelée par build.yml à chaque push sur main ou dev (une seule exécution par push).
 on:
-  push:
-    branches: ["main"]
   pull_request:
-    branches: ["main"]
+  workflow_call:
 
-# Lecture seule : la CI vérifie, elle n'écrit rien dans le dépôt.
+# Dépôt public : la CI ne fait que lire, et ne tourne jamais sur une machine auto-hébergée.
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [24.x]
-
+  rust:
+    name: fmt · clippy · test
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # rust-toolchain.toml épingle la version ; rustup l'installe.
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: "npm"
+  # Le JavaScript du front vérifié par tsc contre web/types (générés par ts-rs, et comparés au code
+  # par un test de pcr-web). Node est déjà sur l'image ubuntu-24.04.
+  web:
+    name: typecheck du site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --prefix web --ignore-scripts
+      - run: npm run --prefix web check
 
-      - name: Install dependencies
-        run: npm ci
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
 
-      # Les règles recommandées d'ESLint sur tout le code.
-      - name: Lint
-        run: npm run lint
+  deploy-scripts:
+    name: shellcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: shellcheck deploy/*.sh deploy/bin/*.sh
 
-      # La mise en forme du site (web/), déjà entièrement passé par Prettier.
-      - name: Format
-        run: npm run format:check
-
-      # Une dépendance vulnérable (gravité haute ou critique) bloque la PR.
-      - name: Audit des dépendances
-        run: npm audit --audit-level=high
-
-      # La suite de tests (node:test) : jeu, économie, site, commandes, boutons.
-      # Elle travaille dans un dossier jetable (PCR_DATA_DIR) : aucun .env, aucune
-      # base ni config.json n'est nécessaire.
-      - name: Tests automatiques
-        run: npm test
+  # Une PR vers main est une release : changelog replié, version montée, jamais republiée.
+  release-guard:
+    name: release ready
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          if compgen -G "changelog/unreleased/*.toml" >/dev/null; then
+            echo "::error::changelog/unreleased still has entries: run cargo xtask release" && exit 1
+          fi
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml)
+          case "$version" in
+            "" | *-*) echo "::error::'$version' is not a release version" && exit 1 ;;
+          esac
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already released" && exit 1
+          fi
