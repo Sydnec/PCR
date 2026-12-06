@@ -17,7 +17,7 @@ use pcr_app::{
 };
 use twilight_http::{Client, api_error::ApiError, error::ErrorType};
 use twilight_model::{
-    channel::message::{AllowedMentions, Component, MessageFlags},
+    channel::message::{AllowedMentions, Component, Embed, MessageFlags},
     id::{
         Id,
         marker::{RoleMarker, UserMarker},
@@ -41,6 +41,12 @@ const MESSAGE_GONE: [u64; 6] = [
 #[derive(Debug)]
 pub(crate) struct Rendered {
     pub components: Vec<Component>,
+    /// Un message classique de la v1 (embed, texte et rangées de boutons) plutôt qu'en composants v2 :
+    /// le mainteneur trouvait l'apparition plus belle ainsi. Un message garde sa forme à vie (Discord
+    /// refuse de retirer le drapeau v2), un type de message reste donc dans l'une ou l'autre.
+    pub embeds: Vec<Embed>,
+    /// Le texte d'un message classique (les rôles appelés) ; `None` l'efface à la modification.
+    pub content: Option<String>,
     /// Les rôles que le message appelle (seulement quand il est posté : une modification n'appelle
     /// jamais personne).
     pub ping_roles: Vec<Id<RoleMarker>>,
@@ -125,6 +131,15 @@ impl DiscordPublicMessages {
             .ok_or(WriteError::Gone)?;
         let mentions = rendered.mentions();
         let response = match message.message_id {
+            None if !rendered.embeds.is_empty() => {
+                self.http
+                    .create_message(channel)
+                    .content(rendered.content.as_deref().unwrap_or_default())
+                    .embeds(&rendered.embeds)
+                    .allowed_mentions(Some(&mentions))
+                    .components(&rendered.components)
+                    .await
+            }
             None => {
                 // Les drapeaux avant les composants : twilight valide les composants à leur ajout,
                 // selon les règles v1 si le drapeau v2 n'est pas encore posé, et refuse alors tout
@@ -139,11 +154,20 @@ impl DiscordPublicMessages {
             Some(id) => {
                 let id = Id::new_checked(u64::try_from(id).unwrap_or(0)).ok_or(WriteError::Gone)?;
                 // Rien n'appelle dans une modification : la mention du rôle a servi à la création.
-                self.http
+                let silent = AllowedMentions::default();
+                let update = self
+                    .http
                     .update_message(channel, id)
                     .components(Some(&rendered.components))
-                    .allowed_mentions(Some(&AllowedMentions::default()))
-                    .await
+                    .allowed_mentions(Some(&silent));
+                if rendered.embeds.is_empty() {
+                    update.await
+                } else {
+                    update
+                        .content(rendered.content.as_deref())
+                        .embeds(Some(&rendered.embeds))
+                        .await
+                }
             }
         };
         let posting = message.message_id.is_none();
