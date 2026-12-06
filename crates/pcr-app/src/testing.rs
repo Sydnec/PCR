@@ -43,7 +43,7 @@ impl TestApp {
         sqlx::raw_sql(sqlx::AssertSqlSafe(query.clone()))
             .execute(self.app.db.writer())
             .await
-            .expect(&query);
+            .expect("failed to execute test SQL query");
     }
 
     pub async fn scalar(&self, query: impl Into<String>) -> i64 {
@@ -51,7 +51,7 @@ impl TestApp {
         sqlx::query_scalar(sqlx::AssertSqlSafe(query.clone()))
             .fetch_one(self.app.db.reader())
             .await
-            .expect(&query)
+            .expect("failed to execute test scalar SQL query")
     }
 
     pub async fn close(self) {
