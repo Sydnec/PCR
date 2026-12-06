@@ -50,6 +50,28 @@ pub const UNKNOWN_ITEM: &str = "❌ Objet inconnu.";
 pub const UNKNOWN_SPECIES: &str = "❌ Espèce inconnue.";
 /// Une panne : la transaction a été annulée, rien n'est parti.
 pub const FAILED: &str = "❌ Erreur base de données, rien n'a été vendu.";
+/// `/revendre` : une ligne d'aide de l'autocomplétion a été choisie.
+pub const PICK_FROM_LIST: &str = "❌ Choisis une proposition dans la liste d'autocomplétion.";
+/// `/revendre` : l'autocomplétion n'a rien à proposer.
+pub const NOTHING_TO_SELL: &str = "Tu n'as rien à revendre pour le moment";
+pub const PICK_SPECIES_FIRST: &str = "⚠️ Choisis d'abord l'espèce dans l'option « espece »";
+
+/// Une espèce de `/revendre pokemon` : ses doublons et leur prix, les deux chiffres qui décident de
+/// la quantité.
+pub fn species_choice(name: &str, spare: i64, unit: i64) -> String {
+    format!(
+        "{name} — {spare} en trop, {} pts pièce",
+        crate::format::number(unit)
+    )
+}
+
+/// Un objet de `/revendre objet`.
+pub fn item_choice(label: &str, count: i64, unit: i64) -> String {
+    format!(
+        "{label} ×{count} — {} pts pièce",
+        crate::format::number(unit)
+    )
+}
 
 /// Une panne au milieu d'une revente par lot (le récapitulatif du parc) : ce qui est déjà vendu
 /// l'est pour de bon, ce Pokémon-ci et les suivants restent.

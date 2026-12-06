@@ -48,7 +48,7 @@
   dans `lib.rs`. Charme Chroma : `pokemon/charms.rs` (rattrapage au premier READY, rôles qui suivent
   `MEMBER_UPDATE`, `Ctx::charm_roles` : les rôles surveillés de chacun, en cache). Vitrine :
   `pokemon/showcase.rs` (Mon aventure, clic droit › Vitrine, 🏆 de la fiche, `poke_showcase_share`),
-  `showcase/render.rs` ; `/zarbi` : `commands/zarbi.rs`. Raccourcis rétablis après la 2.0 : `/echange` (brouillon), `/revendre pokemon|objet` (doublons, sac), `/loterie` dans `commands/`, qui ouvrent les mêmes panneaux. Le message `spawn` est un message classique (embed v1, `Rendered::embeds`), pas en composants v2. `Edit::Image` (image jointe),
+  `showcase/render.rs` ; `/zarbi` : `commands/zarbi.rs`. Commandes rétablies après la 2.0 : `/echange` (brouillon sans option, sinon `compose`), `/revendre pokemon|objet` (doublons ou sac sans option, sinon vente directe), `/loterie` ; `commands/options.rs` lit les options brutes de leur autocomplétion. Le message `spawn` est un message classique (embed v1, `Rendered::embeds`), pas en composants v2. `Edit::Image` (image jointe),
   `Edit::Withdraw` (la réponse publique s'efface pour un refus privé). Saisons : `pokemon/season.rs`
   (rendu `season_recap`, `/admin saison`, encadré de l'annonce envoyée par `Outbox::announce`).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
