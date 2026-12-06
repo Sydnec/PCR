@@ -16,6 +16,7 @@ pub mod help;
 pub mod join;
 pub mod loterie;
 pub mod mesrappels;
+mod options;
 pub mod pokedex;
 pub mod pokemon;
 pub mod poll;

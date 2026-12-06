@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.0.2"
+date = "2026-12-06"
+
+[[release.entry]]
+type = "enhancement"
+name = "/echange et /revendre : les options de la v1"
+description = "Comme avant la 2.0, `/echange` accepte `je_donne`, `mon_individu` et `je_recois` pour publier une offre d'un coup, et `/revendre pokemon` (`espece`, `individu`, `quantite`) ou `/revendre objet` (`objet`, `quantite`) vend aussitôt. Sans option, elles ouvrent toujours le brouillon, tes doublons ou ton sac."
+announce = true
+
+[[release]]
 version = "2.0.1"
 date = "2026-12-06"
 

@@ -10,6 +10,7 @@ use super::{Side, Trade};
 use crate::config::Pokemon;
 
 mod button;
+pub mod command;
 mod text;
 pub use button::Button;
 pub use text::*;
