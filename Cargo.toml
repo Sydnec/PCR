@@ -19,6 +19,8 @@ pcr-discord = { path = "crates/pcr-discord" }
 pcr-web = { path = "crates/pcr-web" }
 
 anyhow = "1.0.105"
+# Les emojis d'application se téléversent en `data:` URI (déjà tirée par twilight et sqlx).
+base64 = "0.22.1"
 arc-swap = "1.9.5"
 axum = "0.8.9"
 # chrono n'est plus maintenu (RUSTSEC-2026-0543) ; jiff embarque la base des fuseaux : des jours reproductibles.

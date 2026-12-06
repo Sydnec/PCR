@@ -75,6 +75,8 @@
   (`members.rs`) ; réactions, vocal, invitations.
 - `messages.rs` : chaque message d'un membre (pas d'un bot, MP compris) → `pcr_app::points::on_message` ;
   ceux du serveur seulement → `pcr_app::pokemon::spawn::on_message` et `pcr_app::pokemon::eggs::on_message`.
+- `emojis.rs` : au premier READY, emojis d'application du bot (liste, téléversement de ceux qui manquent,
+  `pcr_app::emojis::install`).
 - `announce.rs` : au premier READY, annonce de version (prod) ou aperçu des fragments en attente (dev).
 - `panels_test.rs` : chaque panneau rendu sur une base remplie passe la validation de twilight (ajouter
   tout nouveau panneau).

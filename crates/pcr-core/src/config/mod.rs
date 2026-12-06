@@ -4,7 +4,8 @@
 //! et le type de son défaut impose celui qu'on peut écrire. Les surcharges (`/admin config`, le
 //! site) ne contiennent que ce qui diffère, sous le chemin pointé de la v1
 //! (« pokemon.spawn.shinyOdds ») ; `edit` les applique et les valide. Aucun identifiant Discord ici :
-//! une copie prod → dev reste inerte (les emoji serveur des balls ne s'affichent simplement pas).
+//! une copie prod → dev reste inerte. Les icônes par défaut cèdent la place aux emojis d'application
+//! du bot (`pokemon::emojis`), propres à chaque bot.
 
 pub mod bounds;
 mod community;

@@ -11,7 +11,7 @@ use pcr_app::{
 };
 use pcr_core::{
     format::{number, signed},
-    pokemon::{bag as rules, items},
+    pokemon::{bag as rules, emojis, items},
 };
 use twilight_interactions::command::{CommandModel, CreateCommand, ResolvedMentionable};
 use twilight_model::application::command::{CommandOptionChoice, CommandOptionChoiceValue};
@@ -147,7 +147,11 @@ pub fn choices(ctx: &Ctx, typed: &str) -> Vec<CommandOptionChoice> {
         })
         .take(MAX_CHOICES)
         .map(|item| CommandOptionChoice {
-            name: format!("{} {}", item.emoji, item.label),
+            // Un choix d'autocomplétion écrirait `<:nom:id>` en toutes lettres.
+            name: emojis::unicode_only(item.emoji).map_or_else(
+                || item.label.to_owned(),
+                |emoji| format!("{emoji} {}", item.label),
+            ),
             name_localizations: None,
             value: CommandOptionChoiceValue::String(item.key.to_owned()),
         })

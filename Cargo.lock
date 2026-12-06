@@ -1424,6 +1424,7 @@ name = "pcr-discord"
 version = "2.0.3"
 dependencies = [
  "anyhow",
+ "base64",
  "jiff",
  "pcr-app",
  "pcr-core",

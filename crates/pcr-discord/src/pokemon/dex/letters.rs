@@ -5,6 +5,7 @@
 use std::fmt::Write as _;
 
 use pcr_app::{
+    App,
     error::UseCaseError,
     pokemon::dex::{self, Letters},
 };
@@ -27,7 +28,7 @@ pub(crate) async fn show(ctx: &Ctx, user: i64) -> Edit {
     match dex::letters(&ctx.app, user).await {
         Ok(letters) => {
             let name = trainer_name(ctx, user).await;
-            Edit::Panel(vec![panel(&letters, &name)])
+            Edit::Panel(vec![panel(&ctx.app, &letters, &name)])
         }
         Err(UseCaseError::Refused(refusal)) => Edit::Notice(refusal.text().to_owned()),
         Err(UseCaseError::Db(error)) => {
@@ -37,8 +38,9 @@ pub(crate) async fn show(ctx: &Ctx, user: i64) -> Edit {
     }
 }
 
-/// Le panneau des lettres de `name` (échappé).
-pub(crate) fn panel(letters: &Letters, name: &str) -> Component {
+/// Le panneau des lettres de `name` (échappé). Chaque lettre réunie porte l'emoji de son Zarbi,
+/// quand le bot l'a.
+pub(crate) fn panel(app: &App, letters: &Letters, name: &str) -> Component {
     let known = letters.letters.len();
     let mine: Vec<_> = letters
         .letters
@@ -57,7 +59,10 @@ pub(crate) fn panel(letters: &Letters, name: &str) -> Component {
     let owned = mine
         .iter()
         .map(|letter| {
-            let mut text = format!("**{}**", letter.form.name);
+            let mut text = pcr_app::emojis::unown(app, letter.form.key)
+                .map(|emoji| format!("{emoji} "))
+                .unwrap_or_default();
+            let _ = write!(text, "**{}**", letter.form.name);
             if letter.total > 1 {
                 let _ = write!(text, " ×{}", format::number(letter.total));
             }
