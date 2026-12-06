@@ -70,6 +70,27 @@ pub fn lines(words: &[String], per_line: usize) -> Vec<Vec<Option<char>>> {
     lines
 }
 
+/// Le blanc entre deux mots écrits en emojis : deux cadratins, à peu près la largeur d'un Zarbi
+/// (Discord resserre les espaces ordinaires).
+const WORD_GAP: &str = "\u{2003}\u{2003}";
+
+/// Les lignes d'un message en emojis : chaque case renvoie à `emojis` (`None` : un blanc entre
+/// deux mots), collés les uns aux autres comme sur la pierre.
+pub fn emoji_lines(lines: &[Vec<Option<usize>>], emojis: &[&str]) -> String {
+    lines
+        .iter()
+        .map(|line| {
+            line.iter()
+                .map(|cell| {
+                    cell.and_then(|at| emojis.get(at).copied())
+                        .unwrap_or(WORD_GAP)
+                })
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// Les lettres que demande un message, triées.
 pub fn needed(words: &[String]) -> BTreeSet<char> {
     words.iter().flat_map(|word| word.chars()).collect()
@@ -142,6 +163,15 @@ mod tests {
         assert_eq!(shown("a abcdefghij b", 4), ["a", "abcd", "efgh", "ij_b"]);
         assert_eq!(shown("abcd", 4), ["abcd"]);
         assert_eq!(shown("Ab cab", 4), ["ab", "cab"]);
+    }
+
+    #[test]
+    fn emoji_lines_keep_the_layout() {
+        let lines = vec![vec![Some(0), None, Some(1)], vec![Some(1)]];
+        assert_eq!(
+            emoji_lines(&lines, &["<:zarbi_a:1>", "<:zarbi_b:2>"]),
+            "<:zarbi_a:1>\u{2003}\u{2003}<:zarbi_b:2>\n<:zarbi_b:2>"
+        );
     }
 
     #[test]
