@@ -80,6 +80,12 @@ qui poste, signé de ton pseudo et de ton avatar, comme avec le bouton Discord. 
 un bilan partagé d'un côté ne l'est plus de l'autre. Le bouton n'est là que sur l'écran de fin, un
 rechargement de la page le fait disparaître.
 
+L'écran de fin liste aussi les prises avec leur état dans la boîte (verrouillé, dernier de son
+espèce, prix de revente). On coche celles qu'on veut, ou **Tout**, puis **Verrouiller**,
+**Déverrouiller** ou **Revendre** (après confirmation) d'un coup, par les mêmes chemins que la boîte :
+un verrouillé ou le dernier de son espèce reste, et les refus s'affichent sous la liste. Une prise
+partie depuis (revendue, échangée) reste listée, grisée et sans case.
+
 Pendant la visite, **« Partager en direct »** (sur le côté) publie la partie dans le salon Pokémon et
 la fait suivre à chaque action, comme le bouton Discord : même message, même verrou que le bilan,
 qui finit par le remplacer.
