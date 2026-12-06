@@ -5,9 +5,6 @@
 //
 // Sans visite en cours, la page propose ce que propose l'onglet Capture :
 // entrer dans un parc ouvert ou acheter une entrée.
-//
-// À la sortie, le récapitulatif (safari-recap.js) liste les prises avec leur
-// état dans la boîte, à cocher pour les verrouiller ou les revendre d'un coup.
 import { icon } from "../icons.js";
 import {
   api,
@@ -27,7 +24,6 @@ import {
 } from "../lib.js";
 import { lineageView } from "../lineage.js";
 import { safariOffer } from "../safari-offer.js";
-import { safariRecap } from "./safari-recap.js";
 
 // L'icône qui ouvre la réponse d'une action, à la place de l'emoji du message.
 const PANEL_ICONS = {
@@ -50,7 +46,6 @@ export async function render(ctx) {
 
   const body = h("div", { class: "safari" });
   const draw = () => body.replaceChildren(visit ? visitView() : offerView());
-  const recap = safariRecap(ctx, () => visit, draw);
 
   async function reload() {
     try {
@@ -284,8 +279,6 @@ export async function render(ctx) {
           ? `Tu ressors du parc avec ${fmt(count)} Pokémon, déjà rangés dans ta boîte.`
           : "Tu ressors du parc les mains vides. Ça arrive."
       ),
-      recap.intro(),
-      recap.list(),
       h(
         "div",
         { class: "confirm-actions" },
