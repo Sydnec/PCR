@@ -1,6 +1,6 @@
 //! Le message public d'une apparition, rendu depuis la base à chaque écriture : l'annonce tant que le
 //! Pokémon est là (journal des derniers lancers compris), sa capture ou sa fuite ensuite, boutons
-//! retirés. Textes de la v1, dont l'embed devient un conteneur.
+//! retirés. Textes et embeds de la v1 (message classique, pas de composants v2).
 //!
 //! Le rôle Pokémon (et celui du Charme Chroma de sa génération, quand il brille pour ses seuls
 //! porteurs) n'est appelé qu'à la publication ; la fin retire la mention, comme la v1 vidait le
@@ -22,12 +22,13 @@ use pcr_core::{
 use twilight_model::{
     channel::message::{
         Component,
-        component::{ButtonStyle, MediaGallery, MediaGalleryItem, UnfurledMediaItem},
+        component::{ButtonStyle, UnfurledMediaItem},
     },
     id::Id,
 };
-use twilight_util::builder::message::{
-    ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
+use twilight_util::builder::{
+    embed::{EmbedBuilder, EmbedFieldBuilder, EmbedFooterBuilder, ImageSource},
+    message::{ActionRowBuilder, ButtonBuilder},
 };
 
 use crate::{
@@ -64,70 +65,19 @@ pub(crate) fn media(url: String) -> UnfurledMediaItem {
     }
 }
 
-/// L'annonce : nom, rareté, type, chances par ball, derniers lancers, image, et les boutons.
+/// L'annonce, l'embed de la v1 : nom, rareté, type, chances par ball, derniers lancers, image, et
+/// les boutons dessous. Les rôles appelés vont dans le texte, comme en v1.
 fn active(app: &App, config: &GameConfig, view: &View) -> Rendered {
-    let spawn = &view.spawn;
-    let species = view.species;
-    let image = MediaGallery {
-        id: None,
-        items: vec![MediaGalleryItem {
-            description: None,
-            media: media(species.sprite_url(spawn.is_shiny, spawn.form.as_deref())),
-            spoiler: None,
-        }],
-    };
-    let container = ContainerBuilder::new()
-        .accent_color(Some(display::color(species, spawn.is_shiny)))
-        .component(TextDisplayBuilder::new(announcement(config, view)).build())
-        .component(Component::MediaGallery(image))
-        .component(
-            TextDisplayBuilder::new(format!("-# Spawn #{} · Pokédex n°{}", spawn.id, species.id))
-                .build(),
-        )
-        .component(ball_row(config, spawn.id))
-        .component(info_row(spawn.id));
-    let roles = roles(app, view);
-    let mut components: Vec<Component> = Vec::new();
-    if !roles.is_empty() {
-        let mentions: Vec<String> = roles.iter().map(|role| format!("<@&{role}>")).collect();
-        components.push(TextDisplayBuilder::new(mentions.join(" ")).build().into());
-    }
-    components.push(container.build().into());
-    Rendered {
-        components,
-        ping_roles: roles.into_iter().filter_map(Id::new_checked).collect(),
-        ping_users: Vec::new(),
-    }
-}
-
-/// Le texte de l'annonce : son titre, ce qu'en dit l'administrateur, puis les rubriques de l'embed v1.
-fn announcement(config: &GameConfig, view: &View) -> String {
     let spawn = &view.spawn;
     let species = view.species;
     let pokemon = &config.pokemon;
     // Le sexe dans le titre : un symbole, que Discord affiche, et la marque shiny à part.
     let name = display::display_name(species, false, sex(view), spawn.form.as_deref());
     let title = if spawn.is_shiny {
-        format!("### ✨ Un {name} SHINY apparaît ! ✨")
+        format!("✨ Un {name} SHINY apparaît ! ✨")
     } else {
-        format!("### Un {name} sauvage apparaît !")
+        format!("Un {name} sauvage apparaît !")
     };
-    // Normal pour tout le salon, shiny pour les porteurs du charme de sa génération : ce sont eux
-    // que son rôle a mentionnés.
-    let charm = spawn
-        .charm_shiny
-        .then(|| items::charm_item(pokemon, species.generation))
-        .flatten()
-        .map(|charm| {
-            format!(
-                "✨ Il brille pour les porteurs du {} **{}** !",
-                charm.emoji, charm.label
-            )
-        });
-    let description: Vec<String> = [spawn.announcement.clone(), charm]
-        .into_iter()
-        .flatten()
-        .collect();
     let catch_rate = u32::try_from(spawn.catch_rate).unwrap_or_default();
     let difficulty = capture::difficulty_of(&pokemon.capture, catch_rate);
     let chances: Vec<String> = capture::probabilities_by_ball(&pokemon.capture, catch_rate)
@@ -141,27 +91,65 @@ fn announcement(config: &GameConfig, view: &View) -> String {
             )
         })
         .collect();
-    let mut body = vec![title];
-    if !description.is_empty() {
-        body.push(description.join("\n\n"));
+    let mut embed = EmbedBuilder::new()
+        .title(title)
+        .color(display::color(species, spawn.is_shiny))
+        .field(
+            EmbedFieldBuilder::new(
+                "Rareté",
+                format!("{} {}", view.rarity.icon(), view.rarity.label()),
+            )
+            .inline(),
+        )
+        .field(EmbedFieldBuilder::new("Type", species.types.join(" / ")).inline())
+        .field(EmbedFieldBuilder::new(
+            format!("Difficulté — {}", difficulty.label),
+            chances.join(" · "),
+        ))
+        .field(EmbedFieldBuilder::new(
+            format!("Lancers ({})", spawn.throw_count),
+            throw_log(config, view),
+        ))
+        .footer(EmbedFooterBuilder::new(format!(
+            "Spawn #{} · Pokédex n°{}",
+            spawn.id, species.id
+        )));
+    if let Some(description) = description(config, view) {
+        embed = embed.description(description);
     }
-    body.push(format!(
-        "**Rareté** {} {} · **Type** {}",
-        view.rarity.icon(),
-        view.rarity.label(),
-        species.types.join(" / ")
-    ));
-    body.push(format!(
-        "**Difficulté — {}**\n{}",
-        difficulty.label,
-        chances.join(" · ")
-    ));
-    body.push(format!(
-        "**Lancers ({})**\n{}",
-        spawn.throw_count,
-        throw_log(config, view)
-    ));
-    body.join("\n")
+    if let Ok(image) = ImageSource::url(species.sprite_url(spawn.is_shiny, spawn.form.as_deref())) {
+        embed = embed.image(image);
+    }
+    let roles = roles(app, view);
+    let mentions: Vec<String> = roles.iter().map(|role| format!("<@&{role}>")).collect();
+    Rendered {
+        components: vec![ball_row(config, spawn.id), info_row(spawn.id)],
+        embeds: vec![embed.build()],
+        content: (!mentions.is_empty()).then(|| mentions.join(" ")),
+        ping_roles: roles.into_iter().filter_map(Id::new_checked).collect(),
+        ping_users: Vec::new(),
+    }
+}
+
+/// Ce qu'en dit l'administrateur, puis l'éclat réservé aux porteurs du charme de sa génération :
+/// normal pour tout le salon, shiny pour eux, que son rôle a mentionnés.
+fn description(config: &GameConfig, view: &View) -> Option<String> {
+    let charm = view
+        .spawn
+        .charm_shiny
+        .then(|| items::charm_item(&config.pokemon, view.species.generation))
+        .flatten()
+        .map(|charm| {
+            format!(
+                "✨ Il brille pour les porteurs du {} **{}** !",
+                charm.emoji, charm.label
+            )
+        });
+    let lines: Vec<String> = [view.spawn.announcement.clone(), charm]
+        .into_iter()
+        .flatten()
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n\n"))
 }
 
 /// Les rôles que l'annonce appelle : celui du jeu pour les raretés et les shiny, et celui du charme

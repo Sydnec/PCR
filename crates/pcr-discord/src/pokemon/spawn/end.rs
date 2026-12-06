@@ -7,11 +7,11 @@ use pcr_core::{
     format,
     pokemon::{display, items},
 };
-use twilight_util::builder::message::{
-    ContainerBuilder, SectionBuilder, TextDisplayBuilder, ThumbnailBuilder,
+use twilight_util::builder::embed::{
+    EmbedBuilder, EmbedFieldBuilder, EmbedFooterBuilder, ImageSource,
 };
 
-use super::{ball_emoji, media, sex};
+use super::{ball_emoji, sex};
 use crate::public_messages::Rendered;
 
 /// La couleur d'une fuite (gris de la v1).
@@ -21,15 +21,15 @@ const PARTICIPANTS_SHOWN: usize = 5;
 const MEDALS: [&str; 3] = ["🥇", "🥈", "🥉"];
 
 /// La capture (annoncée par la ball qui l'a emportée, son vainqueur nommé dans la même ligne) ou la
-/// fuite, avec les participants. Tout ce qui porte un emoji du serveur ou une mention est hors du
-/// titre, où Discord ne les rendrait pas.
+/// fuite, avec les participants : l'embed de la v1. Tout ce qui porte un emoji du serveur ou une
+/// mention est hors du titre, où Discord ne les rendrait pas.
 pub(super) fn ended(config: &GameConfig, view: &View, caught: bool) -> Rendered {
     let spawn = &view.spawn;
     let species = view.species;
     // Capturé par un porteur du Charme Chroma : c'est un shiny qui a rejoint sa boîte.
     let charmed = caught && spawn.charm_shiny && spawn.is_shiny;
     let name = display::display_name(species, spawn.is_shiny, sex(view), spawn.form.as_deref());
-    let heading = if caught {
+    let mut embed = if caught {
         let ball = spawn
             .caught_ball
             .as_deref()
@@ -49,11 +49,21 @@ pub(super) fn ended(config: &GameConfig, view: &View, caught: bool) -> Rendered 
                 )
             },
         );
-        format!("{ball} **{name}** a été capturé par {winner}{end}")
+        EmbedBuilder::new()
+            .description(format!("{ball} **{name}** a été capturé par {winner}{end}"))
+            .color(display::color(species, spawn.is_shiny))
     } else {
-        format!("### 💨 {name} s'est enfui...\nPersonne n'a réussi à le capturer à temps.")
+        EmbedBuilder::new()
+            .title(format!("💨 {name} s'est enfui..."))
+            .description("Personne n'a réussi à le capturer à temps.")
+            .color(FLED_COLOR)
     };
-    let mut body = vec![format!("**Lancers** {}", spawn.throw_count)];
+    if let Ok(thumbnail) =
+        ImageSource::url(species.sprite_url(spawn.is_shiny, spawn.form.as_deref()))
+    {
+        embed = embed.thumbnail(thumbnail);
+    }
+    embed = embed.field(EmbedFieldBuilder::new("Lancers", spawn.throw_count.to_string()).inline());
     if let Some(item) = spawn
         .held_item
         .as_deref()
@@ -66,41 +76,28 @@ pub(super) fn ended(config: &GameConfig, view: &View, caught: bool) -> Rendered 
             (false, true) => "Il tenait",
             (false, false) => "Et il emporte",
         };
-        body.push(format!("**{verb}** {} **{}**", item.emoji, item.label));
-    }
-    body.push(format!(
-        "**Participants**\n{}",
-        participants(config, &view.spending)
-    ));
-    let thumbnail = ThumbnailBuilder::new(media(
-        species.sprite_url(spawn.is_shiny, spawn.form.as_deref()),
-    ))
-    .build();
-    let color = if caught {
-        display::color(species, spawn.is_shiny)
-    } else {
-        FLED_COLOR
-    };
-    let container = ContainerBuilder::new()
-        .accent_color(Some(color))
-        .component(
-            SectionBuilder::new(thumbnail)
-                .component(TextDisplayBuilder::new(heading).build())
-                .build(),
-        )
-        .component(TextDisplayBuilder::new(body.join("\n")).build())
-        // Le total reste visible : c'est la mesure du puits, raison d'être du système.
-        .component(
-            TextDisplayBuilder::new(format!(
-                "-# Spawn #{} · Pokédex n°{} · {} pts partis en fumée",
-                spawn.id,
-                species.id,
-                format::number(view.spending.burned)
-            ))
-            .build(),
+        embed = embed.field(
+            EmbedFieldBuilder::new(verb, format!("{} **{}**", item.emoji, item.label)).inline(),
         );
+    }
+    let embed = embed
+        .field(EmbedFieldBuilder::new(
+            "Participants",
+            participants(config, &view.spending),
+        ))
+        // Le total reste visible : c'est la mesure du puits, raison d'être du système.
+        .footer(EmbedFooterBuilder::new(format!(
+            "Spawn #{} · Pokédex n°{} · {} pts partis en fumée",
+            spawn.id,
+            species.id,
+            format::number(view.spending.burned)
+        )))
+        .build();
+    // Boutons et mention retirés, comme la v1 vidait le message.
     Rendered {
-        components: vec![container.build().into()],
+        components: Vec::new(),
+        embeds: vec![embed],
+        content: None,
         ping_roles: Vec::new(),
         ping_users: Vec::new(),
     }

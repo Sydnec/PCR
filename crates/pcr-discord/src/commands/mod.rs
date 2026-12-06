@@ -9,16 +9,19 @@ pub mod classement;
 pub mod color;
 pub mod cotd;
 pub mod ecaflip;
+pub mod echange;
 pub mod edit;
 pub mod estimate;
 pub mod help;
 pub mod join;
+pub mod loterie;
 pub mod mesrappels;
 pub mod pokedex;
 pub mod pokemon;
 pub mod poll;
 pub mod randomizabaise;
 pub mod rappel;
+pub mod revendre;
 pub mod safe_place;
 pub mod solde;
 pub mod version;
@@ -38,10 +41,12 @@ pub fn all() -> Vec<Command> {
         color::ColorCommand::create_command().into(),
         cotd::CotdCommand::create_command().into(),
         ecaflip::EcaflipCommand::create_command().into(),
+        echange::EchangeCommand::create_command().into(),
         edit::EditCommand::create_command().into(),
         estimate::EstimateCommand::create_command().into(),
         help::HelpCommand::create_command().into(),
         join::JoinCommand::create_command().into(),
+        loterie::LoterieCommand::create_command().into(),
         mesrappels::MesrappelsCommand::create_command().into(),
         pokedex::PokedexCommand::create_command().into(),
         pokedex::user_command(),
@@ -53,6 +58,7 @@ pub fn all() -> Vec<Command> {
         poll::PollCommand::create_command().into(),
         randomizabaise::RandomizabaiseCommand::create_command().into(),
         rappel::RappelCommand::create_command().into(),
+        revendre::RevendreCommand::create_command().into(),
         safe_place::SafePlaceCommand::create_command().into(),
         solde::SoldeCommand::create_command().into(),
         week::WeekCommand::create_command().into(),

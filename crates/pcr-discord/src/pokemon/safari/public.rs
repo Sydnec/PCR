@@ -61,6 +61,8 @@ pub(crate) fn render_park(app: &App, id: i64) -> RenderFuture<'_> {
                 components,
                 ping_roles,
                 ping_users,
+                embeds: Vec::new(),
+                content: None,
             }
         }))
     })
@@ -132,6 +134,8 @@ pub(crate) fn render_live(app: &App, id: i64) -> RenderFuture<'_> {
                 components: vec![component],
                 ping_roles: Vec::new(),
                 ping_users: Vec::new(),
+                embeds: Vec::new(),
+                content: None,
             }
         }))
     })
