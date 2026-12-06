@@ -68,6 +68,9 @@ visite. C'est le seul contenu Pokémon où les actions ne coûtent rien.
   du dresseur revenait à lui refuser un bouton qu'on lui avait mis sous les yeux. Un message qui
   disparaît (supprimé, salon perdu) rend le droit de le publier à nouveau, là où l'on clique. Une visite finie **sur le site** se partage aussi, au clic,
   dans le salon des apparitions (voir [le site](../site.md#parc-safari)) — avec le même verrou.
+- **Salon du partage** : le bilan et le direct partent dans le salon courant, sauf depuis le salon du
+  Centre Pokémon, réservé à son message permanent : ils vont alors dans le salon des apparitions, que
+  la confirmation nomme.
 - **Partage en direct** : pendant la visite, le bouton **« 📡 Partager en direct »** publie la
   partie dans le salon courant, signée du dresseur, en version compacte : le Pokémon en cours en
   vignette, sa lignée sur une ligne avec ce que le dresseur en possède déjà, les 5 dernières
