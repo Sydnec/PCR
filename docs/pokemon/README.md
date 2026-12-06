@@ -74,8 +74,10 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec
     `membre`, la fiche se lit dans sa collection à lui (« Son Pokédex », « Dans sa boîte »). Pour
     Zarbi, ses lettres suivent la fiche.
-- `/zarbi <texte>` : publie le message dans le salon, écrit en Zarbi dans une image (une
-  illustration par lettre, `pokemon.unownText.lettersPerLine` par ligne). Il faut posséder le Zarbi
+- `/zarbi <texte>` : publie le message dans le salon, écrit en Zarbi avec les emojis du bot (un
+  Zarbi par lettre, `pokemon.unownText.lettersPerLine` par ligne, un blanc entre deux mots). S'il
+  manque l'emoji d'une lettre, ou si le message dépasse ce qu'un message Discord peut contenir, il
+  part en image comme en v1. Il faut posséder le Zarbi
   de chaque lettre du message, et seules les lettres se vérifient : une lettre accentuée compte
   comme sa lettre de base (« é » demande E), et les chiffres, la ponctuation, les emojis et les
   mentions ne demandent rien et ne se dessinent pas. Refus privé qui nomme les lettres manquantes.
