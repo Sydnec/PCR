@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "/echange et /revendre : les options de la v1"
-description = "Comme avant la 2.0, `/echange` accepte `je_donne`, `mon_individu` et `je_recois` pour publier une offre d'un coup, et `/revendre pokemon` (`espece`, `individu`, `quantite`) ou `/revendre objet` (`objet`, `quantite`) vend aussitôt. Sans option, elles ouvrent toujours le brouillon, tes doublons ou ton sac."
-announce = true
