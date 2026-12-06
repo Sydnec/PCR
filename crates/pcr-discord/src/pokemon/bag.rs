@@ -32,7 +32,7 @@ pub(crate) fn show(ctx: &Ctx, viewer: i64, owner: i64) -> Reply {
 }
 
 /// Le sac, prêt à remplacer le panneau.
-pub(super) async fn edit(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
+pub(crate) async fn edit(ctx: &Ctx, viewer: i64, owner: i64) -> Edit {
     match cases::view(&ctx.app, owner).await {
         Ok(bag) => {
             let name = (viewer != owner).then_some(trainer_name(ctx, owner).await);

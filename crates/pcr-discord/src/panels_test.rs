@@ -137,7 +137,11 @@ async fn every_panel_passes_discord_validation() {
     let spawn = public_messages::renderer(cases::spawn::MESSAGE).expect("spawn renderer");
     for id in 1..=3 {
         let rendered = spawn(app, id).await.expect("spawn").expect("rendered");
-        assert_v2(&format!("apparition {id}"), &rendered.components);
+        // Message classique de la v1 : un embed et ses rangées de boutons.
+        let [embed] = rendered.embeds.as_slice() else {
+            panic!("apparition {id} : un embed attendu");
+        };
+        assert_classic(&format!("apparition {id}"), embed, &rendered.components);
     }
 
     // Les panneaux privés du joueur qui a tout.

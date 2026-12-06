@@ -47,6 +47,8 @@ pub(crate) fn render(app: &App, season: i64) -> RenderFuture<'_> {
                 components,
                 ping_roles: Vec::new(),
                 ping_users: Vec::new(),
+                embeds: Vec::new(),
+                content: None,
             }
         }))
     })

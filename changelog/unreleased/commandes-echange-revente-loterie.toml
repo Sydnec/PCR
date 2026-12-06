@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Retour de /echange, /revendre et /loterie"
+description = "Les échanges, la revente et la loterie ont de nouveau leur commande : `/echange [membre]` ouvre un brouillon d'échange, `/revendre pokemon` tes doublons, `/revendre objet` ton sac, et `/loterie` lance le tirage du jour. Les boutons du Centre et de Mon aventure restent là."
+announce = true

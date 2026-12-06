@@ -146,7 +146,7 @@ pub(crate) fn lot_sold(
     })
 }
 
-async fn trainer(ctx: &Ctx, viewer: i64, owner: i64, page: usize, keep: bool) -> Edit {
+pub(crate) async fn trainer(ctx: &Ctx, viewer: i64, owner: i64, page: usize, keep: bool) -> Edit {
     let found = match cases::trainer(&ctx.app, owner, keep).await {
         Ok(found) => found,
         Err(error) => {
