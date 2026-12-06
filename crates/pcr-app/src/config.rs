@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use pcr_core::{
     config::{GameConfig, edit},
+    pokemon::emojis,
     refusal::Refusal,
 };
 use pcr_db::DbError;
@@ -56,7 +57,17 @@ pub enum SetError {
 /// Relit les surcharges en base et met la configuration qui en résulte en service.
 pub async fn reload(app: &App) -> Result<(), DbError> {
     let overrides = read_overrides(app).await?;
-    let (config, tree, rejected) = edit::build(&overrides);
+    let (mut config, mut tree, rejected) = edit::build(&overrides);
+    // Les emojis d'application du bot remplacent les icônes par défaut ; une icône choisie par un
+    // administrateur reste. Un arbre que la config refuserait (impossible en principe) est écarté.
+    let overridden: Vec<String> = overrides.iter().map(|(path, _)| path.clone()).collect();
+    let mut with_emojis = tree.clone();
+    if emojis::apply(&mut with_emojis, &overridden, &app.emojis.load())
+        && let Ok(next) = serde_json::from_value(with_emojis.clone())
+    {
+        config = next;
+        tree = with_emojis;
+    }
     if !rejected.is_empty() {
         tracing::warn!(?rejected, "stored game settings ignored, defaults apply");
     }

@@ -10,6 +10,7 @@ pub mod bets;
 pub mod birthdays;
 pub mod config;
 pub mod cotd;
+pub mod emojis;
 pub mod error;
 pub mod health;
 pub mod http;
@@ -63,6 +64,9 @@ pub struct App {
     pub(crate) last_throws: Arc<std::sync::Mutex<std::collections::HashMap<i64, i64>>>,
     /// Les illustrations réduites des images du bot (vitrine, `/zarbi`) : un cache.
     pub(crate) sprites: Arc<pokemon::images::Sprites>,
+    /// Les emojis d'application du bot (nom → `<:nom:id>`), relus sur Discord à chaque connexion :
+    /// un cache, posé sur la config à chaque rechargement (`emojis`).
+    pub emojis: Arc<ArcSwap<std::collections::BTreeMap<String, String>>>,
     /// Un compteur que chaque changement public fait monter : le site en tire son signal « relis ».
     /// Rien d'autre n'y vit, la base garde l'état.
     changes: Arc<tokio::sync::watch::Sender<u64>>,
@@ -83,6 +87,7 @@ impl App {
             restart: Arc::default(),
             last_throws: Arc::default(),
             sprites: Arc::default(),
+            emojis: Arc::default(),
             changes: Arc::new(tokio::sync::watch::Sender::new(0)),
         }
     }

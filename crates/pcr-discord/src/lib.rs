@@ -8,6 +8,7 @@ mod announce;
 mod arrivals;
 mod bets;
 mod commands;
+mod emojis;
 mod interactions;
 mod links;
 mod members;
@@ -349,6 +350,7 @@ fn handle_event(ctx: &Ctx, event: Event) {
             ctx.app.health.set_discord_ready(true);
             if !ctx.started.swap(true, Ordering::Relaxed) {
                 tokio::spawn(announce::run(ctx.clone()));
+                tokio::spawn(emojis::sync(ctx.clone()));
                 tokio::spawn(roles::sync_message(ctx.clone()));
                 tokio::spawn(pokemon_center(ctx.clone()));
                 tokio::spawn(pokemon::starter::repair(ctx.clone()));

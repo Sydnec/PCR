@@ -79,3 +79,5 @@
 - Un compteur « record » (`Counter::combine`, ex. `BetMaxWin`) garde le maximum au lieu d'additionner, dans
   le tampon comme en base. `Stats::bet_stats` vide le tampon avant de lire l'année en cours.
 - Tests : `testing::TestApp` (base jetable, horloge figée, `sql` pour provoquer une panne).
+- Emojis d'application : `emojis` (`App::emojis`, cache nom → `<:nom:id>` ; `install` recharge la config,
+  `config::reload` les pose sur les icônes non surchargées), images préparées par `pokemon::images::emoji`.
