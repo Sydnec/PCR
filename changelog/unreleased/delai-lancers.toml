@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Plus d'attente inutile entre deux lancers"
+description = "Le délai entre deux lancers ne sert plus qu'à départager les dresseurs sur un Pokémon du salon. À chaque nouvelle apparition, il repart de zéro : tu peux lancer tout de suite sur le nouveau Pokémon. Et à la pêche comme sur une mue, plus aucun délai."
+announce = true

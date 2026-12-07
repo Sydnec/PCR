@@ -41,6 +41,10 @@
   réussi remporte le Pokémon. Les balls ratées sont définitivement perdues. Le paiement, le tirage et
   la capture se jouent d'un bloc : battu de peu, ton lancer ne coûte rien (« 💨 Ce Pokémon n'est plus
   là ! »), il n'y a rien à rembourser.
+- **Délai entre deux lancers** (`capture.throwCooldownSeconds`, 3 s) : un anti-spam qui ne vaut que
+  sur un Pokémon du salon, là où les dresseurs sont en concurrence. Il repart de zéro à chaque
+  nouvelle apparition (tu peux lancer aussitôt sur le suivant), et une rencontre réservée (pêche,
+  mue) n'en a pas.
 - **Panneau de relance** : la réponse privée à un lancer porte elle-même les quatre balls et se
   **réécrit** à chaque jet, au lieu d'empiler un message par lancer. Une ball que tu as en poche
   y est marquée « offerte » (avec le nombre qu'il te reste) : elle part avant tes points. Plus besoin de remonter à

@@ -151,7 +151,9 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
   tiennent dans une transaction de l'écrivain unique. Un dresseur battu de peu ne paie rien et lit
   « 💨 Ce Pokémon n'est plus là ! » (la v1 débitait puis remboursait : « Trop tard… », lignes `VOID`,
   gardées dans l'historique et toujours exclues du prix de la Master Ball) ;
-- le délai entre deux lancers reste un anti-spam en mémoire, commun à Discord et au site ; le panneau
+- le délai entre deux lancers reste un anti-spam en mémoire, commun à Discord et au site, mais ne
+  vaut plus que sur l'apparition publique visée : il repart de zéro à chaque nouvelle apparition et
+  ne s'applique pas aux rencontres réservées (pêche, mue) ; le panneau
   ouvert de chaque dresseur aussi (un cache : au pire un panneau de trop survit à un redémarrage) ;
 - le tirage part sans attendre l'accusé de Discord, comme en v1 ;
 - les panneaux de lancer restent des messages classiques (texte et boutons) : un refus qui croise une
