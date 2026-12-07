@@ -195,7 +195,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   l'entrée du Pokédex n'est jamais perdue. Le dresseur choisit
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
   proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (clic droit ›
-  Échanger sur soi) : il revient « reçu en échange », sans l'aide d'un autre dresseur.
+  Échanger sur soi, ou sur le site en se choisissant comme destinataire) : il revient « reçu en
+  échange », sans l'aide d'un autre dresseur.
 - **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
   contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
   l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
