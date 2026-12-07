@@ -65,7 +65,7 @@ pub fn species_evolving_with(config: &Pokemon, key: &str) -> BTreeSet<u16> {
         .unwrap_or_default()
 }
 
-/// La cible d'une évolution par échange : Kadabra, Machopeur, Gravalanch, Spectrum et Barpau. Les
+/// La cible d'une évolution par échange : Kadabra, Machopeur, Gravalanch et Spectrum. Les
 /// données marquent aussi six formes de 2ᵉ génération et deux de 3ᵉ, mais il leur faut un objet :
 /// c'est lui qui les donne, l'échange ne les fait pas évoluer. Le marqueur est sur la cible, la source se déduit.
 pub fn trade_evolution_target(
@@ -198,7 +198,7 @@ mod tests {
     }
 
     #[test]
-    fn the_nine_item_only_forms_and_the_five_trade_evolutions() {
+    fn the_nine_item_only_forms_and_the_four_trade_evolutions() {
         let config = Pokemon::default();
         let mut gated: Vec<&str> = item_only_species(&config)
             .into_iter()
@@ -221,12 +221,9 @@ mod tests {
             let target = trade_evolution_target(named(from), 2, &config);
             assert_eq!(target.map(|s| s.name), Some(to));
         }
-        // Les données de la 5ᵉ génération font évoluer Barpau par échange : c'est la règle retenue
-        // pour la 3ᵉ, faute de concours de beauté.
-        assert_eq!(
-            trade_evolution_target(named("Barpau"), 3, &config).map(|s| s.name),
-            Some("Milobellus")
-        );
+        // Barpau évolue par sacrifice, comme un stade 1 ordinaire : les données de la 5ᵉ génération
+        // (échange avec la Bel'Écaille) sont écartées, faute de concours de beauté en 3ᵉ.
+        assert!(trade_evolution_target(named("Barpau"), 3, &config).is_none());
         // Onix évolue avec le Catalyseur, pas par échange ; Coquiperl avec la Dent ou l'Écaille.
         assert!(trade_evolution_target(named("Onix"), 2, &config).is_none());
         assert!(trade_evolution_target(named("Coquiperl"), 3, &config).is_none());

@@ -269,3 +269,17 @@ fn the_draw_covers_its_pool_from_first_to_last() {
             .is_none()
     );
 }
+
+#[test]
+fn ninjask_milotic_and_shedinja_never_appear() {
+    let config = Pokemon::default();
+    let draw = Draw::new(&config, 3);
+    for name in ["Ninjask", "Milobellus", "Munja"] {
+        for pool in [Pool::spawn(&config), Pool::safari(&config)] {
+            assert_eq!(draw.weight(named(name), pool), 0.0, "{name}");
+        }
+        assert_eq!(draw.obtention(named(name)), Obtention::Evolution, "{name}");
+    }
+    assert!(draw.weight(named("Ningale"), Pool::spawn(&config)) > 0.0);
+    assert!(draw.weight(named("Barpau"), Pool::spawn(&config)) > 0.0);
+}

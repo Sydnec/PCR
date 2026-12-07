@@ -432,3 +432,20 @@ fn buttons_round_trip() {
     }
     assert_eq!(Button::parse("pk:evo|0|19|0|0"), None);
 }
+
+#[test]
+fn nincada_becomes_ninjask_and_feebas_evolves_by_sacrifice() {
+    let config = Pokemon::default();
+    // Munja sort de la mue, il n'est jamais la cible : Ningale n'a plus d'embranchement.
+    let nincada = plan(&config, 3, named("Ningale"), None, None, false).expect("plan");
+    assert_eq!(nincada.target.map(|s| s.name), Some("Ninjask"));
+    assert!(!nincada.branching);
+    assert!(plan(&config, 3, named("Ningale"), Some(id("Munja")), None, false).is_err());
+    // Barpau : le tarif d'un stade 2, même reçu en échange.
+    for traded in [false, true] {
+        let feebas = plan(&config, 3, named("Barpau"), None, None, traded).expect("plan");
+        assert_eq!(feebas.target.map(|s| s.name), Some("Milobellus"));
+        assert!(!feebas.traded);
+        assert_eq!(feebas.points, config.evolution.to_stage_2.points);
+    }
+}

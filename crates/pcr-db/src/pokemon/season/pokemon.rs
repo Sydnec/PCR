@@ -5,7 +5,7 @@ use sqlx::SqliteConnection;
 
 use crate::DbError;
 
-/// Par espèce : (espèce, apparitions, fuites), touches de pêche comprises. À la fin de la saison,
+/// Par espèce : (espèce, apparitions, fuites), touches de pêche et mues comprises. À la fin de la saison,
 /// une touche échue est une fuite même si sa ligne dit encore `FISHING` (le bot ne l'a pas encore
 /// close) ; une touche dans ses délais, non.
 pub async fn spawns(

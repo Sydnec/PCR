@@ -52,6 +52,14 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     ("pokemon.pc.nicknameLength", Some(1.0), Some(24.0)),
     // À 0, Métamorph comblerait une évolution sans être consommé.
     ("pokemon.evolution.dittosPerCopy", Some(1.0), None),
+    // Une chance : à 1, Munja fuirait au premier raté ; à 0, il ne fuirait que par l'échéance.
+    ("pokemon.evolution.shed.fleeChance", Some(0.0), Some(1.0)),
+    // À 0, Munja serait parti avant qu'on le voie.
+    (
+        "pokemon.evolution.shed.fleeMinutes",
+        Some(1.0),
+        Some(1440.0),
+    ),
     // Une rafale de réessais martèlerait Discord ; au-delà, le rattrapage prend le relais.
     ("publicMessages.retries", Some(0.0), Some(5.0)),
     ("publicMessages.retryDelayMs", Some(0.0), Some(60_000.0)),

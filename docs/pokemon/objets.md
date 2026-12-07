@@ -114,8 +114,7 @@ en poche, et le site une image à cliquer dans la bande d'évolution.
   Dent Océan (Serpang) ou Écaille Océan (Rosabyss). Dans les jeux, ces
   quatre-là évoluent en changeant de dresseur avec un objet tenu : ici, l'objet suffit, et
   l'échange ne les fait plus évoluer. Kadabra, Machopeur, Gravalanch et Spectrum, eux, évoluent
-  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)), comme
-  Barpau en Milobellus dès la 3ᵉ génération (les données suivent la 5ᵉ, faute de concours de
-  beauté).
+  gratuitement une fois reçus en échange, sans objet (voir [Commandes](README.md#commandes)).
+  Barpau, lui, évolue en Milobellus par sacrifice, comme un stade 1 ordinaire.
 - **Les trois objets de la 2ᵉ génération** (`generation: 2`) et les deux de la 3ᵉ (`generation: 3`)
   n'entrent dans les mains des Pokémon et dans la loterie qu'à l'ouverture de leur génération (voir [Générations](README.md#générations)).

@@ -33,6 +33,7 @@ import { safariOffer } from "../safari-offer.js";
 const PANEL_ICONS = {
   catch: "star",
   miss: "cross",
+  "miss-fled": "cross",
   void: "wind",
   gone: "wind",
   cooldown: "hourglass",
@@ -179,7 +180,11 @@ export async function render(ctx) {
         spawn.shiny ? [icon("sparkle", { label: "Shiny" }), " "] : null,
         "Un ",
         pokemonName(species, false, spawn.sex, null, spawn.form),
-        spawn.fished
+        spawn.shed
+          ? spawn.shiny
+            ? " shiny sort de la mue !"
+            : " sort de la mue !"
+          : spawn.fished
           ? spawn.shiny
             ? " shiny mord à la ligne !"
             : " mord à la ligne !"
@@ -423,10 +428,11 @@ export async function render(ctx) {
         h(
           "span",
           {},
-          h("strong", {}, "Ça mord, rien que pour toi !"),
+          h("strong", {}, touch.shed ? "Une mue, rien que pour toi !" : "Ça mord, rien que pour toi !"),
           " Il s'enfuit dans ",
           countdown(touch.fleesAt),
-          ". Les balls se paient comme sur une apparition."
+          touch.shed ? ", ou peut-être au premier lancer raté." : ".",
+          " Les balls se paient comme sur une apparition."
         )
       ),
       spawnView(touch)
@@ -484,7 +490,7 @@ export async function render(ctx) {
               species
                 ? [
                     pokemonName(species, false, touch.sex, null, touch.form),
-                    " est au bout de ta ligne",
+                    touch.shed ? " est sorti de la mue" : " est au bout de ta ligne",
                   ]
                 : "Un Pokémon est au bout de ta ligne",
               " : il s'enfuit dans ",

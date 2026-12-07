@@ -228,6 +228,13 @@ export function evolutionBar({ ctx, item, species, bar, confirmRow, done, relock
         `#${item.id} a évolué en ${ctx.species.get(result.pokemon.speciesId)?.name ?? "?"} !`,
         "success"
       );
+      // La mue (Munja) attend en tête de la page Capture : elle s'enfuit vite.
+      if (result.shed) {
+        toast(
+          `Un ${ctx.species.get(result.shed.speciesId)?.name ?? "Pokémon"} sort de la mue ! Il t'attend sur la page Capture.`,
+          "success"
+        );
+      }
       await done();
     } catch (error) {
       // Verrouillé depuis Discord après l'ouverture de la fiche : la bande le

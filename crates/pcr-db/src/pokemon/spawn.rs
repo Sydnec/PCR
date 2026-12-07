@@ -166,12 +166,14 @@ pub async fn claimed(conn: &mut SqliteConnection, now_ms: i64) -> Result<(), DbE
     Ok(())
 }
 
-/// La fin de la dernière apparition du salon (capture ou fuite) ; une pêche n'occupe pas le salon.
+/// La fin de la dernière apparition du salon (capture ou fuite) ; une rencontre réservée (pêche, mue)
+/// n'occupe pas le salon.
 /// Les apparitions se suivent sans se chevaucher : la plus récente terminée est la dernière finie.
 pub async fn last_end(conn: &mut SqliteConnection) -> Result<Option<i64>, DbError> {
     Ok(sqlx::query_scalar!(
         "SELECT ended_at FROM pokemon_spawns
-          WHERE fished = 0 AND ended_at IS NOT NULL ORDER BY id DESC LIMIT 1"
+          WHERE fished = 0 AND reserved_for IS NULL AND ended_at IS NOT NULL
+          ORDER BY id DESC LIMIT 1"
     )
     .fetch_optional(conn)
     .await?
@@ -188,11 +190,13 @@ pub async fn get(conn: &mut SqliteConnection, id: i64) -> Result<Option<Spawn>, 
     })
 }
 
-/// La dernière apparition finie du salon (capturée ou enfuie) ; une pêche n'en est pas une.
+/// La dernière apparition finie du salon (capturée ou enfuie) ; une rencontre réservée n'en est pas
+/// une.
 pub async fn last_ended(conn: &mut SqliteConnection) -> Result<Option<Spawn>, DbError> {
     let row = sqlx::query!(
         "SELECT * FROM pokemon_spawns
-          WHERE status <> 'ACTIVE' AND fished = 0 ORDER BY id DESC LIMIT 1"
+          WHERE status <> 'ACTIVE' AND fished = 0 AND reserved_for IS NULL
+          ORDER BY id DESC LIMIT 1"
     )
     .fetch_optional(conn)
     .await?;
@@ -251,13 +255,15 @@ pub struct NewTouch<'a> {
     pub sex: Option<&'a str>,
     pub form: Option<&'a str>,
     pub fisher: i64,
-    /// Ce que la canne a coûté (bilan de saison).
-    pub cast_cost: i64,
+    /// Pêchée (bonus de l'Appât Ball, bilan de la pêche), ou sortie d'une mue.
+    pub fished: bool,
+    /// Ce que la canne a coûté (bilan de saison), `None` pour une mue.
+    pub cast_cost: Option<i64>,
     pub spawned_at: i64,
     pub flees_at: i64,
 }
 
-/// Insère une touche (`FISHING`, pêchée). L'index unique `pokemon_spawns_fishing` refuse une seconde
+/// Insère une rencontre réservée (`FISHING`) : une touche de pêche, ou une mue. L'index unique `pokemon_spawns_fishing` refuse une seconde
 /// touche au même pêcheur : le cas d'usage la cherche avant, l'index reste le dernier rempart.
 pub async fn insert_touch(
     conn: &mut SqliteConnection,
@@ -265,11 +271,12 @@ pub async fn insert_touch(
 ) -> Result<i64, DbError> {
     let shiny = i64::from(touch.is_shiny);
     let charm = i64::from(touch.charm_shiny);
+    let fished = i64::from(touch.fished);
     Ok(sqlx::query_scalar!(
         "INSERT INTO pokemon_spawns
                 (species_id, is_shiny, charm_shiny, catch_rate, rarity, held_item, sex, form,
                  status, fished, reserved_for, cast_cost, spawned_at, flees_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'FISHING', 1, ?, ?, ?, ?) RETURNING id",
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'FISHING', ?, ?, ?, ?, ?) RETURNING id",
         touch.species_id,
         shiny,
         charm,
@@ -278,6 +285,7 @@ pub async fn insert_touch(
         touch.held_item,
         touch.sex,
         touch.form,
+        fished,
         touch.fisher,
         touch.cast_cost,
         touch.spawned_at,
@@ -304,6 +312,24 @@ pub async fn close_fled_touch(
     .execute(conn)
     .await?;
     Ok(())
+}
+
+/// Fait fuir la rencontre réservée `id` encore en jeu (une mue après un raté). `false` : elle n'y
+/// était plus.
+pub async fn flee_touch(
+    conn: &mut SqliteConnection,
+    id: i64,
+    now_ms: i64,
+) -> Result<bool, DbError> {
+    let done = sqlx::query!(
+        "UPDATE pokemon_spawns SET status = 'FLED', ended_at = ?
+          WHERE id = ? AND status = 'FISHING'",
+        now_ms,
+        id
+    )
+    .execute(conn)
+    .await?;
+    Ok(done.rows_affected() == 1)
 }
 
 /// La touche en cours de `fisher`, échéance non passée.

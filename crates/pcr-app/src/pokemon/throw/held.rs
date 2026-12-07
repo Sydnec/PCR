@@ -33,7 +33,8 @@ pub(super) async fn hand_over(
     else {
         return Ok(None);
     };
-    let channel = spawn::channel(app).filter(|_| !spawn.fished);
+    // Une rencontre réservée (pêche, mue) n'a pas de salon où poser l'objet.
+    let channel = spawn::channel(app).filter(|_| spawn.reserved_for.is_none());
     if let Some(channel) = channel
         && drop::leaves_item_behind(&config.pokemon.spawn, rng.random())
     {

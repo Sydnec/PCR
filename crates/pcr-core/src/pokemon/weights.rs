@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::{
     fishing, lineage,
     rarity::{Rarity, rarity_of},
+    shed,
     species::{self, Species},
 };
 use crate::config::{Pokemon, Stages};
@@ -125,12 +126,18 @@ impl<'a> Draw<'a> {
 
     /// Le poids d'apparition d'une espèce dans un bloc. Jamais à l'état sauvage : les évolutions par
     /// échange (on les obtient en évoluant ou en échangeant leur pré-évolution, qui garde ainsi sa
-    /// valeur), les formes d'objet (l'objet serait un détour) et les bébés (un œuf seulement). Le
+    /// valeur), les formes d'objet (l'objet serait un détour), les bébés (un œuf seulement), les
+    /// espèces qui ne s'obtiennent qu'en évoluant (`evolutionOnly`) et celle de la mue. Le
     /// poids de la rareté est ensuite majoré par génération après la 1ʳᵉ (plancher 1 : sous 1, le
     /// facteur inverserait l'effet attendu), réduit pour ce qui se pêche, et multiplié par le
     /// facteur propre de l'espèce.
     pub fn weight(&self, species: &'static Species, pool: Pool<'_>) -> f64 {
-        if species.trade_evolution || species.baby || self.is_item_only(species) {
+        if species.trade_evolution
+            || species.baby
+            || self.is_item_only(species)
+            || self.config.spawn.evolution_only.contains(&species.id)
+            || shed::is_shed(self.config, species.id)
+        {
             return 0.0;
         }
         let base = pool.rarity_weight(rarity_of(species, self.config));
