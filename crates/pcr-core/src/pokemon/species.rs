@@ -237,7 +237,16 @@ impl Species {
         let shiny = if shiny { "shiny/" } else { "" };
         format!("{ICON_BASE}/{shiny}{}.png", self.image_name(form))
     }
+
+    /// Le rendu Pokémon HOME (512 px, lissé) : la source des emojis, qu'un sprite de 96 px rendait
+    /// pixelisés une fois agrandis par Discord. Trop lourd pour les grilles du site.
+    pub fn home_url(&self, form: Option<&str>) -> String {
+        format!("{HOME_BASE}/{}.png", self.image_name(form))
+    }
 }
+
+const HOME_BASE: &str =
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home";
 
 const ICON_BASE: &str = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
 

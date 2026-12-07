@@ -51,11 +51,13 @@ l'objet suit son capteur, ou part avec le fuyard.
   l'icône de la ball correspondante, si bien que changer l'emoji d'une ball suffit.
 - **Les icônes sont des emojis du bot.** Au démarrage, le bot téléverse sur sa propre application
   (pas sur le serveur) un emoji par image d'objet (`poke_ball`, `rare_candy`…) et par forme de
-  Zarbi (`zarbi_a`…), tirés des sprites de PokéAPI, rognés et agrandis sans flou. Ils remplacent
+  Zarbi (`zarbi_a`…), tirés de PokéAPI : rendus Pokémon HOME pour les Zarbi, illustrations
+  « Dream World » pour les objets qui en ont une, sinon le sprite agrandi sans flou. Ils remplacent
   l'icône par défaut de chaque ball et objet, sur Discord comme sur le site, et chaque lettre
   réunie du panneau des Zarbi porte le sien. Une icône réglée par un administrateur (`….emoji`)
   garde le dernier mot ; un emoji remplacé à la main dans le portail des développeurs, sous le même
-  nom, est repris tel quel. Une application en accepte 2 000, le jeu en utilise une cinquantaine.
+  nom, est repris tel quel, jusqu'à ce que le bot change ses images : il remplace alors une fois
+  tous ses emojis. Une application en accepte 2 000, le jeu en utilise une cinquantaine.
 - **Trois attributs décident du reste** : `sellValue` le rend revendable, `dropWeight` le fait
   tomber, `evolution` le rend utilisable dans une évolution — combien d'exemplaires de l'objet
   valent combien de sacrifices, s'ils dispensent des points, et à quelle lignée ils sont
