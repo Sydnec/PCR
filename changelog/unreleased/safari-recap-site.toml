@@ -1,4 +1,0 @@
-type = "fix"
-name = "Parc safari : retour du bilan à cocher sur le site"
-description = "Sur le site, l'écran de fin du parc safari liste de nouveau tes prises : coche-les pour les verrouiller, les déverrouiller ou les revendre d'un coup."
-announce = true

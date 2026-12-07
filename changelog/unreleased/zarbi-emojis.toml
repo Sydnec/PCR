@@ -1,4 +1,0 @@
-type = "feature"
-name = "/zarbi en emojis"
-description = "/zarbi écrit maintenant ton message avec des emojis de Zarbi au lieu d'une image : il se lit, se cite et se copie comme un message normal."
-announce = true

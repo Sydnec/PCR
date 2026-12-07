@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Boutique du site plus lisible"
-description = "Sur le site, chaque ball de la boutique a sa carte : nom et prix en tête, effet en entier, ce que tu as en poche et ce que tu as acheté aujourd'hui en pastilles, puis l'achat. Fini le texte écrasé, sur ordinateur comme sur téléphone."
-announce = false
