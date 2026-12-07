@@ -28,6 +28,7 @@ pub mod solde;
 pub mod version;
 pub mod week;
 pub mod zarbi;
+pub mod zarbis;
 
 use twilight_interactions::command::CreateCommand as _;
 use twilight_model::application::command::Command;
@@ -65,5 +66,6 @@ pub fn all() -> Vec<Command> {
         week::WeekCommand::create_command().into(),
         version::VersionCommand::create_command().into(),
         zarbi::ZarbiCommand::create_command().into(),
+        zarbis::ZarbisCommand::create_command().into(),
     ]
 }
