@@ -1,4 +1,0 @@
-type = "feature"
-name = "Les objets ont leur vraie image"
-description = "Balls, bonbons, pierres, cannes et charmes s'affichent avec leur image du jeu au lieu d'un emoji générique, sur Discord comme sur le site. Le panneau des Zarbi montre aussi chaque lettre réunie."
-announce = true
