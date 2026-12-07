@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Parc safari dans /pokemon"
-description = "Mon aventure (`/pokemon`) a maintenant son bouton 🏕️ Parc safari : reprends ta visite ou achète une entrée sans passer par le Centre Pokémon."
-announce = true
