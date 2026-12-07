@@ -109,7 +109,7 @@ fn species_sheet(ctx: &Ctx, reader: i64, target: i64, query: String) -> Reply {
         );
         if let (true, Some(name)) = (unown, &name) {
             match pcr_app::pokemon::dex::letters(&ctx.app, target).await {
-                Ok(found) => panels.push(letters::panel(&found, name)),
+                Ok(found) => panels.push(letters::panel(&ctx.app, &found, name)),
                 Err(error) => tracing::warn!(?error, "reading unown letters for a sheet failed"),
             }
         }

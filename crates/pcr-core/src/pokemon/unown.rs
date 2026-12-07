@@ -70,6 +70,52 @@ pub fn lines(words: &[String], per_line: usize) -> Vec<Vec<Option<char>>> {
     lines
 }
 
+/// Une lettre telle que `words` la lit : « é » donne « e », « Œ » donne « oe ». Vide pour un
+/// accent seul, et des caractères hors de a à z pour tout le reste (chiffre, apostrophe…).
+fn fold(c: char) -> String {
+    std::iter::once(c)
+        .nfkd()
+        .filter(|c| !is_combining_mark(*c))
+        .flat_map(char::to_lowercase)
+        .flat_map(|c| match c {
+            'œ' => "oe".chars().collect::<Vec<_>>(),
+            'æ' => "ae".chars().collect(),
+            c => vec![c],
+        })
+        .collect()
+}
+
+/// Le message tel qu'il a été tapé, chaque lettre remplacée par l'emoji de son Zarbi (`emoji`, par
+/// clé de forme) : apostrophes, chiffres, ponctuation, espaces, sauts de ligne et ce que Discord écrit
+/// entre chevrons restent à leur place, pour une phrase fidèle. Une lettre sans emoji reste telle
+/// quelle (l'appelant vérifie avant qu'il n'en manque aucun).
+pub fn emoji_message<'a>(text: &str, emoji: impl Fn(char) -> Option<&'a str>) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (plain, token) = match DISCORD_TOKEN.find(rest) {
+            Some(found) => (&rest[..found.start()], found.as_str()),
+            None => (rest, ""),
+        };
+        for c in plain.chars() {
+            let letters = fold(c);
+            if !letters.is_empty() && letters.chars().all(|l| l.is_ascii_lowercase()) {
+                for letter in letters.chars() {
+                    match emoji(letter) {
+                        Some(found) => out.push_str(found),
+                        None => out.push(letter),
+                    }
+                }
+            } else if !letters.is_empty() {
+                out.push(c);
+            }
+        }
+        out.push_str(token);
+        rest = &rest[plain.len() + token.len()..];
+    }
+    out
+}
+
 /// Les lettres que demande un message, triées.
 pub fn needed(words: &[String]) -> BTreeSet<char> {
     words.iter().flat_map(|word| word.chars()).collect()
@@ -142,6 +188,24 @@ mod tests {
         assert_eq!(shown("a abcdefghij b", 4), ["a", "abcd", "efgh", "ij_b"]);
         assert_eq!(shown("abcd", 4), ["abcd"]);
         assert_eq!(shown("Ab cab", 4), ["ab", "cab"]);
+    }
+
+    #[test]
+    fn the_emoji_message_keeps_everything_but_the_letters() {
+        let emoji = |c: char| match c {
+            'j' => Some("[J]"),
+            'a' => Some("[A]"),
+            'i' => Some("[I]"),
+            'e' => Some("[E]"),
+            'o' => Some("[O]"),
+            _ => None,
+        };
+        assert_eq!(
+            emoji_message("J'ai 3 Œ, é !\n<:pikachu:12> <@42>", emoji),
+            "[J]'[A][I] 3 [O][E], [E] !\n<:pikachu:12> <@42>"
+        );
+        // Une lettre sans emoji reste lisible plutôt que de disparaître.
+        assert_eq!(emoji_message("Ja", |c| (c == 'a').then_some("[A]")), "j[A]");
     }
 
     #[test]

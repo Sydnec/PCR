@@ -20,7 +20,7 @@ use pcr_db::{
 };
 use rand::Rng;
 
-use super::{charms, starter};
+use super::{charms, fishing::Touch, starter};
 use crate::{App, error::UseCaseError};
 
 /// Ce que l'écran de l'évolution montre d'un individu.
@@ -152,6 +152,8 @@ pub struct Evolved {
     pub points: u32,
     pub starters: Vec<starter::Reward>,
     pub charms: Vec<u8>,
+    /// La rencontre sortie de la mue (Munja), réservée à son dresseur.
+    pub shed: Option<Box<Touch>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -204,6 +206,8 @@ pub async fn evolve(
             individual.shiny,
         )));
     }
+    // La place de la mue se vérifie avant de rien payer : un refus ne coûte rien.
+    let shed = shed::check(&mut tx, &config.pokemon, generation, user, expected, now_ms).await?;
     let (fill, ditto) = pay::size(
         &mut tx,
         &config.pokemon,
@@ -241,19 +245,13 @@ pub async fn evolve(
         },
     )
     .await?;
+    let shed = shed::appear(&mut tx, &config.pokemon, shed, rng).await?;
     // Une espèce de plus au Pokédex : un palier de starter, puis un Charme Chroma, peuvent tomber.
     let starters = starter::check(&mut tx, &config, generation, user, now_ms, rng).await?;
     let charms = charms::check(&mut tx, &config, generation, user, now_ms).await?;
     tx.commit().await.map_err(DbError::from)?;
 
-    for (column, delta) in [
-        (UserColumn::Evolutions, 1),
-        (UserColumn::DuplicatesSpent, fill.real),
-        (UserColumn::EvolutionPoints, plan.points),
-    ] {
-        app.stats
-            .add(now, Counter::PokemonUser { user, column }, i64::from(delta));
-    }
+    record_stats(app, now, user, fill.real, plan.points);
     Ok(Outcome::Evolved(Evolved {
         id: individual.id,
         from: expected,
@@ -268,9 +266,23 @@ pub async fn evolve(
         points: plan.points,
         starters,
         charms,
+        shed,
     }))
 }
 
+/// Les compteurs de l'année : une évolution, ses sacrifices, ses points.
+fn record_stats(app: &App, now: jiff::Timestamp, user: i64, sacrifices: u32, points: u32) {
+    for (column, delta) in [
+        (UserColumn::Evolutions, 1),
+        (UserColumn::DuplicatesSpent, sacrifices),
+        (UserColumn::EvolutionPoints, points),
+    ] {
+        app.stats
+            .add(now, Counter::PokemonUser { user, column }, i64::from(delta));
+    }
+}
+
 mod pay;
+mod shed;
 #[cfg(test)]
 mod tests;

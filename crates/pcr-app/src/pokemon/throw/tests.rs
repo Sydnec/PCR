@@ -11,6 +11,7 @@ use crate::testing::TestApp;
 
 mod atomicity;
 mod refusals;
+mod shed;
 
 pub(super) const NOW: &str = "2026-11-27T12:00:00Z";
 pub(super) const NOW_MS: i64 = 1_795_780_800_000;
@@ -401,5 +402,34 @@ async fn a_fished_catch_reaches_a_starter_tier() {
         0,
         "une pêche n'appelle pas de Pokémon dans le salon"
     );
+    t.close().await;
+}
+
+/// Le délai ne départage que les dresseurs d'une même apparition publique : une nouvelle apparition
+/// le remet à zéro, et une rencontre réservée n'en a pas.
+#[tokio::test]
+async fn the_cooldown_holds_on_one_public_spawn_only() {
+    let t = TestApp::new("throw-cooldown-scope", NOW).await;
+    grant(&t, ASH, 10_000).await;
+    let first = active(&t, 16, "").await;
+    outcome(&t.app, &request(ASH, first, "poke"), &mut missed()).await;
+    t.sql(format!(
+        "UPDATE pokemon_spawns SET status = 'FLED', ended_at = {NOW_MS} WHERE id = {first}"
+    ))
+    .await;
+    let next = active(&t, 19, "").await;
+    let result = outcome(&t.app, &request(ASH, next, "poke"), &mut missed()).await;
+    assert!(matches!(result, Outcome::Miss { .. }), "{result:?}");
+    t.sql(format!(
+        "INSERT INTO pokemon_spawns (id, species_id, catch_rate, rarity, status, fished, reserved_for,
+                                     spawned_at, flees_at)
+         VALUES (91, 129, 255, 'COMMUN', 'FISHING', 1, {ASH}, {NOW_MS}, {})",
+        NOW_MS + 60_000
+    ))
+    .await;
+    for _ in 0..2 {
+        let result = outcome(&t.app, &request(ASH, 91, "poke"), &mut missed()).await;
+        assert!(matches!(result, Outcome::Miss { .. }), "{result:?}");
+    }
     t.close().await;
 }

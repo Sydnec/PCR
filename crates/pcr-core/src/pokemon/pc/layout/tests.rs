@@ -13,6 +13,8 @@ fn slot(id: i64, pos: Option<i64>, obtained: i64) -> Slot {
         id,
         pc_pos: pos,
         obtained_at: obtained,
+        species: 16,
+        shiny: false,
     }
 }
 
@@ -128,5 +130,39 @@ fn the_refusal_gives_the_figures() {
         no_room(1, "Boîte 2", 3),
         "Il ne reste que 1 case libre à partir de « Boîte 2 » (boîtes archivées non comprises), et \
          tu en ranges 3."
+    );
+}
+
+fn mon(id: i64, pos: i64, species: i64, shiny: bool) -> Slot {
+    Slot {
+        id,
+        pc_pos: Some(pos),
+        obtained_at: id,
+        species,
+        shiny,
+    }
+}
+
+#[test]
+fn sorting_by_number_packs_the_boxes_and_skips_the_archived_ones() {
+    let small = Bounds {
+        slots_per_box: 2,
+        min_boxes: 1,
+        max_boxes: 10,
+    };
+    // Boîte 1 archivée (cases 2 et 3) : Mew y reste, et le rangement la saute.
+    let slots = [
+        mon(1, 0, 25, false),
+        mon(2, 1, 1, true),
+        mon(3, 2, 151, false),
+        mon(4, 5, 1, false),
+        mon(5, 9, 4, false),
+        mon(6, 4, 25, false),
+    ];
+    let layout = layout(&slots, &BTreeSet::from([1]), small);
+    let sorted = by_number(&slots, &layout, &BTreeSet::from([1]), small);
+    assert_eq!(
+        sorted,
+        BTreeMap::from([(4, 0), (2, 1), (3, 2), (5, 4), (1, 5), (6, 6)])
     );
 }

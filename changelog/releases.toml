@@ -3,6 +3,64 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.1.0"
+date = "2026-12-07"
+
+[[release.entry]]
+type = "feature"
+name = "Ranger ses boîtes par numéro"
+description = "Sur le site, le bouton « Ranger par numéro » de la boîte range tout ton PC dans l'ordre du Pokédex, le normal avant le shiny. Les boîtes archivées ne bougent pas. C'est seulement sur demande : tu peux toujours ranger comme tu veux."
+announce = true
+
+[[release.entry]]
+type = "enhancement"
+name = "Boutique du site plus lisible"
+description = "Sur le site, chaque ball de la boutique a sa carte : nom et prix en tête, effet en entier, ce que tu as en poche et ce que tu as acheté aujourd'hui en pastilles, puis l'achat. Fini le texte écrasé, sur ordinateur comme sur téléphone."
+announce = false
+
+[[release.entry]]
+type = "enhancement"
+name = "Plus d'attente inutile entre deux lancers"
+description = "Le délai entre deux lancers ne sert plus qu'à départager les dresseurs sur un Pokémon du salon. À chaque nouvelle apparition, il repart de zéro : tu peux lancer tout de suite sur le nouveau Pokémon. Et à la pêche comme sur une mue, plus aucun délai."
+announce = true
+
+[[release.entry]]
+type = "fix"
+name = "S'échanger un Pokémon à soi-même depuis le site"
+description = "Comme sur Discord, le site permet de te proposer un échange à toi-même puis de l'accepter : utile pour les Pokémon qui évoluent par échange."
+announce = false
+
+[[release.entry]]
+type = "feature"
+name = "Les objets ont leur vraie image"
+description = "Balls, bonbons, pierres, cannes et charmes s'affichent avec leur image du jeu au lieu d'un emoji générique, sur Discord comme sur le site. Le panneau des Zarbi montre aussi chaque lettre réunie."
+announce = true
+
+[[release.entry]]
+type = "enhancement"
+name = "Ningale, Munja et Barpau"
+description = "Quand Ningale évolue en Ninjask, un Munja sort de sa mue, rien que pour toi : il s'enfuit au bout de 5 minutes, ou parfois après un lancer raté. Barpau évolue en Milobellus par sacrifice, comme les autres. Ninjask, Milobellus et Munja n'apparaissent jamais à l'état sauvage."
+announce = true
+
+[[release.entry]]
+type = "fix"
+name = "Parc safari : retour du bilan à cocher sur le site"
+description = "Sur le site, l'écran de fin du parc safari liste de nouveau tes prises : coche-les pour les verrouiller, les déverrouiller ou les revendre d'un coup."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "/zarbi en emojis"
+description = "/zarbi écrit maintenant ton message avec des emojis de Zarbi au lieu d'une image, en gardant ta ponctuation et tes chiffres : il se lit, se cite et se copie comme un message normal."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Retour de /zarbis"
+description = "/zarbis revient : tes lettres de Zarbi réunies et celles qui te manquent, d'un coup d'œil. Ajoute un membre pour voir les siennes."
+announce = true
+
+[[release]]
 version = "2.0.3"
 date = "2026-12-06"
 

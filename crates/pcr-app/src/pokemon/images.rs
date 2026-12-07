@@ -19,6 +19,9 @@ use pcr_core::cotd::USER_AGENT;
 
 use crate::outbox::Web;
 
+mod emoji;
+pub use emoji::emoji;
+
 /// Illustrations réduites gardées.
 const CACHE_SIZE: usize = 200;
 /// Une vitrine fait trois cases de large, comme sur le site.

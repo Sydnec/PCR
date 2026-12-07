@@ -229,6 +229,11 @@ pub async fn run(State(site): State<Site>, write: Write<Value>) -> Result<Json<V
         "shiniesSacrificed": evolved.shinies,
         "pointsSpent": evolved.points,
         "helper": helper,
+        // La rencontre de la mue (Munja) : le site l'affiche en tête de la page Capture.
+        "shed": evolved.shed.as_ref().map(|touch| json!({
+            "spawnId": touch.spawn.id,
+            "speciesId": touch.species.id,
+        })),
     })))
 }
 

@@ -142,7 +142,11 @@ pub fn plan(
         // Une évolution par échange est une cible, jamais une source.
         return Err(Blocked::new(cannot_go_further(species.name)));
     }
-    let all = lineage::targets(species, generation);
+    // L'espèce de la mue sort à côté de l'évolution, jamais à sa place (Munja n'est pas un Ninjask).
+    let all: Vec<&'static Species> = lineage::targets(species, generation)
+        .into_iter()
+        .filter(|target| !super::shed::is_shed(config, target.id))
+        .collect();
     if all.is_empty() {
         return Err(Blocked::new(no_evolution(species.name)));
     }
@@ -269,7 +273,8 @@ fn pick(
     Ok((target, branching))
 }
 
-/// L'espèce a au moins une évolution jouable : la fiche propose alors « Évoluer ».
+/// L'espèce a au moins une évolution jouable : la fiche propose alors « Évoluer ». La mue n'en
+/// retire jamais la seule : l'espèce qui mue évolue aussi en autre chose.
 pub fn evolves(generation: u8, species: &Species) -> bool {
     !species.trade_evolution && !lineage::targets(species, generation).is_empty()
 }

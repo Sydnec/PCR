@@ -40,7 +40,6 @@ export async function openComposer(ctx, preset = {}) {
     preset.counter || preset.to ? null : api("/api/trainers"),
   ]);
   const counter = preset.counter ?? null;
-  const me = ctx.me.user.id;
   const state = {
     to: counter ? counter.from.id : (preset.to?.id ?? ""),
     give: preset.givePokemonId
@@ -75,9 +74,9 @@ export async function openComposer(ctx, preset = {}) {
               },
             },
             h("option", { value: "", selected: !state.to }, "Ouvert à tous"),
-            trainers.trainers
-              .filter((trainer) => trainer.id !== me)
-              .map((trainer) =>
+            // Comme le clic droit › Échanger sur soi : l'échange à soi-même fait évoluer les Pokémon
+            // qui évoluent par échange.
+            trainers.trainers.map((trainer) =>
                 h("option", { value: trainer.id, selected: trainer.id === state.to }, trainer.name ?? trainer.id)
               )
           )

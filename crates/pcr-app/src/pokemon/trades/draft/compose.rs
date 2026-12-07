@@ -37,9 +37,6 @@ pub async fn compose(
     user: i64,
     composition: Composition,
 ) -> Result<Composed, UseCaseError> {
-    if composition.counter_of.is_none() && composition.to == Some(user) {
-        return Ok(Composed::Refused(rules::SELF_TRADE.to_owned()));
-    }
     let opened = match composition.counter_of {
         Some(trade) => open_counter(app, user, trade, composition.channel).await?,
         None => open(app, user, composition.to, composition.channel, None).await?,

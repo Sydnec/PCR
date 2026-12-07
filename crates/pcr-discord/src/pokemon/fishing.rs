@@ -57,6 +57,10 @@ pub(crate) fn cast(ctx: &Ctx, user: i64, rod: &str) -> Reply {
                 price,
                 label,
             }) => bite(&ctx.app, user, &touch, &rules::bitten(price, &label)).await,
+            Ok(Cast::Waiting(touch)) if !touch.spawn.fished => {
+                let text = pcr_core::pokemon::shed::waiting(touch.species.name);
+                bite(&ctx.app, user, &touch, &text).await
+            }
             Ok(Cast::Waiting(touch)) => bite(&ctx.app, user, &touch, rules::ALREADY).await,
             Err(UseCaseError::Refused(refusal)) => Edit::Text(refusal.text().to_owned()),
             Err(UseCaseError::Db(error)) => {
@@ -85,7 +89,7 @@ pub(crate) fn resume(ctx: &Ctx, user: i64) -> Reply {
 }
 
 /// La touche : l'en-tête, ce que l'annonce d'une apparition en dirait, l'échéance, et les balls.
-async fn bite(app: &App, user: i64, touch: &Touch, intro: &str) -> Edit {
+pub(crate) async fn bite(app: &App, user: i64, touch: &Touch, intro: &str) -> Edit {
     let balls = throw::panel(app, user).await;
     Edit::Classic {
         content: format!("{intro}\n{}", describe(app, touch)),

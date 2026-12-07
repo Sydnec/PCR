@@ -7638,7 +7638,7 @@
       "isMythical": false,
       "isBaby": false,
       "genderRate": 4,
-      "tradeEvolution": true,
+      "tradeEvolution": false,
       "types": [
         "Eau"
       ],

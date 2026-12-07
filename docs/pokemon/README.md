@@ -3,8 +3,8 @@
 # 🔴 Pokémon
 
 Système de capture qui sert de **puits à points** : chaque lancer de ball débite des points,
-que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex` et
-`/zarbi` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
+que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex`,
+`/zarbi` et `/zarbis` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
 
 - [Capture & Pokédex](capture.md) — apparitions, balls, shiny, fiche d'espèce.
 - [Individus](individus.md) — sexe, ball de capture, fertilité, `#numéro`, toujours un exemplaire.
@@ -65,7 +65,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     boutons : ils répondent encore après un redémarrage du bot.
   - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
     de Pokémon. Il s'ouvre dans un panneau privé à part, sous le Pokédex qui reste en place.
-  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/pokedex espece:Zarbi` : les lettres réunies
+  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/zarbis [membre]` ou `/pokedex espece:Zarbi` : les lettres réunies
     par le dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les
     formes de la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit
     l'alphabet.
@@ -74,8 +74,11 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec
     `membre`, la fiche se lit dans sa collection à lui (« Son Pokédex », « Dans sa boîte »). Pour
     Zarbi, ses lettres suivent la fiche.
-- `/zarbi <texte>` : publie le message dans le salon, écrit en Zarbi dans une image (une
-  illustration par lettre, `pokemon.unownText.lettersPerLine` par ligne). Il faut posséder le Zarbi
+- `/zarbi <texte>` : publie le message dans le salon tel qu'il a été tapé, chaque lettre remplacée
+  par l'emoji de son Zarbi : apostrophes, chiffres, ponctuation, emojis et sauts de ligne restent à
+  leur place, mêlés aux Zarbi. S'il manque l'emoji d'une lettre, ou si le message dépasse ce qu'un
+  message Discord peut contenir, il part en image comme en v1 (une illustration par lettre,
+  `pokemon.unownText.lettersPerLine` par ligne). Il faut posséder le Zarbi
   de chaque lettre du message, et seules les lettres se vérifient : une lettre accentuée compte
   comme sa lettre de base (« é » demande E), et les chiffres, la ponctuation, les emojis et les
   mentions ne demandent rien et ne se dessinent pas. Refus privé qui nomme les lettres manquantes.
@@ -192,7 +195,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   l'entrée du Pokédex n'est jamais perdue. Le dresseur choisit
   donc s'il évolue, et quand. Un Pokémon jamais échangé garde l'évolution payante ordinaire. La
   proposition l'annonce avant le clic. On peut aussi s'échanger un Pokémon à soi-même (clic droit ›
-  Échanger sur soi) : il revient « reçu en échange », sans l'aide d'un autre dresseur.
+  Échanger sur soi, ou sur le site en se choisissant comme destinataire) : il revient « reçu en
+  échange », sans l'aide d'un autre dresseur.
 - **Clic droit › Comparer** sur un membre : les échanges **qui servent aux deux** — une espèce
   contre une espèce, chacune absente du Pokédex de celui qui la reçoit. Ce que tu peux donner, ce que
   l'autre peut te donner, et combien d'échanges 1 contre 1 en sortent, page par page. Un shiny
@@ -303,8 +307,18 @@ ouvrir tout de suite). Ce qu'elle change :
   Qulbutoké passent au stade 2 (peu communs), Azumarill au stade 3 (rare).
 - **Coquiperl** n'évolue qu'avec la 🦷 Dent Océan (Serpang) ou l'🐚 Écaille Océan (Rosabyss), deux
   objets qui entrent dans les mains des Pokémon et dans la loterie à l'ouverture. **Barpau** évolue
-  en Milobellus une fois reçu en échange. Chenipotte et Ningale ont deux branches : au hasard, ou
-  au choix contre `evolution.branchChoicePoints`, comme Évoli.
+  en Milobellus par sacrifice (exemplaires, Super Bonbon ou Métamorph), comme un stade 1 ordinaire.
+  Chenipotte a deux branches : au hasard, ou au choix contre `evolution.branchChoicePoints`, comme
+  Évoli.
+- **Ningale et sa mue** : Ningale évolue toujours en Ninjask. À chaque évolution, un **Munja**
+  sort de sa mue, dans une rencontre réservée à son dresseur, comme une touche de pêche (un
+  message privé sur Discord, sous l'évolution, et la carte en tête de la page Capture du site). Il
+  est gratuit, les balls se paient comme d'habitude, et il **s'enfuit** au bout de 5 minutes
+  (`evolution.shed.fleeMinutes`) ou après un lancer raté, une fois sur quatre
+  (`evolution.shed.fleeChance`). Un dresseur n'a qu'une rencontre réservée à la fois : tant
+  qu'une touche de pêche l'attend, Ningale refuse d'évoluer, sans rien débiter.
+- **Ninjask, Milobellus et Munja n'apparaissent jamais** à l'état sauvage, ni au parc
+  (`spawn.evolutionOnly` pour les deux premiers).
 - **Dix légendaires et fabuleux** : Regirock, Regice, Registeel, Latias, Latios, Kyogre, Groudon,
   Rayquaza, Jirachi et Deoxys.
 - **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).

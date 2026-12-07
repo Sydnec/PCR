@@ -76,13 +76,14 @@ export async function render(ctx) {
   // les deux, et ce que tu peux en faire dessous.
   function card(trade) {
     const actions = [];
+    // Une offre à soi-même est à la fois la tienne et pour toi : elle s'accepte ou s'annule.
+    // Une offre « à son choix » ne s'accepte pas telle quelle : on y répond par une proposition.
+    if ((!trade.mine || trade.forMe) && trade.request.kind !== "open") {
+      actions.push(h("button", { class: "button primary", onclick: () => accept(trade) }, icon("check"), "Accepter"));
+    }
     if (trade.mine) {
       actions.push(h("button", { class: "button", onclick: () => close(trade, "cancel") }, "Annuler"));
     } else {
-      // Une offre « à son choix » ne s'accepte pas telle quelle : on y répond par une proposition.
-      if (trade.request.kind !== "open") {
-        actions.push(h("button", { class: "button primary", onclick: () => accept(trade) }, icon("check"), "Accepter"));
-      }
       actions.push(
         h(
           "button",

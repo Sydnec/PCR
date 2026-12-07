@@ -55,6 +55,7 @@ pub fn routes() -> Router<Site> {
         .route("/api/me/pc", get(pc::view))
         .route("/api/me/pc/move", post(pc::move_one))
         .route("/api/me/pc/move-many", post(pc::move_many))
+        .route("/api/me/pc/sort", post(pc::sort))
         .route("/api/me/pc/boxes/{box}/move", post(pc::move_box))
         .route("/api/me/pc/boxes/{box}/name", post(pc::rename_box))
         .route("/api/me/pc/boxes/{box}/archive", post(pc::archive_box))

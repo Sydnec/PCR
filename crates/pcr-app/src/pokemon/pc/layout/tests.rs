@@ -188,3 +188,34 @@ async fn a_lock_lot_only_touches_ones_own_pokemon() {
     );
     t.close().await;
 }
+
+#[tokio::test]
+async fn sorting_by_number_is_all_or_nothing() {
+    let t = TestApp::new("pc-sort", NOW).await;
+    give(&t, 1, ASH, Some(0)).await;
+    give(&t, 2, ASH, Some(1)).await;
+    give(&t, 3, ASH, Some(7)).await;
+    give(&t, 4, MISTY, Some(0)).await;
+    t.sql("UPDATE pokemon_owned SET species_id = 25 WHERE id = 1")
+        .await;
+    t.sql("UPDATE pokemon_owned SET species_id = 1 WHERE id = 3")
+        .await;
+    t.sql(
+        "CREATE TRIGGER boom BEFORE UPDATE OF pc_pos ON pokemon_owned WHEN NEW.id = 1
+         BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    )
+    .await;
+    assert!(matches!(
+        sort_by_number(&t.app, ASH).await,
+        Err(UseCaseError::Db(_))
+    ));
+    assert_eq!(pos(&t, 3).await, 7, "rien n'est rangé à moitié");
+    t.sql("DROP TRIGGER boom").await;
+    assert_eq!(sort_by_number(&t.app, ASH).await.expect("tri"), 2);
+    assert_eq!(
+        (pos(&t, 3).await, pos(&t, 2).await, pos(&t, 1).await),
+        (0, 1, 2)
+    );
+    assert_eq!(pos(&t, 4).await, 0, "le PC des autres ne bouge pas");
+    t.close().await;
+}

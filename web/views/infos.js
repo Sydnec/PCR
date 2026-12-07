@@ -209,7 +209,7 @@ function capture(rules) {
   return card(
     "Capture",
     { wide: true },
-    facts([`${fmt(rules.capture.cooldownSeconds)} s`, "entre deux lancers"]),
+    facts([`${fmt(rules.capture.cooldownSeconds)} s`, "entre deux lancers sur un Pokémon du salon"]),
     list(
       rule("Le premier lancer réussi l'emporte. Une ball de ton sac passe avant tes points."),
       h(

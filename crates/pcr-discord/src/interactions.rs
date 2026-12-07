@@ -118,6 +118,13 @@ pub enum Edit {
         name: String,
         png: Vec<u8>,
     },
+    /// Une réponse, puis un message classique à sa suite, avec la même visibilité : la rencontre
+    /// d'une mue (un texte et la rangée de balls) sous le panneau de l'évolution.
+    Followed {
+        edit: Box<Edit>,
+        content: String,
+        components: Vec<Component>,
+    },
     /// La réponse publique s'efface, et un refus privé part à sa place (`/zarbi` sans image : on
     /// n'annonce pas une panne à tout le salon).
     Withdraw(String),
@@ -242,9 +249,42 @@ async fn complete(
         tracing::warn!(?error, "could not complete deferred interaction");
         return;
     }
-    let Edit::Panels(panels) = &edit else {
+    let (edit, classic) = match &edit {
+        Edit::Followed {
+            edit,
+            content,
+            components,
+        } => (edit.as_ref(), Some((content, components))),
+        edit => (edit, None),
+    };
+    if let Edit::Panels(panels) = edit
+        && !follow_panels(client, interaction, panels, visibility).await
+    {
+        return;
+    }
+    let Some((content, components)) = classic else {
         return;
     };
+    let sent = client
+        .create_followup(&interaction.token)
+        .allowed_mentions(Some(&silent))
+        .flags(visibility)
+        .content(content)
+        .components(components)
+        .await;
+    if let Err(error) = sent {
+        tracing::warn!(?error, "could not send a follow-up message");
+    }
+}
+
+/// Les panneaux qui suivent le premier, dans l'ordre. `false` : une suite s'est perdue.
+async fn follow_panels(
+    client: &InteractionClient<'_>,
+    interaction: &Interaction,
+    panels: &[Vec<Component>],
+    visibility: MessageFlags,
+) -> bool {
+    let silent = AllowedMentions::default();
     let flags = visibility | MessageFlags::IS_COMPONENTS_V2;
     for components in panels.iter().skip(1) {
         let sent = client
@@ -256,9 +296,10 @@ async fn complete(
         // Une suite perdue rendrait les suivantes hors de leur ordre : on s'arrête là.
         if let Err(error) = sent {
             tracing::warn!(?error, "could not send a follow-up panel");
-            return;
+            return false;
         }
     }
+    true
 }
 
 /// Le message du composant cliqué est-il en composants v2 (un panneau) ?
@@ -368,6 +409,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "safe-place" => safe_place::run(ctx, command),
             "week" => week::run(ctx, interaction, command),
             "zarbi" => zarbi::run(ctx, interaction, command).await,
+            "zarbis" => crate::commands::zarbis::run(ctx, interaction, command),
             "solde" => solde::run(ctx, interaction, command).await,
             "version" => ui::ephemeral_panel(version::panel(ctx).await).into(),
             name => {

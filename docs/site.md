@@ -80,6 +80,12 @@ qui poste, signé de ton pseudo et de ton avatar, comme avec le bouton Discord. 
 un bilan partagé d'un côté ne l'est plus de l'autre. Le bouton n'est là que sur l'écran de fin, un
 rechargement de la page le fait disparaître.
 
+L'écran de fin liste aussi les prises avec leur état dans la boîte (verrouillé, dernier de son
+espèce, prix de revente). On coche celles qu'on veut, ou **Tout**, puis **Verrouiller**,
+**Déverrouiller** ou **Revendre** (après confirmation) d'un coup, par les mêmes chemins que la boîte :
+un verrouillé ou le dernier de son espèce reste, et les refus s'affichent sous la liste. Une prise
+partie depuis (revendue, échangée) reste listée, grisée et sans case.
+
 Pendant la visite, **« Partager en direct »** (sur le côté) publie la partie dans le salon Pokémon et
 la fait suivre à chaque action, comme le bouton Discord : même message, même verrou que le bilan,
 qui finit par le remplacer.
@@ -123,6 +129,10 @@ parce que le Pokémon est le dernier de son espèce, ou verrouillé : la note so
 - **Déplacer une boîte** : « Déplacer la boîte » puis son nouveau rang. Elle y part **entière**, avec
   son nom, son archivage et ses Pokémon (chacun garde sa case), et celles d'entre les deux se
   décalent d'un cran, comme des onglets.
+- **Ranger par numéro** : le bouton du même nom, à confirmer, range tout le PC dans l'ordre du
+  Pokédex, le normal avant le shiny, sans trou depuis la première case. Les boîtes archivées sont
+  sautées et gardent leurs Pokémon ; les autres boîtes gardent leur nom. Ce n'est jamais fait
+  d'office : sans ce bouton, chacun range comme il veut.
 - **Nommer une boîte** : un clic sur son nom (`boxNameLength` caractères, 20) ; vide, elle reprend
   son nom par défaut.
 - **Archiver une boîte** : le bouton au carton, à côté de son nom, la range à part. Elle passe en

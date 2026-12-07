@@ -84,14 +84,6 @@ async fn trades_need_a_session_and_valid_sides() {
         error_of(missing, StatusCode::BAD_REQUEST).await,
         "Ce que tu donnes invalide."
     );
-    // On ne se propose pas un échange à soi-même : rien n'est écrit, pas même un brouillon.
-    let mut own = offer_to_admin(10);
-    own["to"] = json!(MEMBER.to_string());
-    let refused = h.post("/api/me/trades", &member, &own).await;
-    assert_eq!(
-        error_of(refused, StatusCode::CONFLICT).await,
-        "Tu ne peux pas échanger avec toi-même."
-    );
     let mut stranger = offer_to_admin(10);
     stranger["to"] = json!("444444444444444444");
     let refused = h.post("/api/me/trades", &member, &stranger).await;
@@ -292,5 +284,31 @@ async fn a_refused_offer_leaves_neither_offer_nor_draft() {
         scalar(&h, "SELECT COUNT(*) FROM pokemon_trade_drafts").await,
         0,
         "le brouillon refusé se referme"
+    );
+}
+
+#[tokio::test]
+async fn a_trainer_trades_with_themself_as_on_discord() {
+    // Comme le clic droit › Échanger sur soi : l'offre part vers soi et s'accepte soi-même, ce qui
+    // marque le Pokémon « reçu en échange » (les évolutions par échange en dépendent).
+    let (h, member, _) = setup("trades-self").await;
+    let mut own = offer_to_admin(0);
+    own["to"] = json!(MEMBER.to_string());
+    let sent = h.post("/api/me/trades", &member, &own).await;
+    assert_eq!(sent.status(), StatusCode::OK);
+    let board = json_of(h.get("/api/me/trades", Some(&member)).await).await;
+    let trade = &board["trades"][0];
+    assert_eq!(trade["mine"], true);
+    assert_eq!(trade["forMe"], true);
+    let id = trade["id"].as_i64().expect("id");
+    let done = json_of(
+        h.post(&format!("/api/me/trades/{id}/accept"), &member, &json!({}))
+            .await,
+    )
+    .await;
+    assert_eq!(done["done"], true);
+    assert_eq!(
+        scalar(&h, "SELECT user_id FROM pokemon_owned WHERE id = 1").await,
+        MEMBER
     );
 }

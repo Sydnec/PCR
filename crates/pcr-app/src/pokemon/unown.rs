@@ -2,7 +2,7 @@
 //! (Zarbi jouable, longueur, lettres) se fait avant toute réponse publique : un refus reste privé.
 //! Le dessin vient ensuite (`draw`), sans transaction : il ne fait que lire des illustrations.
 
-use pcr_core::pokemon::{dex::unown_closed, species, unown as rules};
+use pcr_core::pokemon::{dex::unown_closed, emojis, species, unown as rules};
 use pcr_db::{DbError, pokemon::collection};
 
 use super::images;
@@ -12,6 +12,10 @@ use crate::{App, error::UseCaseError, outbox::Web};
 /// renvoient (`None` : un blanc entre deux mots).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prepared {
+    /// Le message tel qu'il a été tapé.
+    pub text: String,
+    /// Les lettres distinctes (clés de forme), dans l'ordre des `urls`.
+    pub letters: Vec<String>,
     pub urls: Vec<String>,
     pub lines: Vec<Vec<Option<usize>>>,
 }
@@ -64,7 +68,31 @@ pub async fn prepare(app: &App, user: i64, text: &str) -> Result<Prepared, UseCa
         .iter()
         .map(|letter| species.sprite_url(false, Some(&letter.to_string())))
         .collect();
-    Ok(Prepared { urls, lines })
+    let letters = letters.iter().map(char::to_string).collect();
+    Ok(Prepared {
+        text: text.to_owned(),
+        letters,
+        urls,
+        lines,
+    })
+}
+
+/// Le message tel qu'il a été tapé, ses lettres en emojis du bot ; `None` s'il manque l'emoji d'une
+/// seule lettre (l'image prend alors le relais).
+pub fn emoji_text(app: &App, prepared: &Prepared) -> Option<String> {
+    let found = app.emojis.load();
+    let emojis: Vec<&str> = prepared
+        .letters
+        .iter()
+        .map(|letter| found.get(&emojis::unown_name(letter)).map(String::as_str))
+        .collect::<Option<_>>()?;
+    Some(rules::emoji_message(&prepared.text, |letter| {
+        prepared
+            .letters
+            .iter()
+            .position(|known| known.chars().eq(std::iter::once(letter)))
+            .map(|at| emojis[at])
+    }))
 }
 
 /// L'image du message, ou `None` si une seule lettre n'a pas pu se lire.

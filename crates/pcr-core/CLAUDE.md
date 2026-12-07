@@ -66,6 +66,7 @@
   `poke_safari_*` inchangés), `pokemon::showcase` (places, déplacement `moved`, lignes et textes v1,
   boutons `pk:vit…` et `poke_showcase_share`), `pokemon::unown` (`/zarbi` : mots, lignes, refus), `pokemon::season` (fenêtre [début, fin[, `opening_of`, statistiques en JSON ; `rank` : classements purs ; `text` : rubriques v1 et ajustement à 4 000 caractères ; `opening` : annonce d'une génération). `clock::paris_midnight`. Une quantité
   saisie se lit avec `bets::whole_number`.
+- `pokemon::emojis` : emojis d'application (noms tirés des images, `wanted`, `apply` sur l'arbre des réglages).
 - `pokemon::drop` : tirage du lâcher, bouton `poke_drop`, refus du ramassage. `pokemon::bag` : ce que
   devient un gain au-delà de `maxHeld` (`Overflow`, `Granted`, `upgrade`, phrase v1) et les refus de
   `/admin item`.
