@@ -73,6 +73,8 @@ mod tests {
         "web.accessCacheSeconds",
         // La 3e génération, que la v1 n'a jamais connue.
         "pokemon.generationOpenings.3",
+        "pokemon.spawn.evolutionOnly",
+        "pokemon.evolution.shed",
         "pokemon.starters.choices.3",
         "pokemon.items.dent_ocean",
         "pokemon.items.ecaille_ocean",

@@ -11,6 +11,7 @@ use crate::testing::TestApp;
 
 mod atomicity;
 mod refusals;
+mod shed;
 
 pub(super) const NOW: &str = "2026-11-27T12:00:00Z";
 pub(super) const NOW_MS: i64 = 1_795_780_800_000;

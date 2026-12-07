@@ -24,6 +24,9 @@ pub async fn cast(State(site): State<Site>, write: Write<Value>) -> Result<Json<
                 json!({ "ok": true, "message": null, "price": price })
             }
             // Une touche attendait déjà : la v1 le disait comme un refus.
+            Ok(fishing::Cast::Waiting(touch)) if !touch.spawn.fished => {
+                refused(&pcr_core::pokemon::shed::waiting(touch.species.name))
+            }
             Ok(fishing::Cast::Waiting(_)) => refused(rules::ALREADY),
             Err(UseCaseError::Refused(refusal)) => refused(refusal.text()),
             Err(UseCaseError::Db(error)) => return Err(error.into()),

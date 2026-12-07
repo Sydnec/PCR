@@ -186,6 +186,13 @@ pub enum Outcome {
         name: String,
         probability: f64,
     },
+    /// Raté, et la rencontre de la mue en a profité pour s'enfuir.
+    MissFled {
+        ball: String,
+        paid: Paid,
+        name: String,
+        probability: f64,
+    },
     Catch {
         paid: Paid,
         /// Le nom de l'individu qui rejoint la boîte.
@@ -215,7 +222,11 @@ impl Outcome {
     pub fn is_final(&self) -> bool {
         matches!(
             self,
-            Self::Gone | Self::NotYours | Self::UnknownSpecies | Self::Catch { .. }
+            Self::Gone
+                | Self::NotYours
+                | Self::UnknownSpecies
+                | Self::MissFled { .. }
+                | Self::Catch { .. }
         )
     }
 
@@ -232,6 +243,7 @@ impl Outcome {
             Self::Insufficient { .. } => "insufficient",
             Self::PriceChanged { .. } => "price-changed",
             Self::Miss { .. } => "miss",
+            Self::MissFled { .. } => "miss-fled",
             Self::Catch { .. } => "catch",
         }
     }
@@ -277,6 +289,17 @@ impl Outcome {
                 probability,
             } => format!(
                 "❌ Raté ! **{name}** s'est dégagé de ta {ball}. ({}, {} de réussite)",
+                paid.mention(),
+                format::percent(*probability, 1)
+            ),
+            Self::MissFled {
+                ball,
+                paid,
+                name,
+                probability,
+            } => format!(
+                "❌ Raté ! **{name}** s'est dégagé de ta {ball}, et en a profité pour s'enfuir. \
+                 ({}, {} de réussite)",
                 paid.mention(),
                 format::percent(*probability, 1)
             ),

@@ -90,6 +90,10 @@ pub(super) async fn write(
                     .await
             }
         }
+        // La suite part après coup (`complete`) : ici, la réponse elle-même.
+        Edit::Followed { edit, .. } => {
+            Box::pin(write(client, interaction, edit, update, visibility)).await
+        }
         Edit::Withdraw(text) => {
             if let Err(error) = client.delete_response(&interaction.token).await {
                 tracing::warn!(?error, "could not withdraw a public answer");

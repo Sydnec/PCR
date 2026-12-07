@@ -58,6 +58,9 @@ section! {
         generation_boost "generationBoost": f64 = 2.0,
         /// Facteur de poids par espèce (Zarbi, 201 : ses formes se partagent une seule entrée).
         species_factors "speciesFactors": BTreeMap<u16, f64> = BTreeMap::from([(201, 2.0)]),
+        /// Espèces qui ne s'obtiennent qu'en évoluant (Ninjask, Milobellus), même à un stade qui
+        /// apparaîtrait sinon.
+        evolution_only "evolutionOnly": Vec<u16> = vec![291, 350],
         /// Raretés dont l'apparition mentionne le rôle à prévenir.
         ping_rarities "pingRarities": Vec<String> = vec!["TRES_RARE".into(), "LEGENDAIRE".into()],
         throw_log_size "throwLogSize": u32 = 8,
@@ -220,6 +223,19 @@ section! {
         branch_choice_points "branchChoicePoints": u32 = 3000,
         /// Métamorph sacrifiés pour remplacer un exemplaire manquant.
         dittos_per_copy "dittosPerCopy": u32 = 1,
+        shed "shed": Shed = Shed::default(),
+    }
+}
+
+section! {
+    /// La mue : quand `from` évolue, `species` sort de sa carapace, dans une rencontre réservée à son
+    /// dresseur (Ningale et Munja). `species` n'est plus une évolution de `from` et n'apparaît jamais.
+    pub struct Shed {
+        from "from": u16 = 290,
+        species "species": u16 = 292,
+        /// La chance qu'il s'enfuie après chaque lancer raté.
+        flee_chance "fleeChance": f64 = 0.25,
+        flee_minutes "fleeMinutes": u32 = 5,
     }
 }
 

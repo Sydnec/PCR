@@ -38,7 +38,7 @@ pub struct Touch {
 }
 
 impl Touch {
-    fn read(spawn: Spawn) -> Option<Self> {
+    pub(crate) fn read(spawn: Spawn) -> Option<Self> {
         let species = u16::try_from(spawn.species_id)
             .ok()
             .and_then(species::get)?;
@@ -191,7 +191,8 @@ pub async fn cast(
             sex,
             form,
             fisher: user,
-            cast_cost: i64::from(price),
+            fished: true,
+            cast_cost: Some(i64::from(price)),
             spawned_at: now_ms,
             flees_at: rules::flees_at(config, now_ms),
         },

@@ -11,7 +11,7 @@ use jiff::Timestamp;
 use pcr_core::{
     config::GameConfig,
     pokemon::{
-        display, items as catalogue, locked_by_default,
+        display, items as catalogue, locked_by_default, shed,
         spawn::Cause,
         species::{self, Sex, Species},
         throw::{self as rules, Outcome, Paid, Promise, ThrowBall},
@@ -225,10 +225,24 @@ async fn resolve(
         public_messages::touch(conn, MESSAGE, spawn.id, now_ms).await?;
         resolved.throw = Some(throw);
         let sex = spawn.sex.as_deref().and_then(Sex::from_code);
+        let name = display::display_name(species, spawn.is_shiny, sex, spawn.form.as_deref());
+        // La rencontre d'une mue (réservée, pas pêchée) peut s'enfuir à chaque raté.
+        if spawn.reserved_for.is_some()
+            && !spawn.fished
+            && shed::flees_on_miss(&config.pokemon, rng.random())
+            && spawns::flee_touch(conn, spawn.id, now_ms).await?
+        {
+            return Ok(Outcome::MissFled {
+                ball: ball.label.to_owned(),
+                paid,
+                name,
+                probability,
+            });
+        }
         return Ok(Outcome::Miss {
             ball: ball.label.to_owned(),
             paid,
-            name: display::display_name(species, spawn.is_shiny, sex, spawn.form.as_deref()),
+            name,
             probability,
         });
     }
@@ -330,7 +344,8 @@ async fn capture(
             shiny,
         },
     ));
-    if !spawn.fished
+    // Une rencontre réservée (pêche, mue) n'a jamais occupé le salon : rien à y remplacer.
+    if spawn.reserved_for.is_none()
         && config.pokemon.enabled
         && let Some(channel) = spawn::channel(app)
     {

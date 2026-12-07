@@ -305,8 +305,18 @@ ouvrir tout de suite). Ce qu'elle change :
   Qulbutoké passent au stade 2 (peu communs), Azumarill au stade 3 (rare).
 - **Coquiperl** n'évolue qu'avec la 🦷 Dent Océan (Serpang) ou l'🐚 Écaille Océan (Rosabyss), deux
   objets qui entrent dans les mains des Pokémon et dans la loterie à l'ouverture. **Barpau** évolue
-  en Milobellus une fois reçu en échange. Chenipotte et Ningale ont deux branches : au hasard, ou
-  au choix contre `evolution.branchChoicePoints`, comme Évoli.
+  en Milobellus par sacrifice (exemplaires, Super Bonbon ou Métamorph), comme un stade 1 ordinaire.
+  Chenipotte a deux branches : au hasard, ou au choix contre `evolution.branchChoicePoints`, comme
+  Évoli.
+- **Ningale et sa mue** : Ningale évolue toujours en Ninjask. À chaque évolution, un **Munja**
+  sort de sa mue, dans une rencontre réservée à son dresseur, comme une touche de pêche (un
+  message privé sur Discord, sous l'évolution, et la carte en tête de la page Capture du site). Il
+  est gratuit, les balls se paient comme d'habitude, et il **s'enfuit** au bout de 5 minutes
+  (`evolution.shed.fleeMinutes`) ou après un lancer raté, une fois sur quatre
+  (`evolution.shed.fleeChance`). Un dresseur n'a qu'une rencontre réservée à la fois : tant
+  qu'une touche de pêche l'attend, Ningale refuse d'évoluer, sans rien débiter.
+- **Ninjask, Milobellus et Munja n'apparaissent jamais** à l'état sauvage, ni au parc
+  (`spawn.evolutionOnly` pour les deux premiers).
 - **Dix légendaires et fabuleux** : Regirock, Regice, Registeel, Latias, Latios, Kyogre, Groudon,
   Rayquaza, Jirachi et Deoxys.
 - **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).

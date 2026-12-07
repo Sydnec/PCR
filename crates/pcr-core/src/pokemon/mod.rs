@@ -26,6 +26,7 @@ pub mod rarity;
 pub mod safari;
 pub mod season;
 pub mod sell;
+pub mod shed;
 pub mod shop;
 pub mod showcase;
 pub mod spawn;

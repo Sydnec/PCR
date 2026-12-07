@@ -17,7 +17,7 @@ use pcr_app::{
 use pcr_core::pokemon::{
     display::display_name,
     evolution::{self as rules, Button, Path, Spent, Target},
-    items,
+    items, shed,
 };
 use twilight_model::channel::message::component::ButtonStyle;
 use twilight_util::builder::message::{
@@ -267,17 +267,36 @@ async fn done(ctx: &Ctx, user: i64, subject: Subject, evolved: Evolved) -> Edit 
     );
     let app = ctx.app.clone();
     let outbox = Arc::clone(&ctx.outbox);
+    let shed = match &evolved.shed {
+        Some(touch) => {
+            let intro = shed::appeared(evolved.from.name, touch.species.name);
+            Some(super::fishing::bite(&ctx.app, user, touch, &intro).await)
+        }
+        None => None,
+    };
     let (rewards, charm_generations) = (evolved.starters, evolved.charms);
     tokio::spawn(async move {
         starter::announce(&app, &*outbox, user, &rewards).await;
         charms::announce(&app, &*outbox, user, &charm_generations).await;
     });
-    match individual::redraw(ctx, user, subject.pokemon, subject.from).await {
+    let edit = match individual::redraw(ctx, user, subject.pokemon, subject.from).await {
         Some(sheet) => Edit::Panels(vec![
             vec![sheet],
             vec![TextDisplayBuilder::new(said).build().into()],
         ]),
         None => Edit::Notice(said),
+    };
+    // La mue part à la suite, en message classique : ses lancers le réécrivent comme une touche.
+    match shed {
+        Some(Edit::Classic {
+            content,
+            components,
+        }) => Edit::Followed {
+            edit: Box::new(edit),
+            content,
+            components,
+        },
+        _ => edit,
     }
 }
 

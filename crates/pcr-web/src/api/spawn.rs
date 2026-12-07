@@ -171,7 +171,10 @@ async fn fishing_json(
             Some(seen) => {
                 let mut json = seen_json(site, &seen, balance, cards)?;
                 json["fleesAt"] = json!(seen.spawn.flees_at);
+                // `fished` dit au site une rencontre réservée (la carte en tête) ; `shed`, qu'elle
+                // sort d'une mue et non d'une ligne.
                 json["fished"] = json!(true);
+                json["shed"] = json!(!seen.spawn.fished);
                 json
             }
             None => Value::Null,

@@ -251,14 +251,14 @@ pub(crate) async fn claim(
 }
 
 /// Le salon où un fuyard lâchera son objet, si le tirage le veut ; sans salon il part avec, et une
-/// pêche n'a pas de salon où le poser. Le hasard n'est tiré que s'il tient quelque chose, comme en v1.
+/// rencontre réservée (pêche, mue) n'a pas de salon où le poser. Le hasard n'est tiré que s'il tient quelque chose, comme en v1.
 fn leaves(
     config: &GameConfig,
     spawn: &Spawn,
     channel: Option<i64>,
     rng: &mut (impl Rng + ?Sized),
 ) -> Option<i64> {
-    if spawn.held_item.is_none() || spawn.fished {
+    if spawn.held_item.is_none() || spawn.reserved_for.is_some() {
         return None;
     }
     channel.filter(|_| drop::leaves_item_behind(&config.pokemon.spawn, rng.random()))
