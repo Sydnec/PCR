@@ -1,5 +1,6 @@
-//! `/zarbi texte` : un message écrit en Zarbi, publié dans le salon, un emoji du bot par lettre (une
-//! image dessinée, comme en v1, quand un emoji manque : `pcr_app::pokemon::unown`). Hors du Centre à la demande du mainteneur en v1 : c'est une façon
+//! `/zarbi texte` : le message publié dans le salon, chaque lettre en emoji de Zarbi, le reste tel
+//! quel (une image dessinée, comme en v1, quand un emoji manque : `pcr_app::pokemon::unown`). Hors
+//! du Centre à la demande du mainteneur en v1 : c'est une façon
 //! d'écrire, pas une action du jeu. Les refus sont privés ; la réponse publique se diffère, le
 //! temps de dessiner, et s'efface au profit d'un refus privé si l'image n'a pas pu se faire.
 
