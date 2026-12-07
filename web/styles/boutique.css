@@ -1,0 +1,102 @@
+/* La Boutique : une carte par ball, lisible de haut en bas (nom et prix, effet,
+   plafonds, achat) au lieu d'une ligne où le texte s'écrasait entre les contrôles. */
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.shop-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.shop-price {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.shop-price strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* L'effet pousse les plafonds et l'achat en bas : les cartes d'une rangée s'alignent. */
+.shop-effect {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.shop-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shop-stat {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+}
+
+.shop-stat strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Le plafond atteint se voit : c'est lui qui grise le bouton. */
+.shop-stat.full {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.shop-buy {
+  display: flex;
+  gap: 8px;
+}
+
+.shop-buy input[type="number"] {
+  flex: none;
+  width: 4.5rem;
+  text-align: center;
+}
+
+.shop-buy .button {
+  flex: 1;
+}
+
+.shop-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.2em;
+}
