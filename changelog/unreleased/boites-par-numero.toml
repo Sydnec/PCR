@@ -1,0 +1,4 @@
+type = "feature"
+name = "Ranger ses boîtes par numéro"
+description = "Sur le site, le bouton « Ranger par numéro » de la boîte range tout ton PC dans l'ordre du Pokédex, le normal avant le shiny. Les boîtes archivées ne bougent pas. C'est seulement sur demande : tu peux toujours ranger comme tu veux."
+announce = true

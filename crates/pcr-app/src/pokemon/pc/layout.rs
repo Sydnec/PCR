@@ -37,6 +37,7 @@ pub struct Pc {
 
 /// Ce que lit chaque écriture : les réglages, les boîtes archivées et la disposition.
 struct State {
+    slots: Vec<Slot>,
     bounds: Bounds,
     settings: BTreeMap<i64, (Option<String>, bool)>,
     archived: BTreeSet<i64>,
@@ -78,15 +79,18 @@ async fn state(app: &App, conn: &mut Conn, user: i64) -> Result<State, DbError> 
         .collect();
     let slots: Vec<Slot> = rows
         .iter()
-        .map(|(id, pos, obtained_at)| Slot {
-            id: *id,
-            pc_pos: *pos,
-            obtained_at: *obtained_at,
+        .map(|row| Slot {
+            id: row.id,
+            pc_pos: row.pc_pos,
+            obtained_at: row.obtained_at,
+            species: row.species,
+            shiny: row.shiny,
         })
         .collect();
     let layout = rules::layout(&slots, &archived, bounds);
-    let stored = rows.into_iter().map(|(id, pos, _)| (id, pos)).collect();
+    let stored = rows.into_iter().map(|row| (row.id, row.pc_pos)).collect();
     Ok(State {
+        slots,
         bounds,
         settings,
         archived,
@@ -202,6 +206,22 @@ pub async fn move_many(
         .filter(|(id, _)| state.stored.get(id).copied().flatten() != layout.get(id).copied())
         .count();
     pc_boxes::place(&mut tx, user, &state.changes(&layout)).await?;
+    tx.commit().await.map_err(DbError::from)?;
+    Ok(moved)
+}
+
+/// Range tout le PC de `user` par numéro du Pokédex, boîtes archivées exceptées (voir
+/// [`rules::by_number`]). Seulement sur demande : le rangement à la main reste la règle. Rend
+/// combien de Pokémon ont changé de case.
+pub async fn sort_by_number(app: &App, user: i64) -> Result<usize, UseCaseError> {
+    let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
+    let state = state(app, &mut tx, user).await?;
+    let sorted = rules::by_number(&state.slots, &state.layout, &state.archived, state.bounds);
+    let moved = sorted
+        .iter()
+        .filter(|(id, pos)| state.layout.get(id) != Some(pos))
+        .count();
+    pc_boxes::place(&mut tx, user, &state.changes(&sorted)).await?;
     tx.commit().await.map_err(DbError::from)?;
     Ok(moved)
 }

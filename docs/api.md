@@ -152,6 +152,7 @@ ou par un groupe `{ "speciesId": 25, "isShiny": false, "sex": "F" }` — les deu
 | `POST /api/safari/live` | `{ sessionId }` | `{ live: true }` — met la visite en cours en direct dans le salon Pokémon ; `409` avec `shared` quand elle est déjà partagée. La visite porte alors `live` (et `shared`) |
 | `POST /api/me/pc/move` | `{ pokemonId, pos }` | la boîte PC relue — l'occupant de la case prend l'ancienne place |
 | `POST /api/me/pc/move-many` | `{ pokemonIds, box }` | la boîte PC relue, avec `moved` et `skipped` (déplacés entre-temps ailleurs) — cases libres de `box` puis des suivantes non archivées ; `409` faute de place ou pour le Pokémon d'un autre |
+| `POST /api/me/pc/sort` | `{}` | la boîte PC relue, avec `moved` — tout le PC rangé par numéro du Pokédex (normal avant shiny), sans trou, boîtes archivées sautées et laissées telles quelles |
 | `POST /api/me/pc/boxes/:box/move` | `{ to }` | la boîte PC relue — la boîte passe au rang `to` avec son nom, son archivage et ses Pokémon, les autres se décalent ; `409` pour une boîte inexistante |
 | `POST /api/me/pc/boxes/:box/name` | `{ name }` | `{ name, custom }` — vide : nom par défaut |
 | `POST /api/me/pc/boxes/:box/archive` | `{ archived }` | la boîte PC relue — `409` pour une boîte vide (à archiver) ou inexistante |

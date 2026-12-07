@@ -119,6 +119,8 @@ export async function render(ctx) {
   // L'action groupée qui attend sa confirmation (la revente).
   let confirming = null;
   let reordering = false;
+  // Le rangement par numéro qui attend sa confirmation : il défait le rangement à la main.
+  let sorting = false;
 
   // Deux colonnes : la boîte ouverte et sa grille, puis à côté (au-dessus sur un
   // écran étroit) la recherche, les outils et les bandeaux. La barre de filtres reste
@@ -326,6 +328,19 @@ export async function render(ctx) {
         },
         icon("move"),
         "Déplacer la boîte"
+      ),
+      h(
+        "button",
+        {
+          class: "button small ghost",
+          "aria-pressed": String(sorting),
+          onclick: () => {
+            sorting = !sorting;
+            draw();
+          },
+        },
+        icon("sort"),
+        "Ranger par numéro"
       )
     );
   }
@@ -393,6 +408,53 @@ export async function render(ctx) {
       return reload();
     }
     draw();
+  }
+
+  // Tout le PC par numéro du Pokédex, sur demande seulement : chacun range comme il veut.
+  async function sortByNumber() {
+    sorting = false;
+    try {
+      const result = await api("/api/me/pc/sort", { method: "POST", body: {} });
+      pc = result;
+      toast(
+        result.moved
+          ? `Boîtes rangées par numéro : ${fmt(result.moved)} Pokémon ont changé de case.`
+          : "Tes boîtes étaient déjà rangées par numéro.",
+        "success"
+      );
+      box = Math.min(box, pc.boxes.length - 1);
+    } catch (error) {
+      toast(error.message, "error");
+      return reload();
+    }
+    draw();
+  }
+
+  function sortBanner() {
+    if (!sorting) return null;
+    return h(
+      "p",
+      { class: "notice pc-banner" },
+      icon("sort"),
+      h(
+        "span",
+        {},
+        "Ranger tous tes Pokémon par numéro du Pokédex ? Les boîtes archivées ne bougent pas ; " +
+          "ailleurs, ton rangement actuel sera remplacé."
+      ),
+      h("button", { class: "button small primary", onclick: sortByNumber }, "Ranger"),
+      h(
+        "button",
+        {
+          class: "button small ghost",
+          onclick: () => {
+            sorting = false;
+            draw();
+          },
+        },
+        "Annuler"
+      )
+    );
   }
 
   function reorderBanner() {
@@ -540,7 +602,7 @@ export async function render(ctx) {
   // ---------------------- Bandeaux ----------------------
 
   function banner() {
-    return [reorderBanner(), mainBanner()];
+    return [sortBanner(), reorderBanner(), mainBanner()];
   }
 
   function mainBanner() {
@@ -773,8 +835,9 @@ export async function render(ctx) {
       moving = null;
       return draw();
     }
-    if (reordering) {
+    if (reordering || sorting) {
       reordering = false;
+      sorting = false;
       return draw();
     }
     if (selecting) stopSelecting();

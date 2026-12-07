@@ -18,6 +18,9 @@ pub struct Slot {
     pub id: i64,
     pub pc_pos: Option<i64>,
     pub obtained_at: i64,
+    /// Numéro du Pokédex, pour le rangement par numéro.
+    pub species: i64,
+    pub shiny: bool,
 }
 
 /// Les réglages d'une boîte : son nom à elle (`None` : celui par défaut) et son archivage.
@@ -160,6 +163,33 @@ pub fn free_from(
     } else {
         Ok(free)
     }
+}
+
+/// Le PC rangé par numéro du Pokédex, sur demande du dresseur (jamais d'office : chacun range comme
+/// il l'entend). Les boîtes archivées sont mises à part : leurs Pokémon gardent leur case et le
+/// rangement les saute. Les autres se suivent sans trou depuis la première case, par numéro, le
+/// normal avant le shiny, puis dans l'ordre où ils étaient rangés (des formes ou des individus
+/// placés exprès côte à côte le restent).
+pub fn by_number(
+    slots: &[Slot],
+    layout: &BTreeMap<i64, i64>,
+    archived: &BTreeSet<i64>,
+    bounds: Bounds,
+) -> BTreeMap<i64, i64> {
+    let limit = bounds.limit();
+    let in_archive = |pos: i64| pos < limit && archived.contains(&bounds.box_of(pos));
+    let mut sorted = layout.clone();
+    let mut moving: Vec<(&Slot, i64)> = slots
+        .iter()
+        .filter_map(|slot| Some((slot, *layout.get(&slot.id)?)))
+        .filter(|(_, pos)| !in_archive(*pos))
+        .collect();
+    moving.sort_by_key(|(slot, pos)| (slot.species, slot.shiny, *pos));
+    let mut cells = (0..).filter(|pos| !in_archive(*pos));
+    for ((slot, _), pos) in moving.into_iter().zip(&mut cells) {
+        sorted.insert(slot.id, pos);
+    }
+    sorted
 }
 
 /// Le nouveau rang de la boîte `b` quand la boîte `from` passe au rang `to` : celles d'entre les

@@ -8,20 +8,33 @@ use sqlx::SqliteConnection;
 
 use crate::DbError;
 
-/// Ce que la disposition lit d'un individu : son identifiant, sa place, son arrivée.
-pub async fn slots(
-    conn: &mut SqliteConnection,
-    user: i64,
-) -> Result<Vec<(i64, Option<i64>, i64)>, DbError> {
+/// Ce que la disposition lit d'un individu : son identifiant, sa place, son arrivée, son espèce et
+/// s'il est shiny (pour le rangement par numéro).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SlotRow {
+    pub id: i64,
+    pub pc_pos: Option<i64>,
+    pub obtained_at: i64,
+    pub species: i64,
+    pub shiny: bool,
+}
+
+pub async fn slots(conn: &mut SqliteConnection, user: i64) -> Result<Vec<SlotRow>, DbError> {
     let rows = sqlx::query!(
-        "SELECT id, pc_pos, obtained_at FROM pokemon_owned WHERE user_id = ?",
+        "SELECT id, pc_pos, obtained_at, species_id, is_shiny FROM pokemon_owned WHERE user_id = ?",
         user
     )
     .fetch_all(conn)
     .await?;
     Ok(rows
         .into_iter()
-        .map(|row| (row.id, row.pc_pos, row.obtained_at))
+        .map(|row| SlotRow {
+            id: row.id,
+            pc_pos: row.pc_pos,
+            obtained_at: row.obtained_at,
+            species: row.species_id,
+            shiny: row.is_shiny == 1,
+        })
         .collect())
 }
 
