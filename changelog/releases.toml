@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.1.1"
+date = "2026-12-07"
+
+[[release.entry]]
+type = "enhancement"
+name = "Emojis plus nets"
+description = "Les emojis des balls, des objets et des Zarbi reprennent des illustrations plus détaillées : finis les petits carrés pixelisés. Les objets sans illustration détaillée gardent leur image actuelle."
+announce = true
+
+[[release]]
 version = "2.1.0"
 date = "2026-12-07"
 
