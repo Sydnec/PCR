@@ -3,8 +3,8 @@
 # 🔴 Pokémon
 
 Système de capture qui sert de **puits à points** : chaque lancer de ball débite des points,
-que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex` et
-`/zarbi` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
+que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/pokemon`, `/pokedex`,
+`/zarbi` et `/zarbis` ; ce qui n'y est pas encore porté vit toujours sous **`/pk`**.
 
 - [Capture & Pokédex](capture.md) — apparitions, balls, shiny, fiche d'espèce.
 - [Individus](individus.md) — sexe, ball de capture, fertilité, `#numéro`, toujours un exemplaire.
@@ -65,7 +65,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     boutons : ils répondent encore après un redémarrage du bot.
   - **🏆 Classement** : les dix dresseurs qui ont le plus d'espèces distinctes, puis de shiny, puis
     de Pokémon. Il s'ouvre dans un panneau privé à part, sous le Pokédex qui reste en place.
-  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/pokedex espece:Zarbi` : les lettres réunies
+  - **Lettres de Zarbi** (dès la 2ᵉ génération), avec `/zarbis [membre]` ou `/pokedex espece:Zarbi` : les lettres réunies
     par le dresseur affiché (avec leur nombre et ✨ leurs shiny) et celles qui manquent, sur les
     formes de la génération ouverte — Zarbi n'a qu'une entrée de Pokédex : c'est ici qu'on suit
     l'alphabet.

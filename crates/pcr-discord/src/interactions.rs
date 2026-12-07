@@ -409,6 +409,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "safe-place" => safe_place::run(ctx, command),
             "week" => week::run(ctx, interaction, command),
             "zarbi" => zarbi::run(ctx, interaction, command).await,
+            "zarbis" => crate::commands::zarbis::run(ctx, interaction, command),
             "solde" => solde::run(ctx, interaction, command).await,
             "version" => ui::ephemeral_panel(version::panel(ctx).await).into(),
             name => {

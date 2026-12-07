@@ -115,7 +115,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/pk starter [pokemon]` — Ton starter de génération : choix et récompenses → **Mon aventure › Starter** (P5b)
 - [x] `/pk boutique [ball] [quantite]` — Boutique des balls spéciales : catalogue et achat → **Centre › Boutique**
 - [x] `/pk pecher [canne]` — Lance ta ligne : un Pokémon rien que pour toi → **Centre › Pêcher** (P5b)
-- [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/pokedex Zarbi (lettres)**
+- [x] `/pk zarbis [membre]` — Les lettres de Zarbi réunies et celles qui manquent → **/zarbis [membre]**, et /pokedex Zarbi (lettres)
 - [x] `/pk web` — Le lien du site PokéPCR : capture, parc safari, boîte PC… → **Bouton Site ↗** (Centre et Mon aventure)
 - [x] `/zarbi texte` — Écris un message en Zarbi, avec les lettres que tu as réunies → **inchangée** (P5h)
 
