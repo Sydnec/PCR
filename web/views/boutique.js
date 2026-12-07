@@ -11,7 +11,7 @@ export async function render(ctx) {
     balance.textContent = `${fmt(shop.balance)} pts`;
     list.replaceChildren(
       shop.balls.length
-        ? h("ul", { class: "items" }, shop.balls.map(row))
+        ? h("ul", { class: "shop-grid" }, shop.balls.map(row))
         : h("p", { class: "muted" }, "La boutique n'a rien en vente pour l'instant.")
     );
   }
@@ -61,30 +61,47 @@ export async function render(ctx) {
     });
     const button = h(
       "button",
-      { type: "button", class: "button small", disabled: room === 0 },
+      { type: "button", class: "button primary", disabled: room === 0 },
       pocketRoom === 0 ? "Poche pleine" : dailyRoom === 0 ? "Quota du jour atteint" : "Acheter"
     );
     button.addEventListener("click", () =>
       buy(ball, Math.floor(Number(quantity.value)) || 1, button)
     );
+    // Le prix en tête, à côté du nom : c'est ce qu'on compare d'une ball à l'autre.
+    // Les deux plafonds en pastilles, pour voir d'un coup d'œil lequel bloque.
     return h(
       "li",
-      { class: "item" },
-      h("span", { class: "item-icon" }, itemIcon(ball)),
+      { class: "shop-card" },
       h(
-        "span",
-        { class: "item-text" },
-        h("strong", {}, ball.label),
-        h("span", { class: "muted small" }, ball.effect),
-        h("span", { class: "muted small" }, `${fmt(ball.price)} pts l'unité`),
+        "div",
+        { class: "shop-head" },
+        h("span", { class: "item-icon" }, itemIcon(ball)),
+        h("strong", { class: "shop-name" }, ball.label),
         h(
           "span",
-          { class: "muted small" },
-          `Achetées aujourd'hui : ${fmt(ball.boughtToday)}/${fmt(shop.dailyLimit)}`
+          { class: "shop-price" },
+          h("strong", {}, `${fmt(ball.price)} pts`),
+          h("span", { class: "muted small" }, "l'unité")
         )
       ),
-      h("span", { class: "item-count" }, `${fmt(ball.held)}/${fmt(shop.limit)}`),
-      h("span", { class: "item-action" }, quantity, button)
+      h("p", { class: "shop-effect" }, ball.effect),
+      h(
+        "div",
+        { class: "shop-stats" },
+        h(
+          "span",
+          { class: pocketRoom === 0 ? "shop-stat full" : "shop-stat" },
+          "En poche ",
+          h("strong", {}, `${fmt(ball.held)}/${fmt(shop.limit)}`)
+        ),
+        h(
+          "span",
+          { class: dailyRoom === 0 ? "shop-stat full" : "shop-stat" },
+          "Achetées aujourd'hui ",
+          h("strong", {}, `${fmt(ball.boughtToday)}/${fmt(shop.dailyLimit)}`)
+        )
+      ),
+      h("div", { class: "shop-buy" }, quantity, button)
     );
   }
 
@@ -95,13 +112,22 @@ export async function render(ctx) {
     { class: "view" },
     h("div", { class: "view-head" }, h("h1", {}, "Boutique")),
     h("div", { class: "balance" }, h("span", { class: "muted" }, "Solde"), balance),
+    list,
+    // Les règles après le catalogue : on vient pour acheter, elles restent sous la main.
     h(
-      "p",
-      { class: "muted" },
-      "Une ball achetée ne sert qu'aux Pokémon qui apparaissent après son achat — pas à celui en cours. ",
-      "Les achats de chaque ball sont limités par jour ; le compteur repart à minuit UTC. ",
-      "Elles se lancent depuis la page Capture, avec les autres balls."
-    ),
-    list
+      "ul",
+      { class: "shop-rules muted small" },
+      h(
+        "li",
+        {},
+        "Une ball achetée ne sert qu'aux Pokémon qui apparaissent après son achat — pas à celui en cours."
+      ),
+      h(
+        "li",
+        {},
+        "Les achats de chaque ball sont limités par jour ; le compteur repart à minuit UTC."
+      ),
+      h("li", {}, "Elles se lancent depuis la page Capture, avec les autres balls.")
+    )
   );
 }
