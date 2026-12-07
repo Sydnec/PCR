@@ -1,0 +1,4 @@
+type = "fix"
+name = "S'échanger un Pokémon à soi-même depuis le site"
+description = "Comme sur Discord, le site permet de te proposer un échange à toi-même puis de l'accepter : utile pour les Pokémon qui évoluent par échange."
+announce = false
