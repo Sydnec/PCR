@@ -63,6 +63,8 @@ const PATHS = {
   evolve: [["path", { d: "M6 13l6-6 6 6M6 19l6-6 6 6" }]],
   // Un carton à couvercle : une boîte PC archivée.
   archive: [["path", { d: "M3 4h18v4H3zM5 8v12h14V8M10 12h4" }]],
+  // Une flèche vers le bas et des barres croissantes : ranger dans l'ordre.
+  sort: [["path", { d: "M6 4v16M3 17l3 3 3-3M12 6h3M12 12h6M12 18h9" }]],
   // Les onglets de la navigation.
   ball: [
     ["circle", { cx: 12, cy: 12, r: 9 }],

@@ -1,5 +1,5 @@
-//! La boîte PC du site : la lire, y ranger un Pokémon ou un lot, déplacer, nommer ou archiver une
-//! boîte, verrouiller et surnommer. Le rangement n'existe que sur le site ; le verrou et le surnom
+//! La boîte PC du site : la lire, y ranger un Pokémon ou un lot, tout ranger par numéro, déplacer,
+//! nommer ou archiver une boîte, verrouiller et surnommer. Le rangement n'existe que sur le site ; le verrou et le surnom
 //! passent par les mêmes cas d'usage que Discord.
 
 use axum::{
@@ -143,6 +143,14 @@ pub async fn move_many(
     json.insert("moved".to_owned(), json!(moved));
     // Une seule transaction : aucun autre onglet ne peut déplacer un Pokémon en route.
     json.insert("skipped".to_owned(), json!(0));
+    Ok(Json(Value::Object(json)))
+}
+
+/// `POST /api/me/pc/sort` : tout le PC rangé par numéro du Pokédex, boîtes archivées exceptées.
+pub async fn sort(State(site): State<Site>, write: Write<Value>) -> Result<Json<Value>, ApiError> {
+    let moved = layout::sort_by_number(&site.app, write.member.id).await?;
+    let mut json = pc_json(&site, write.member.id).await?;
+    json.insert("moved".to_owned(), json!(moved));
     Ok(Json(Value::Object(json)))
 }
 
