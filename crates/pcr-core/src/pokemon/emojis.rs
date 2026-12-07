@@ -5,7 +5,8 @@
 //!
 //! Le nom d'un emoji vient de l'image qu'il reprend (`poke_ball`, `zarbi_b`) : il se retrouve d'un
 //! redémarrage à l'autre sans rien noter en base, et un emoji téléversé à la main sous ce nom (dans
-//! le portail des développeurs) remplace l'image par défaut. Un réglage `….emoji` posé par un
+//! le portail des développeurs) remplace l'image par défaut, jusqu'au prochain changement des
+//! images du code ([`IMAGES_VERSION`]). Un réglage `….emoji` posé par un
 //! administrateur garde toujours le dernier mot.
 
 use std::collections::BTreeMap;
@@ -19,11 +20,19 @@ const MAX_NAME: usize = 32;
 /// Les emojis des Zarbi, devant leur lettre (`zarbi_a`, `zarbi_exclamation`).
 const UNOWN_PREFIX: &str = "zarbi_";
 
-/// Un emoji que le bot veut avoir : son nom et l'image à téléverser s'il manque.
+/// La génération des images d'emoji. La changer fait remplacer, au démarrage suivant, les emojis
+/// déjà téléversés par le bot (sa valeur en service est notée dans `meta`) : un emoji existant
+/// n'est sinon jamais retouché.
+pub const IMAGES_VERSION: &str = "2";
+/// La clé de `meta` qui garde la génération des images en service.
+pub const IMAGES_META_KEY: &str = "emojis.images";
+
+/// Un emoji que le bot veut avoir : son nom et les images à essayer dans l'ordre (la plus nette
+/// d'abord, puis le sprite, qui existe toujours).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Wanted {
     pub name: String,
-    pub url: String,
+    pub urls: Vec<String>,
 }
 
 /// Le nom de l'emoji d'une image d'objet (`poke-ball` → `poke_ball`), `None` pour un nom d'image
@@ -84,13 +93,20 @@ pub fn wanted(tree: &Value) -> Vec<Wanted> {
             continue;
         };
         if out.iter().all(|wanted| wanted.name != name) {
-            out.push(Wanted { name, url });
+            let urls = items::artwork_url(Some(&sprite)).into_iter().chain([url]);
+            out.push(Wanted {
+                name,
+                urls: urls.collect(),
+            });
         }
     }
     if let Some(unown) = species::unown() {
         out.extend(unown.forms.iter().map(|form| Wanted {
             name: unown_name(form.key),
-            url: unown.icon_url(false, Some(form.key)),
+            urls: vec![
+                unown.home_url(Some(form.key)),
+                unown.icon_url(false, Some(form.key)),
+            ],
         }));
     }
     out
@@ -177,7 +193,15 @@ mod tests {
             wanted
                 .iter()
                 .find(|w| w.name == "zarbi_b")
-                .is_some_and(|w| w.url.ends_with("/201-b.png"))
+                .is_some_and(|w| w.urls[0].ends_with("/other/home/201-b.png")
+                    && w.urls[1].ends_with("/pokemon/201-b.png"))
+        );
+        assert!(
+            wanted
+                .iter()
+                .find(|w| w.name == "poke_ball")
+                .is_some_and(|w| w.urls[0].ends_with("/items/dream-world/poke-ball.png")
+                    && w.urls[1].ends_with("/items/poke-ball.png"))
         );
         // Bien loin des 2 000 emojis qu'une application peut avoir.
         assert!(wanted.len() < 100);

@@ -33,6 +33,13 @@ pub fn image_url(sprite: Option<&str>) -> Option<String> {
         .map(|s| format!("{IMAGE_BASE}/{s}.png"))
 }
 
+/// L'illustration « Dream World » d'un objet (90 px, dessinée et lissée), là où le sprite fait
+/// 30 px : la source des emojis, qu'elle rend nets. Seule une partie des objets en a une ; l'emoji
+/// des autres retombe sur [`image_url`].
+pub fn artwork_url(sprite: Option<&str>) -> Option<String> {
+    image_url(sprite).map(|url| url.replacen(IMAGE_BASE, &format!("{IMAGE_BASE}/dream-world"), 1))
+}
+
 /// L'icône d'un objet qui n'en a pas, ni sa ball.
 const DEFAULT_EMOJI: &str = "📦";
 
