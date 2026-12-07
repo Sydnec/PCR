@@ -12,6 +12,8 @@ use crate::{App, error::UseCaseError, outbox::Web};
 /// renvoient (`None` : un blanc entre deux mots).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prepared {
+    /// Le message tel qu'il a été tapé.
+    pub text: String,
     /// Les lettres distinctes (clés de forme), dans l'ordre des `urls`.
     pub letters: Vec<String>,
     pub urls: Vec<String>,
@@ -68,13 +70,14 @@ pub async fn prepare(app: &App, user: i64, text: &str) -> Result<Prepared, UseCa
         .collect();
     let letters = letters.iter().map(char::to_string).collect();
     Ok(Prepared {
+        text: text.to_owned(),
         letters,
         urls,
         lines,
     })
 }
 
-/// Le message en emojis du bot, une ligne par ligne de l'image ; `None` s'il manque l'emoji d'une
+/// Le message tel qu'il a été tapé, ses lettres en emojis du bot ; `None` s'il manque l'emoji d'une
 /// seule lettre (l'image prend alors le relais).
 pub fn emoji_text(app: &App, prepared: &Prepared) -> Option<String> {
     let found = app.emojis.load();
@@ -83,7 +86,13 @@ pub fn emoji_text(app: &App, prepared: &Prepared) -> Option<String> {
         .iter()
         .map(|letter| found.get(&emojis::unown_name(letter)).map(String::as_str))
         .collect::<Option<_>>()?;
-    Some(rules::emoji_lines(&prepared.lines, &emojis))
+    Some(rules::emoji_message(&prepared.text, |letter| {
+        prepared
+            .letters
+            .iter()
+            .position(|known| known.chars().eq(std::iter::once(letter)))
+            .map(|at| emojis[at])
+    }))
 }
 
 /// L'image du message, ou `None` si une seule lettre n'a pas pu se lire.

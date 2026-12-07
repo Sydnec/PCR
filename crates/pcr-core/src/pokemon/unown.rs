@@ -70,25 +70,50 @@ pub fn lines(words: &[String], per_line: usize) -> Vec<Vec<Option<char>>> {
     lines
 }
 
-/// Le blanc entre deux mots écrits en emojis : deux cadratins, à peu près la largeur d'un Zarbi
-/// (Discord resserre les espaces ordinaires).
-const WORD_GAP: &str = "\u{2003}\u{2003}";
-
-/// Les lignes d'un message en emojis : chaque case renvoie à `emojis` (`None` : un blanc entre
-/// deux mots), collés les uns aux autres comme sur la pierre.
-pub fn emoji_lines(lines: &[Vec<Option<usize>>], emojis: &[&str]) -> String {
-    lines
-        .iter()
-        .map(|line| {
-            line.iter()
-                .map(|cell| {
-                    cell.and_then(|at| emojis.get(at).copied())
-                        .unwrap_or(WORD_GAP)
-                })
-                .collect::<String>()
+/// Une lettre telle que `words` la lit : « é » donne « e », « Œ » donne « oe ». Vide pour un
+/// accent seul, et des caractères hors de a à z pour tout le reste (chiffre, apostrophe…).
+fn fold(c: char) -> String {
+    std::iter::once(c)
+        .nfkd()
+        .filter(|c| !is_combining_mark(*c))
+        .flat_map(char::to_lowercase)
+        .flat_map(|c| match c {
+            'œ' => "oe".chars().collect::<Vec<_>>(),
+            'æ' => "ae".chars().collect(),
+            c => vec![c],
         })
-        .collect::<Vec<_>>()
-        .join("\n")
+        .collect()
+}
+
+/// Le message tel qu'il a été tapé, chaque lettre remplacée par l'emoji de son Zarbi (`emoji`, par
+/// clé de forme) : apostrophes, chiffres, ponctuation, espaces, sauts de ligne et ce que Discord écrit
+/// entre chevrons restent à leur place, pour une phrase fidèle. Une lettre sans emoji reste telle
+/// quelle (l'appelant vérifie avant qu'il n'en manque aucun).
+pub fn emoji_message<'a>(text: &str, emoji: impl Fn(char) -> Option<&'a str>) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (plain, token) = match DISCORD_TOKEN.find(rest) {
+            Some(found) => (&rest[..found.start()], found.as_str()),
+            None => (rest, ""),
+        };
+        for c in plain.chars() {
+            let letters = fold(c);
+            if !letters.is_empty() && letters.chars().all(|l| l.is_ascii_lowercase()) {
+                for letter in letters.chars() {
+                    match emoji(letter) {
+                        Some(found) => out.push_str(found),
+                        None => out.push(letter),
+                    }
+                }
+            } else if !letters.is_empty() {
+                out.push(c);
+            }
+        }
+        out.push_str(token);
+        rest = &rest[plain.len() + token.len()..];
+    }
+    out
 }
 
 /// Les lettres que demande un message, triées.
@@ -166,12 +191,21 @@ mod tests {
     }
 
     #[test]
-    fn emoji_lines_keep_the_layout() {
-        let lines = vec![vec![Some(0), None, Some(1)], vec![Some(1)]];
+    fn the_emoji_message_keeps_everything_but_the_letters() {
+        let emoji = |c: char| match c {
+            'j' => Some("[J]"),
+            'a' => Some("[A]"),
+            'i' => Some("[I]"),
+            'e' => Some("[E]"),
+            'o' => Some("[O]"),
+            _ => None,
+        };
         assert_eq!(
-            emoji_lines(&lines, &["<:zarbi_a:1>", "<:zarbi_b:2>"]),
-            "<:zarbi_a:1>\u{2003}\u{2003}<:zarbi_b:2>\n<:zarbi_b:2>"
+            emoji_message("J'ai 3 Œ, é !\n<:pikachu:12> <@42>", emoji),
+            "[J]'[A][I] 3 [O][E], [E] !\n<:pikachu:12> <@42>"
         );
+        // Une lettre sans emoji reste lisible plutôt que de disparaître.
+        assert_eq!(emoji_message("Ja", |c| (c == 'a').then_some("[A]")), "j[A]");
     }
 
     #[test]

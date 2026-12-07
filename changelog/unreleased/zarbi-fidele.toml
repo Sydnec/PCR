@@ -1,0 +1,4 @@
+type = "feature"
+name = "/zarbi garde ta ponctuation"
+description = "/zarbi recopie maintenant ton message tel quel : apostrophes, chiffres et ponctuation restent à leur place entre les Zarbi."
+announce = false
