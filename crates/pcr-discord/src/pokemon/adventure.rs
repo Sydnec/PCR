@@ -1,6 +1,6 @@
 //! Mon aventure (`/pokemon`, clic droit › Aventure, Centre › Mon aventure) : le résumé d'un dresseur
-//! et ce qui s'ouvre de là : sa boîte, son sac, son Pokédex, la loterie, son starter de génération et
-//! son œuf, sa vitrine, ses doublons.
+//! et ce qui s'ouvre de là : sa boîte, son sac, son Pokédex, la loterie, le parc safari, son starter de
+//! génération et son œuf, sa vitrine, ses doublons.
 //! Celle d'un autre dresseur se lit sans les boutons qui changeraient quelque chose ; le lien du site
 //! n'est montré qu'à soi.
 
@@ -120,10 +120,15 @@ pub(crate) fn panel(
         .accent_color(Some(TEAL))
         .component(TextDisplayBuilder::new(text).build())
         .component(row.build());
-    // Cinq boutons par rangée au plus : la vitrine, les doublons, l'œuf et le lien du site passent à
-    // la suivante.
+    // Cinq boutons par rangée au plus : la vitrine, les doublons, le parc, l'œuf et le lien du site
+    // passent à la suivante. Le parc, comme la loterie, ne s'ouvre que pour soi : la visite et
+    // l'entrée sont celles de qui clique.
     let more: Vec<_> = std::iter::once(super::showcase::adventure_button(owner))
         .chain(std::iter::once(super::duplicates::adventure_button(owner)))
+        .chain(
+            name.is_none()
+                .then(|| button(Center::Safari.encode(), "🏕️ Parc safari")),
+        )
         .chain(egg.then(super::eggs::view_button))
         .chain(site.map(site_button))
         .collect();
