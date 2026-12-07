@@ -59,9 +59,9 @@ pub struct App {
     pub public_messages: Arc<tokio::sync::Notify>,
     /// `/admin restart` : le binaire s'arrête proprement, et systemd le relance.
     pub restart: Arc<tokio::sync::Notify>,
-    /// Le dernier lancer de chaque dresseur (ms) : un anti-spam, pas un état de jeu. Perdu au
-    /// redémarrage sans dommage : paiement et capture restent gardés en base.
-    pub(crate) last_throws: Arc<std::sync::Mutex<std::collections::HashMap<i64, i64>>>,
+    /// Le dernier lancer de chaque dresseur (apparition visée, ms) : un anti-spam, pas un état de
+    /// jeu. Perdu au redémarrage sans dommage : paiement et capture restent gardés en base.
+    pub(crate) last_throws: Arc<std::sync::Mutex<std::collections::HashMap<i64, (i64, i64)>>>,
     /// Les illustrations réduites des images du bot (vitrine, `/zarbi`) : un cache.
     pub(crate) sprites: Arc<pokemon::images::Sprites>,
     /// Les emojis d'application du bot (nom → `<:nom:id>`), relus sur Discord à chaque connexion :

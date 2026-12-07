@@ -173,8 +173,8 @@ async fn a_throw_from_the_site_plays_the_discord_throw() {
         .await,
     )
     .await;
-    assert_eq!(again["status"], "cooldown");
-    assert!(again["remaining"].as_u64().is_some_and(|s| s > 0));
+    // Le délai ne se lit qu'une fois l'apparition relue : partie, elle l'emporte sur lui.
+    assert_eq!(again["status"], "gone");
 }
 
 #[tokio::test]

@@ -101,8 +101,8 @@ fn refused(outcome: Outcome, special: bool) -> Thrown {
 }
 
 /// Lance une ball. Une ball inconnue est refusée avant tout ; le délai entre deux lancers est
-/// consommé ensuite, même si le lancer échoue (comme en v1). En service, `rng` vient de
-/// `App::rng()`.
+/// consommé dès l'apparition relue, même si le lancer échoue ensuite (comme en v1). En service,
+/// `rng` vient de `App::rng()`.
 pub async fn throw(
     app: &App,
     request: &Request<'_>,
@@ -115,9 +115,6 @@ pub async fn throw(
     };
     let special = ball.is_special();
     let now = app.clock.now();
-    if let Some(remaining) = cooldown(app, &config, request.user, now.as_millisecond()) {
-        return Ok(refused(Outcome::Cooldown { remaining }, special));
-    }
     let mut tx = app.db.writer().begin().await.map_err(DbError::from)?;
     let mut resolved = Resolved::default();
     let outcome = resolve(
@@ -143,17 +140,27 @@ pub async fn throw(
 }
 
 /// Le délai entre deux lancers d'un même dresseur : `Some(secondes)` s'il doit encore attendre,
-/// sinon le lancer est noté (avant la transaction, comme en v1 : une panne de base le consomme aussi).
+/// sinon le lancer est noté (avant le paiement, comme en v1 : une panne de base le consomme aussi).
+/// Il ne sert qu'à départager les dresseurs d'une apparition publique : une rencontre réservée
+/// (pêche, mue) n'a pas de concurrent, et le délai d'un Pokémon ne déborde pas sur le suivant, sans
+/// quoi celui qui vient de lancer partirait en retard sur la nouvelle apparition.
 /// Une entrée par dresseur, jamais purgée : la table est bornée par l'effectif du serveur.
-fn cooldown(app: &App, config: &GameConfig, user: i64, now_ms: i64) -> Option<u64> {
+fn cooldown(app: &App, config: &GameConfig, user: i64, spawn: &Spawn, now_ms: i64) -> Option<u64> {
+    if spawn.reserved_for.is_some() {
+        return None;
+    }
     let mut last = app
         .last_throws
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let seconds = config.pokemon.capture.throw_cooldown_seconds;
-    let remaining = rules::cooldown_remaining(last.get(&user).copied(), now_ms, seconds);
+    let previous = last
+        .get(&user)
+        .filter(|(id, _)| *id == spawn.id)
+        .map(|(_, at)| *at);
+    let remaining = rules::cooldown_remaining(previous, now_ms, seconds);
     if remaining.is_none() {
-        last.insert(user, now_ms);
+        last.insert(user, (spawn.id, now_ms));
     }
     remaining
 }
@@ -183,6 +190,9 @@ async fn resolve(
         }
         Status::Fishing if spawn.flees_at.is_none_or(|at| at > now_ms) => {}
         _ => return Ok(Outcome::Gone),
+    }
+    if let Some(remaining) = cooldown(app, config, request.user, &spawn, now_ms) {
+        return Ok(Outcome::Cooldown { remaining });
     }
     let Some(species) = u16::try_from(spawn.species_id).ok().and_then(species::get) else {
         return Ok(Outcome::UnknownSpecies);

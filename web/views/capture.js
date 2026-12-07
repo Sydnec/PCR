@@ -52,7 +52,10 @@ export async function render(ctx) {
   let buyingSafari = false;
   let panel = null;
   let throwing = false;
+  // Le cooldown vise une apparition : le suivant part sans attendre.
   let coolUntil = 0;
+  /** @type {number | null} */
+  let coolSpawn = null;
   let coolTimer = null;
 
   const body = h("div", { class: "capture" });
@@ -108,8 +111,10 @@ export async function render(ctx) {
 
   // Le serveur garde le dernier mot sur le cooldown ; ceci n'évite que les
   // clics dont on sait déjà qu'ils seront refusés.
-  function coolDown(seconds) {
+  /** @param {number} seconds @param {number} spawnId */
+  function coolDown(seconds, spawnId) {
     coolUntil = Date.now() + seconds * 1000;
+    coolSpawn = spawnId;
     clearTimeout(coolTimer);
     coolTimer = setTimeout(draw, seconds * 1000);
   }
@@ -133,8 +138,9 @@ export async function render(ctx) {
       // Une capture fait partir l'apparition, et son panneau avec : le toast garde
       // sous les yeux le Pokémon gagné et l'objet qu'il tenait (déjà dans le message).
       if (result.status === "catch") toast(result.message, "success");
-      if (result.status === "cooldown") coolDown(result.remaining);
-      else if (!result.final) coolDown(state.cooldownSeconds);
+      // Une rencontre réservée (pêche, mue) n'a pas de concurrent, donc pas de cooldown.
+      if (result.status === "cooldown") coolDown(result.remaining, spawn.id);
+      else if (!result.final && !spawn.fished) coolDown(state.cooldownSeconds, spawn.id);
     } catch (error) {
       panel = {
         text: error.message,
@@ -242,7 +248,7 @@ export async function render(ctx) {
   // puis celles de la boutique. Discord range ces dernières derrière « Balls spéciales »
   // faute de place pour ses boutons ; la page, elle, a la place de toutes les montrer.
   function balls(spawn) {
-    const cooling = Date.now() < coolUntil;
+    const cooling = Date.now() < coolUntil && spawn.id === coolSpawn;
     const all = [
       ...spawn.balls.filter((ball) => !ball.guaranteed),
       ...spawn.balls.filter((ball) => ball.guaranteed),
