@@ -27,6 +27,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   il a de Pokémon, d'espèces au Pokédex et d'objets en poche, et ce qui s'ouvre de là. Le clic droit
   sur un membre › Applications › **Aventure** ouvre la sienne. Celle d'un autre dresseur se lit sans
   rien pouvoir y changer ; le lien du site n'est montré qu'à soi.
+  - **🏕️ Parc safari** (sa propre aventure seulement) : le même bouton que celui du Centre, voir
+    [Parc safari](safari.md).
   - **📦 Boîte** : les Pokémon un par un, les plus récents d'abord, page par page
     (`pokemon.box.pageSize`) — `#numéro`, surnom, sexe, ball (ou origine), date, 🛡️ les
     verrouillés, 🏆 les exposés, les stériles (voir [Individus](individus.md)). **🔎 Espèce** ne

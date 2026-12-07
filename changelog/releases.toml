@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.1.2"
+date = "2026-12-07"
+
+[[release.entry]]
+type = "enhancement"
+name = "Parc safari dans /pokemon"
+description = "Mon aventure (`/pokemon`) a maintenant son bouton 🏕️ Parc safari : reprends ta visite ou achète une entrée sans passer par le Centre Pokémon."
+announce = true
+
+[[release]]
 version = "2.1.1"
 date = "2026-12-07"
 
