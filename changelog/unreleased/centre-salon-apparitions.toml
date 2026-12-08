@@ -1,4 +1,0 @@
-type = "fix"
-name = "Échanges et vitrines hors du Centre Pokémon"
-description = "Les offres d'échange et les vitrines montrées depuis le salon du Centre Pokémon sont désormais publiées dans le salon des apparitions."
-announce = true
