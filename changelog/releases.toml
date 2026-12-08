@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.1.3"
+date = "2026-12-08"
+
+[[release.entry]]
+type = "fix"
+name = "Échanges et vitrines hors du Centre Pokémon"
+description = "Les offres d'échange et les vitrines montrées depuis le salon du Centre Pokémon sont désormais publiées dans le salon des apparitions."
+announce = true
+
+[[release]]
 version = "2.1.2"
 date = "2026-12-07"
 

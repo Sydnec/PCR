@@ -66,10 +66,7 @@ pub fn user(
     if bot {
         return ui::ephemeral_text(rules::draft::BOT).into();
     }
-    let channel = interaction
-        .channel
-        .as_ref()
-        .map(|channel| crate::id(channel.id.get()));
+    let channel = crate::pokemon::channel_of(ctx, interaction);
     let (viewer, target) = (crate::id(viewer.get()), crate::id(target.get()));
     open(ctx, viewer, Some(target), channel)
 }

@@ -76,6 +76,9 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     qu'on en a déjà, et la lignée évolutive stade par stade avec ce que le dresseur en a déjà. Avec
     `membre`, la fiche se lit dans sa collection à lui (« Son Pokédex », « Dans sa boîte »). Pour
     Zarbi, ses lettres suivent la fiche.
+- **Salon du Centre** : rien de ce qu'un bouton publie (offre d'échange, vitrine, bilan du safari)
+  n'y apparaît, il reste réservé au message permanent du Centre. Ce qui partirait dans ce salon va
+  dans le salon des apparitions.
 - `/zarbi <texte>` : publie le message dans le salon tel qu'il a été tapé, chaque lettre remplacée
   par l'emoji de son Zarbi : apostrophes, chiffres, ponctuation, emojis et sauts de ligne restent à
   leur place, mêlés aux Zarbi. S'il manque l'emoji d'une lettre, ou si le message dépasse ce qu'un
