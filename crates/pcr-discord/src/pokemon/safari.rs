@@ -265,26 +265,17 @@ fn act(ctx: &Ctx, user: i64, session: i64, token: i64, action: rules::Action) ->
     })
 }
 
-/// Où part un partage : le salon du clic, sauf le salon du Centre, réservé à son message permanent
-/// (demande du mainteneur) : le bilan et le direct vont alors dans le salon des apparitions, que le
-/// bot écrit déjà, d'où l'absence de contrôle des droits. La confirmation nomme le salon choisi.
+/// Où part un partage : le salon du clic, ou celui des apparitions depuis le Centre
+/// (`super::channel_of`), que le bot écrit déjà, d'où l'absence de contrôle des droits. La
+/// confirmation nomme le salon choisi.
 fn share_channel(ctx: &Ctx, interaction: &Interaction) -> Result<i64, String> {
-    let discord = &ctx.app.instance.discord;
-    let clicked = interaction.channel.as_ref().map(|channel| channel.id.get());
-    if let (Some(clicked), Some(center), Some(spawns)) = (
-        clicked,
-        discord.pokemon_center_channel_id,
-        discord.pokemon_channel_id,
-    ) && clicked == center
-    {
-        return Ok(crate::id(spawns));
+    if super::redirected(ctx, interaction) {
+        return super::channel_of(ctx, interaction).ok_or_else(|| text::NO_CHANNEL.to_owned());
     }
     if let Some(problem) = posting_problem(interaction, Permissions::empty()) {
         return Err(problem);
     }
-    clicked
-        .map(crate::id)
-        .ok_or_else(|| text::NO_CHANNEL.to_owned())
+    super::channel_of(ctx, interaction).ok_or_else(|| text::NO_CHANNEL.to_owned())
 }
 
 /// Publie le bilan (`streamed` : le direct) dans `channel`, signé de qui clique.

@@ -68,10 +68,7 @@ pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
         return ui::ephemeral_text(rules::BOT).into();
     }
     let user = crate::id(author.get());
-    let channel = interaction
-        .channel
-        .as_ref()
-        .map(|channel| crate::id(channel.id.get()));
+    let channel = crate::pokemon::channel_of(ctx, interaction);
     let to = command.membre.as_ref().map(|user| crate::id(user.id.get()));
     // Ni ce qu'on donne ni ce qu'on demande : le brouillon, où l'on choisit avec des menus. Une option
     // seule reste une offre incomplète, refusée avec ce qu'il manque.
