@@ -86,10 +86,7 @@ pub async fn component(ctx: &Ctx, interaction: &Interaction, custom_id: &str) ->
             Some(InteractionData::MessageComponent(data)) => data.values.as_slice(),
             _ => &[],
         };
-        let channel = interaction
-            .channel
-            .as_ref()
-            .map(|channel| crate::id(channel.id.get()));
+        let channel = channel_of(ctx, interaction);
         return trades::component(ctx, user, button, values, channel).await;
     }
     if let Some(button) = pcr_core::pokemon::drop::Button::parse(custom_id) {
@@ -165,7 +162,7 @@ pub async fn panel(
         return ui::ephemeral_text(EXPIRED).into();
     };
     let viewer = crate::id(viewer.get());
-    let channel = channel_of(interaction);
+    let channel = channel_of(ctx, interaction);
     if let Some(button) = Center::parse(id) {
         return center::component(ctx, viewer, button, channel);
     }
@@ -280,12 +277,29 @@ async fn box_component(
     }
 }
 
-/// Le salon du clic : là où une offre d'échange sera publiée.
-fn channel_of(interaction: &Interaction) -> Option<i64> {
-    interaction
+/// Où part ce qu'un clic publie (offre d'échange, vitrine, safari) : le salon du clic, sauf le
+/// salon du Centre, réservé à son message permanent (demande du mainteneur) : tout ce qui y naîtrait
+/// part dans le salon des apparitions, que le bot écrit déjà.
+pub(crate) fn channel_of(ctx: &Ctx, interaction: &Interaction) -> Option<i64> {
+    let clicked = interaction
         .channel
         .as_ref()
-        .map(|channel| crate::id(channel.id.get()))
+        .map(|channel| channel.id.get())?;
+    let discord = &ctx.app.instance.discord;
+    match (
+        discord.pokemon_center_channel_id,
+        discord.pokemon_channel_id,
+    ) {
+        (Some(center), Some(spawns)) if clicked == center => Some(crate::id(spawns)),
+        _ => Some(crate::id(clicked)),
+    }
+}
+
+/// Vrai quand le clic vient du salon du Centre et que sa publication est détournée vers les
+/// apparitions : le contrôle des droits sur le salon du clic ne s'applique alors pas.
+pub(crate) fn redirected(ctx: &Ctx, interaction: &Interaction) -> bool {
+    let clicked = interaction.channel.as_ref().map(|channel| channel.id.get());
+    channel_of(ctx, interaction).and_then(|channel| u64::try_from(channel).ok()) != clicked
 }
 
 /// Une modale d'un panneau du jeu envoyée : l'espèce qui filtre une boîte, un surnom, la quantité

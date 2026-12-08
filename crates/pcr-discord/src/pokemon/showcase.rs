@@ -260,14 +260,22 @@ pub(crate) fn sheet_button(
     .build()
 }
 
-/// `poke_showcase_share` : la vitrine, relue au moment d'envoyer, part dans le salon du clic. Le
+/// `poke_showcase_share` : la vitrine, relue au moment d'envoyer, part dans le salon du clic (celui
+/// des apparitions depuis le Centre, voir `super::channel_of`). Le
 /// panneau devient « ✅ montrée dans… » ; un envoi qui n'a sûrement pas pu partir rend la
 /// revendication, pour réessayer tout de suite.
 pub(crate) async fn share(ctx: &Ctx, interaction: &Interaction, user: i64) -> Reply {
-    if let Some(problem) = super::safari::posting_problem(interaction, Permissions::ATTACH_FILES) {
+    if !super::redirected(ctx, interaction)
+        && let Some(problem) =
+            super::safari::posting_problem(interaction, Permissions::ATTACH_FILES)
+    {
         return ui::ephemeral_text(problem).into();
     }
-    let Some(channel) = interaction.channel.as_ref().map(|channel| channel.id) else {
+    let Some(channel) = super::channel_of(ctx, interaction).and_then(|id| {
+        u64::try_from(id)
+            .ok()
+            .and_then(twilight_model::id::Id::new_checked)
+    }) else {
         return ui::ephemeral_text(pcr_core::pokemon::safari::text::NO_CHANNEL).into();
     };
     let claimed = match cases::claim_share(&ctx.app, user).await {
