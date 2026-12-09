@@ -12,6 +12,7 @@ pub mod ecaflip;
 pub mod echange;
 pub mod edit;
 pub mod estimate;
+pub mod evolution;
 pub mod help;
 pub mod join;
 pub mod loterie;
@@ -46,6 +47,7 @@ pub fn all() -> Vec<Command> {
         echange::EchangeCommand::create_command().into(),
         edit::EditCommand::create_command().into(),
         estimate::EstimateCommand::create_command().into(),
+        evolution::EvolutionCommand::create_command().into(),
         help::HelpCommand::create_command().into(),
         join::JoinCommand::create_command().into(),
         loterie::LoterieCommand::create_command().into(),

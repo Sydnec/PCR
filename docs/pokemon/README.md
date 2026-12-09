@@ -115,7 +115,9 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   Réponses privées.
 - **🥚 Pondre** (fiche d'un parent) / **🥚 Œuf** (Mon aventure) : faire pondre un couple d'une famille
   à bébé, suivre l'œuf (voir [Œufs](oeufs.md)).
-- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte) : fait évoluer ce Pokémon-là. L'écran dit
+- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte, ou `/evolution espece [individu]`) : fait
+  évoluer ce Pokémon-là. Sans `individu`, `/evolution` désigne un non verrouillé, de préférence reçu en
+  échange (évolution d'échange gratuite) puis shiny, et l'écran le nomme. L'écran dit
   ce que coûte l'évolution et ne propose que les chemins réellement praticables, objets d'évolution
   et Métamorph compris ; sans rien à proposer, il dit ce qui manque, avec les chiffres. Celui qui
   évolue reste lui-même : même numéro, même ball, même sexe, même fertilité, shiny s'il l'était, et

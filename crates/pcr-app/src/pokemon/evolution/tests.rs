@@ -382,3 +382,49 @@ async fn the_view_counts_what_can_pay() {
     assert!(view(&t.app, MISTY, 2).await.is_err());
     t.close().await;
 }
+
+/// `/evolution` : le choix revalidé, le choix d'office et le refus faute d'exemplaire.
+mod command_options {
+    use pcr_core::pokemon::species;
+
+    use super::*;
+    use crate::pokemon::evolution::command::evolver;
+
+    fn said(result: Result<i64, UseCaseError>) -> String {
+        match result {
+            Err(UseCaseError::Refused(refusal)) => refusal.text().to_owned(),
+            other => panic!("expected a refusal, got {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn the_chosen_one_must_be_of_the_species() {
+        let t = TestApp::new("evolution-command-species", NOW).await;
+        give(&t, 1, ASH, RATTATA, "").await;
+        let rattata = species::get(RATTATA).expect("rattata");
+        let evoli = species::get(EVOLI).expect("evoli");
+        assert_eq!(evolver(&t.app, ASH, rattata, Some(1)).await.expect("ok"), 1);
+        assert_eq!(
+            said(evolver(&t.app, ASH, evoli, Some(1)).await),
+            "❌ Le Pokémon #1 n'est pas un Évoli."
+        );
+    }
+
+    #[tokio::test]
+    async fn the_bot_keeps_the_shiny_and_skips_the_locked() {
+        let t = TestApp::new("evolution-command-auto", NOW).await;
+        give(&t, 1, ASH, RATTATA, "shiny locked").await;
+        give(&t, 2, ASH, RATTATA, "").await;
+        give(&t, 3, ASH, RATTATA, "shiny").await;
+        give(&t, 4, MISTY, RATTATA, "traded").await;
+        let rattata = species::get(RATTATA).expect("rattata");
+        assert_eq!(evolver(&t.app, ASH, rattata, None).await.expect("ok"), 3);
+    }
+
+    #[tokio::test]
+    async fn without_any_the_refusal_gives_the_numbers() {
+        let t = TestApp::new("evolution-command-none", NOW).await;
+        let rattata = species::get(RATTATA).expect("rattata");
+        assert!(said(evolver(&t.app, ASH, rattata, None).await).contains("Tu en as **0**"));
+    }
+}

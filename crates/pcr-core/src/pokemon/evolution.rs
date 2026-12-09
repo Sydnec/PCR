@@ -12,6 +12,7 @@ use super::{
 use crate::config::Pokemon;
 
 mod button;
+pub mod command;
 mod text;
 pub use button::{Button, Path, Target};
 pub use text::*;
