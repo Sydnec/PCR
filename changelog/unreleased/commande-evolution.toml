@@ -1,4 +1,0 @@
-type = "enhancement"
-name = "Retour de /evolution"
-description = "Les évolutions ont de nouveau leur commande : `/evolution espece [individu]` ouvre l'écran ✨ Évoluer du Pokémon choisi. Sans individu, le bot en désigne un, jamais un verrouillé s'il a le choix. Le bouton de la fiche reste là."
-announce = true

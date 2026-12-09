@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.1.4"
+date = "2026-12-09"
+
+[[release.entry]]
+type = "enhancement"
+name = "Retour de /evolution"
+description = "Les évolutions ont de nouveau leur commande : `/evolution espece [individu]` ouvre l'écran ✨ Évoluer du Pokémon choisi. Sans individu, le bot en désigne un, jamais un verrouillé s'il a le choix. Le bouton de la fiche reste là."
+announce = true
+
+[[release]]
 version = "2.1.3"
 date = "2026-12-08"
 
