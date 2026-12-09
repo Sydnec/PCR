@@ -54,7 +54,8 @@
   (cannes, table d'une canne et sa touche `pick_at`, échéance, textes, boutons `pk:fishc`/`pk:fishr`),
   `pokemon::starter` (paliers nettoyés, starters proposés, lignée, `Progress`, paliers dus, textes,
   boutons `pk:st…`), `pokemon::evolution` (aide d'un objet, `plan` d'une évolution et ses refus,
-  `fill` des sacrifices, `can_pay` et `ditto_fill` pour l'écran, textes v1,
+  `fill` des sacrifices, `can_pay` et `ditto_fill` pour l'écran, textes v1, `command` (`/evolution` :
+  celui qui évolue d'office, textes de l'autocomplétion),
   boutons `pk:evo`/`pk:evox`/`pk:evon`), `pokemon::eggs` (familles à bébé, `describe` d'un couple,
   facteur shiny, échéance, textes, boutons `pk:egg`/`pk:lay`/`pk:layp`), `pokemon::duplicates`
   (comptes par espèce, réserve d'évolution et ses tarifs `Edges`, lots à revendre, boutons `pk:dup…`), `pokemon::compare`

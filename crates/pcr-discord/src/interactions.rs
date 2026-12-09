@@ -341,25 +341,35 @@ fn command_label(command: &CommandData) -> String {
     }
 }
 
+/// Les propositions d'une autocomplétion, selon sa commande.
+async fn autocomplete(
+    ctx: &Ctx,
+    interaction: &Interaction,
+) -> Vec<twilight_model::application::command::CommandOptionChoice> {
+    match &interaction.data {
+        Some(InteractionData::ApplicationCommand(command)) if command.name == "admin" => {
+            admin::autocomplete(ctx, interaction, command)
+        }
+        Some(InteractionData::ApplicationCommand(command)) if command.name == "pokedex" => {
+            pokedex::autocomplete(ctx, command)
+        }
+        Some(InteractionData::ApplicationCommand(command)) if command.name == "echange" => {
+            crate::commands::echange::autocomplete(ctx, interaction, command).await
+        }
+        Some(InteractionData::ApplicationCommand(command)) if command.name == "evolution" => {
+            crate::commands::evolution::autocomplete(ctx, interaction, command).await
+        }
+        Some(InteractionData::ApplicationCommand(command)) if command.name == "revendre" => {
+            crate::commands::revendre::autocomplete(ctx, interaction, command).await
+        }
+        _ => Vec::new(),
+    }
+}
+
 async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
     // L'autocomplétion arrive avec les données d'une commande : c'est le type qui la distingue.
     if interaction.kind == InteractionType::ApplicationCommandAutocomplete {
-        let choices = match &interaction.data {
-            Some(InteractionData::ApplicationCommand(command)) if command.name == "admin" => {
-                admin::autocomplete(ctx, interaction, command)
-            }
-            Some(InteractionData::ApplicationCommand(command)) if command.name == "pokedex" => {
-                pokedex::autocomplete(ctx, command)
-            }
-            Some(InteractionData::ApplicationCommand(command)) if command.name == "echange" => {
-                crate::commands::echange::autocomplete(ctx, interaction, command).await
-            }
-            Some(InteractionData::ApplicationCommand(command)) if command.name == "revendre" => {
-                crate::commands::revendre::autocomplete(ctx, interaction, command).await
-            }
-            _ => Vec::new(),
-        };
-        return Ok(ui::autocomplete(choices).into());
+        return Ok(ui::autocomplete(autocomplete(ctx, interaction).await).into());
     }
     Ok(match &interaction.data {
         // Le clic droit sur un membre : une commande sans options, qui vise un membre.
@@ -405,6 +415,7 @@ async fn route(ctx: &Ctx, interaction: &Interaction) -> anyhow::Result<Reply> {
             "poll" => poll::run(ctx, interaction, command),
             "randomizabaise" => randomizabaise::run(ctx, interaction),
             "rappel" => rappel::run(ctx, interaction, command),
+            "evolution" => crate::commands::evolution::run(ctx, interaction, command),
             "revendre" => crate::commands::revendre::run(ctx, interaction, command),
             "safe-place" => safe_place::run(ctx, command),
             "week" => week::run(ctx, interaction, command),
