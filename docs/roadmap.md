@@ -16,7 +16,7 @@ Réécriture en Rust, même résultat pour les joueurs. Le détail des choix est
 | Jours | minuit heure de Paris partout (changement à annoncer à la bascule) |
 | Données | `pcr.db` permanente + `stats-<année>.db` ; récap annuel le 1er janvier ; fichier annuel supprimé à la main |
 | Dev | copie de prod à la demande (`copy-prod-to-dev.sh`), MP limités à `dm_allowlist` |
-| Jeu Pokémon | Centre Pokémon + `/pokemon`, `/pokedex`, `/zarbi`, clic droit ; plus de `/pk` ([ADR 0007](adr/0007-panneaux-pokemon.md)) |
+| Jeu Pokémon | Centre Pokémon + `/pokemon`, `/pokedex`, `/zarbi`, clic droit ; et `/pk` pour les actions courantes ([ADR 0007](adr/0007-panneaux-pokemon.md)) |
 | Front | site v1 repris, typé contre l'API, SSE ([ADR 0005](adr/0005-front-v1-repris.md)) |
 | Abandons | `/autodel` ; historique du changelog v1 (repart de 2.0.0) |
 | Tests | seulement les nécessaires (voir `CLAUDE.md`) |

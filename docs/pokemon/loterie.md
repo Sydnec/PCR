@@ -2,7 +2,7 @@
 
 # 🎰 Loterie
 
-La loterie (commande `/loterie`, bouton **🎰 Loterie** du Centre Pokémon ou de Mon aventure, ou le Sac du site) offre **un tirage par
+La loterie (commande `/pk loterie`, bouton **🎰 Loterie** du Centre Pokémon ou de Mon aventure, ou le Sac du site) offre **un tirage par
 dresseur et par jour**. `/solde` rappelle à son propriétaire un tirage qui l'attend. Trois fois sur quatre il donne quelque
 chose, et **un gain sur deux est une ou deux Poké Balls, ou une Super Ball** : le tirage doit se
 sentir généreux sans l'être, d'où beaucoup de petits lots et très peu de gros.

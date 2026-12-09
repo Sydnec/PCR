@@ -100,6 +100,37 @@ fn open(ctx: &Ctx, user: i64, subject: Subject) -> Reply {
     })
 }
 
+/// L'écran ouvert par `/evolution`, sur un panneau neuf : la fiche du retour est celle de la boîte
+/// entière. Un refus prend la place du panneau.
+pub(crate) async fn command_screen(ctx: &Ctx, user: i64, pokemon: i64) -> Edit {
+    match cases::view(&ctx.app, user, pokemon).await {
+        Ok(view) => {
+            let subject = Subject {
+                pokemon,
+                species: view.species.id,
+                from: Back {
+                    species: 0,
+                    page: 0,
+                },
+            };
+            let config = ctx.app.game_config();
+            Edit::Panel(vec![screen::panel(&config.pokemon, &view, subject)])
+        }
+        Err(error) => text(error),
+    }
+}
+
+/// Un refus ou une panne, en réponse à une commande.
+pub(crate) fn text(error: UseCaseError) -> Edit {
+    match error {
+        UseCaseError::Refused(refusal) => Edit::Text(refusal.text().to_owned()),
+        UseCaseError::Db(error) => {
+            tracing::error!(?error, "an evolution command failed");
+            Edit::Text(rules::READ_FAILED.to_owned())
+        }
+    }
+}
+
 /// Un bouton de l'écran : le choix de la forme, ou l'évolution.
 fn run(
     ctx: &Ctx,

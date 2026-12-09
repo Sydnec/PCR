@@ -8,7 +8,7 @@ le bouton **💰 Revendre** affiche son prix, et une confirmation rappelle qu'il
 de bon. Un objet se revend depuis le Sac : le menu **💰 Revendre un objet** donne son nombre et son
 prix à l'unité, puis une fenêtre demande la quantité. Plusieurs Pokémon d'une page de la boîte se revendent
 aussi d'un coup, par le menu « Choisir plusieurs Pokémon » : chacun selon ses règles, le dernier de
-son espèce reste. `/revendre pokemon` sans option ouvre tes doublons (revente en lot) et `/revendre objet` ton Sac ; avec l'espèce (et au choix un `individu` ou une `quantite`) ou l'objet, choisis dans l'autocomplétion, la vente se fait aussitôt. Rien d'autre ne se revend : une ball offerte se
+son espèce reste. `/pk revendre pokemon` sans option ouvre tes doublons (revente en lot) et `/pk revendre objet` ton Sac (comme `/pk inventaire`) ; avec l'espèce (et au choix un `individu` ou une `quantite`) ou l'objet, choisis dans l'autocomplétion, la vente se fait aussitôt. Rien d'autre ne se revend : une ball offerte se
 lance, elle ne se monnaie pas. Sur le [site](../site.md), un Pokémon se revend depuis sa fiche de la boîte, et un
 objet depuis le Sac, qui affiche son prix à l'unité : les mêmes règles, la même compensation.
 

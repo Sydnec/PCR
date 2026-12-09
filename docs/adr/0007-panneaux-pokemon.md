@@ -12,3 +12,8 @@ qu'on voit. Les règles du jeu ne changent pas.
 
 **Conséquence.** La parité se vérifie par action, pas par commande (`docs/parity.md`, section 2). Les
 messages publics (spawn, échange, objet au sol, safari) gardent leurs `custom_id` v1.
+
+**Révision (2.2).** À l'usage, le mainteneur a redemandé `/pk` pour les actions qu'il tape souvent :
+`/pk safari`, `revendre pokemon|objet`, `evolution`, `inventaire`, `comparer`, `doublons`, `pecher`,
+`echange` et `loterie`. Chacune ouvre le panneau qui existe ou agit comme en v1 ; les panneaux restent
+la porte d'entrée, `/pokemon`, `/pokedex` et `/zarbi(s)` restent à part.

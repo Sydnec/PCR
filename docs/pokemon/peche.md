@@ -2,7 +2,7 @@
 
 # 🎣 Pêche
 
-À l'ouverture de la **2ᵉ génération**, on peut lancer sa ligne : bouton **🎣 Pêcher** du Centre Pokémon (ou la section *Pêche* de la page Capture du site). Le panneau liste tes cannes, celles que tu as (✅) et celles à trouver (🔒), avec un bouton par canne que tu as.
+À l'ouverture de la **2ᵉ génération**, on peut lancer sa ligne : bouton **🎣 Pêcher** du Centre Pokémon (ou la section *Pêche* de la page Capture du site). Le panneau liste tes cannes, celles que tu as (✅) et celles à trouver (🔒), avec un bouton par canne que tu as. Sur Discord, `/pk pecher` lance directement ta ligne avec ta meilleure canne (la plus chère que tu as), ou avec celle choisie dans l'option `canne`.
 
 - **Le lancer coûte 100 points**, débités tout de suite, quelle que soit la canne : c'est la table de pêche qui change, pas le tarif (`rod.price` de chaque canne, `pokemon.items` dans `/admin config`). Un lancer refusé (pas assez de points, touche déjà là) ne débite rien, et une panne n'en débite pas davantage : la Canne donnée, le débit et la touche tiennent dans une seule transaction.
 - **Les cannes** : la Canne est donnée à tous (une seule fois, jamais échangeable) : elle arrive dans le sac au premier lancer. La Super Canne et la Méga Canne **tombent sur les Pokémon capturés** et se gagnent à la **loterie**.

@@ -1,4 +1,4 @@
-//! `/revendre pokemon|objet` (`/pk revendre` en v1, retour demandé par le mainteneur après la 2.0).
+//! `/pk revendre pokemon|objet` (comme en v1, retour demandé par le mainteneur après la 2.0).
 //! Sans rien choisir : les doublons (revente en lot) ou le sac, les panneaux de Mon aventure. Avec
 //! l'espèce ou l'objet (autocomplétion) : la vente se fait aussitôt, réponse privée. Sans individu
 //! précis, les normaux les moins précieux partent : un shiny se choisit, il ne part jamais dans le lot.
@@ -8,7 +8,7 @@ use pcr_app::{
     pokemon::{bag as bag_cases, duplicates as duplicate_cases, sell as cases, trades::draft},
 };
 use pcr_core::pokemon::{sell as rules, species};
-use twilight_interactions::command::{CommandInputData, CommandModel, CreateCommand};
+use twilight_interactions::command::{CommandModel, CreateCommand};
 use twilight_model::application::{
     command::CommandOptionChoice,
     interaction::{Interaction, application_command::CommandData},
@@ -78,12 +78,8 @@ enum Sale {
     Item { key: String, quantity: i64 },
 }
 
-pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
+pub fn run(ctx: &Ctx, interaction: &Interaction, command: RevendreCommand) -> Reply {
     let Some(user) = interaction.author_id() else {
-        return ui::ephemeral_text(EXPIRED).into();
-    };
-    let Ok(command) = RevendreCommand::from_interaction(CommandInputData::from(data.clone()))
-    else {
         return ui::ephemeral_text(EXPIRED).into();
     };
     let user = crate::id(user.get());

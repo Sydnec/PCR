@@ -31,8 +31,9 @@
 - Fichiers ≤ ~400 lignes, doc de module en tête.
 
 ## Discord
-- Jeu Pokémon : un panneau = un module (`pcr-discord/src/pokemon/`). Seules `/pokemon`, `/pokedex`, `/zarbi`, `/zarbis`,
-  `/echange`, `/revendre` et `/loterie` sont des commandes (sans option, `/echange` et `/revendre` ouvrent les panneaux existants ; avec, elles agissent comme en v1). Toute action du site a son bouton côté Discord, sauf le rangement du PC.
+- Jeu Pokémon : un panneau = un module (`pcr-discord/src/pokemon/`). Seules `/pokemon`, `/pokedex`, `/zarbi`, `/zarbis`
+  et `/pk` sont des commandes ; `/pk` regroupe comme en v1 safari, revendre, evolution, inventaire, comparer,
+  doublons, pecher, echange et loterie (sans option, elles ouvrent les panneaux existants ; avec, elles agissent comme en v1). Toute action du site a son bouton côté Discord, sauf le rangement du PC.
 - `custom_id` : grammaire `action|arg|…` ; les préfixes v1 des messages publics restent décodables.
 - Refus et réponses personnelles en éphémère, avec les chiffres (« tu en as 1, il en faut 2 »), au tutoiement.
 - Emoji serveur et mentions jamais dans un titre. Nombres au format français.

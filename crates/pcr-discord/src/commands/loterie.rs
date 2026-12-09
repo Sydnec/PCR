@@ -1,4 +1,4 @@
-//! `/loterie` (`/pk loterie` en v1, retour demandé par le mainteneur après la 2.0) : le tirage du jour,
+//! `/pk loterie` (comme en v1, retour demandé par le mainteneur après la 2.0) : le tirage du jour,
 //! le même que Centre › Loterie, dans un panneau privé.
 
 use twilight_interactions::command::{CommandModel, CreateCommand};

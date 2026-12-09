@@ -19,7 +19,7 @@ use tokio::sync::watch;
 
 use crate::{App, error::UseCaseError, outbox::Outbox};
 
-mod accept;
+pub(crate) mod accept;
 pub mod draft;
 mod swap;
 #[cfg(test)]

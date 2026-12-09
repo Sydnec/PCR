@@ -157,6 +157,15 @@ pub fn rod_line(emoji: &str, label: &str, price: u32, owned: bool) -> String {
     )
 }
 
+/// `/pk pecher` : l'autocomplétion de la canne (textes v1).
+pub const NOT_OPEN_HINT: &str = "La pêche n'est pas encore ouverte";
+pub const NO_ROD_MATCHES: &str = "Aucune canne ne correspond";
+
+/// Une canne proposée par l'autocomplétion.
+pub fn rod_choice(label: &str, price: u32) -> String {
+    format!("{label} — {} points", format::number(i64::from(price)))
+}
+
 /// L'en-tête d'une touche qui vient de mordre.
 pub fn bitten(price: u32, label: &str) -> String {
     format!(

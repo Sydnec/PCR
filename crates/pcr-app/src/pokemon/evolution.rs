@@ -282,6 +282,7 @@ fn record_stats(app: &App, now: jiff::Timestamp, user: i64, sacrifices: u32, poi
     }
 }
 
+pub mod command;
 mod pay;
 mod shed;
 #[cfg(test)]
