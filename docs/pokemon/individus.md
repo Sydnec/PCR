@@ -68,7 +68,7 @@ verrouillé.
 
 - **Revente** : un individu précis, ou `quantite` normaux de l'espèce choisis par le bot. Un shiny
   se choisit, il ne part jamais dans le lot.
-- **Évolution** : on fait évoluer un individu depuis sa fiche (✨ Évoluer) ou avec `/evolution`. Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
+- **Évolution** : on fait évoluer un individu depuis sa fiche (✨ Évoluer) ou avec `/pk evolution`. Celui qui évolue reste lui-même — numéro, ball, sexe, fertilité, shiny. Les **sacrifices**, de
   n'importe quel sexe et de n'importe quelle variante, sont choisis par le bot et disparaissent.
 - **Échange** : ce qu'on donne se désigne (`mon_individu`), fertilité comprise — qui reçoit une
   femelle fertile doit pouvoir compter dessus : si elle pond ou est verrouillée entre-temps,

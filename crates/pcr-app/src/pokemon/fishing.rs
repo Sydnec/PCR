@@ -95,6 +95,14 @@ pub async fn view(app: &App, user: i64) -> Result<View, DbError> {
     })
 }
 
+impl View {
+    /// La meilleure canne qu'on a : la plus chère, puisque les cannes vont de la moins chère à la
+    /// plus chère et que c'est la table qui change de l'une à l'autre (`/pk pecher` sans canne).
+    pub fn best_rod(&self) -> Option<&Rod> {
+        self.rods.iter().rev().find(|rod| rod.owned)
+    }
+}
+
 /// La touche en cours de `user`, s'il en a une.
 pub async fn touch(app: &App, user: i64) -> Result<Option<Touch>, DbError> {
     let now_ms = app.clock.now().as_millisecond();

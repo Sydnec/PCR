@@ -17,10 +17,15 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 
 ## Commandes
 
+- `/pk` regroupe les raccourcis du jeu, en privé : `safari` (comme 🏕️ Parc safari), `revendre pokemon|objet`
+  (voir [Revente](revente.md)), `evolution`, `inventaire [membre]` (le Sac, d'où l'on revend), `comparer [membre]`
+  (sans membre : avec qui échanger), `doublons [membre]`, `pecher [canne]` (sans canne : la meilleure qu'on a,
+  voir [Pêche](peche.md)), `echange` et `loterie`.
+
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
   **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique**, ses
-  **🎣 cannes**, un brouillon d'**🤝 Échanges** (aussi `/echange` : sans option le brouillon, avec `je_donne`, `mon_individu` et `je_recois` l'offre part directement), et le
+  **🎣 cannes**, un brouillon d'**🤝 Échanges** (aussi `/pk echange` : sans option le brouillon, avec `je_donne`, `mon_individu` et `je_recois` l'offre part directement), et le
   **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
 - `/pokemon [membre]` : **Mon aventure**, le panneau privé d'un dresseur (soi par défaut) : combien
@@ -115,8 +120,8 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
   Réponses privées.
 - **🥚 Pondre** (fiche d'un parent) / **🥚 Œuf** (Mon aventure) : faire pondre un couple d'une famille
   à bébé, suivre l'œuf (voir [Œufs](oeufs.md)).
-- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte, ou `/evolution espece [individu]`) : fait
-  évoluer ce Pokémon-là. Sans `individu`, `/evolution` désigne un non verrouillé, de préférence reçu en
+- **✨ Évoluer** (fiche d'un Pokémon, `/pokemon` › Boîte, ou `/pk evolution espece [individu]`) : fait
+  évoluer ce Pokémon-là. Sans `individu`, `/pk evolution` désigne un non verrouillé, de préférence reçu en
   échange (évolution d'échange gratuite) puis shiny, et l'écran le nomme. L'écran dit
   ce que coûte l'évolution et ne propose que les chemins réellement praticables, objets d'évolution
   et Métamorph compris ; sans rien à proposer, il dit ce qui manque, avec les chiffres. Celui qui

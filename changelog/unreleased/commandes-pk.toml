@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Retour de /pk"
+description = "Les commandes du jeu sont de nouveau regroupées sous `/pk`, comme avant : `safari`, `revendre pokemon|objet`, `evolution`, `inventaire` (d'où tu revends tes objets), `comparer`, `doublons`, `pecher`, `echange` et `loterie`. `/pk pecher` sans canne lance ta ligne avec ta meilleure canne. `/echange`, `/revendre`, `/evolution` et `/loterie` seules disparaissent au profit de `/pk`."
+announce = true
