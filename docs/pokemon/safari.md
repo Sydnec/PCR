@@ -50,7 +50,7 @@ visite. C'est le seul contenu Pokémon où les actions ne coûtent rien.
   place de son destinataire. Le bouton *« Entrer dans le parc »* le refait donc, avec la partie là
   où elle en était, et le bouton **🏕️ Parc safari** du Centre Pokémon ou de Mon aventure (`/pokemon`) fait de même — y compris une fois le parc fermé, quand son message
   n'a plus de bouton mais que la session court encore. Aucune action perdue, aucun point débité.
-- **Entrée payante** : le bouton **🏕️ Parc safari** du Centre Pokémon ou de Mon aventure (l'ancienne `/pk safari`) ouvre
+- **Entrée payante** : le bouton **🏕️ Parc safari** du Centre Pokémon ou de Mon aventure (ou `/pk safari`) ouvre
   une visite hors événement pour **5 000 points**, avec un cooldown de 12 h. **Le bouton ne débite
   jamais : il demande confirmation**, en disant ce que
   l'entrée consomme — un Ticket Safari s'il en reste (aucun point), sinon le prix et le solde qu'il

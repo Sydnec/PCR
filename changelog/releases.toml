@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.2.0"
+date = "2026-12-09"
+
+[[release.entry]]
+type = "enhancement"
+name = "Retour de /pk"
+description = "Les commandes du jeu sont de nouveau regroupées sous `/pk`, comme avant : `safari`, `revendre pokemon|objet`, `evolution`, `inventaire` (d'où tu revends tes objets), `comparer`, `doublons`, `pecher`, `echange` et `loterie`. `/pk pecher` sans canne lance ta ligne avec ta meilleure canne. `/echange`, `/revendre`, `/evolution` et `/loterie` seules disparaissent au profit de `/pk`."
+announce = true
+
+[[release]]
 version = "2.1.4"
 date = "2026-12-09"
 

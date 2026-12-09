@@ -49,25 +49,49 @@ pub(crate) fn open(ctx: &Ctx, user: i64) -> Reply {
 pub(crate) fn cast(ctx: &Ctx, user: i64, rod: &str) -> Reply {
     let ctx = ctx.clone();
     let rod = rod.to_owned();
+    Reply::later(true, async move { cast_now(&ctx, user, &rod).await })
+}
+
+async fn cast_now(ctx: &Ctx, user: i64, rod: &str) -> anyhow::Result<Edit> {
+    let cast = cases::cast(&ctx.app, user, rod, &mut App::rng()).await;
+    Ok(match cast {
+        Ok(Cast::Bitten {
+            touch,
+            price,
+            label,
+        }) => bite(&ctx.app, user, &touch, &rules::bitten(price, &label)).await,
+        Ok(Cast::Waiting(touch)) if !touch.spawn.fished => {
+            let text = pcr_core::pokemon::shed::waiting(touch.species.name);
+            bite(&ctx.app, user, &touch, &text).await
+        }
+        Ok(Cast::Waiting(touch)) => bite(&ctx.app, user, &touch, rules::ALREADY).await,
+        Err(UseCaseError::Refused(refusal)) => Edit::Text(refusal.text().to_owned()),
+        Err(UseCaseError::Db(error)) => {
+            tracing::error!(?error, "a fishing cast failed");
+            Edit::Text(rules::FAILED.to_owned())
+        }
+    })
+}
+
+/// `/pk pecher` sans canne : la ligne part avec la meilleure qu'on a ; pêche fermée ou lecture
+/// ratée, le panneau des cannes dit pourquoi.
+pub(crate) fn cast_best(ctx: &Ctx, user: i64) -> Reply {
+    let ctx = ctx.clone();
     Reply::later(true, async move {
-        let cast = cases::cast(&ctx.app, user, &rod, &mut App::rng()).await;
-        Ok(match cast {
-            Ok(Cast::Bitten {
-                touch,
-                price,
-                label,
-            }) => bite(&ctx.app, user, &touch, &rules::bitten(price, &label)).await,
-            Ok(Cast::Waiting(touch)) if !touch.spawn.fished => {
-                let text = pcr_core::pokemon::shed::waiting(touch.species.name);
-                bite(&ctx.app, user, &touch, &text).await
+        let rod = match cases::view(&ctx.app, user).await {
+            Ok(view) if view.open => view.best_rod().map(|rod| rod.key),
+            Ok(_) => {
+                return Ok(Edit::Text(rules::closed(&ctx.app.game_config().pokemon)));
             }
-            Ok(Cast::Waiting(touch)) => bite(&ctx.app, user, &touch, rules::ALREADY).await,
-            Err(UseCaseError::Refused(refusal)) => Edit::Text(refusal.text().to_owned()),
-            Err(UseCaseError::Db(error)) => {
-                tracing::error!(?error, "a fishing cast failed");
-                Edit::Text(rules::FAILED.to_owned())
+            Err(error) => {
+                tracing::error!(?error, "reading the fishing rods failed");
+                return Ok(Edit::Text(rules::READ_FAILED.to_owned()));
             }
-        })
+        };
+        let Some(rod) = rod else {
+            return Ok(Edit::Text(rules::UNKNOWN_ROD.to_owned()));
+        };
+        cast_now(&ctx, user, rod).await
     })
 }
 

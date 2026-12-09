@@ -1,4 +1,4 @@
-//! `/echange` (`/pk echange` en v1, retour demandé par le mainteneur après la 2.0). Sans rien de ce
+//! `/pk echange` (comme en v1, retour demandé par le mainteneur après la 2.0). Sans rien de ce
 //! qu'on donne ni de ce qu'on demande : le brouillon privé, comme Centre › 🤝 Échanges. Avec : l'offre
 //! part directement, composée comme celle du site (mêmes contrôles), et son message se publie dans le
 //! salon. Chaque côté tient en une option remplie par l'autocomplétion : un Pokémon, un objet, ou des
@@ -15,7 +15,7 @@ use pcr_core::pokemon::{
         draft::{self as rules, Choice, command as text},
     },
 };
-use twilight_interactions::command::{CommandInputData, CommandModel, CreateCommand};
+use twilight_interactions::command::{CommandModel, CreateCommand};
 use twilight_model::{
     application::{
         command::CommandOptionChoice,
@@ -57,11 +57,8 @@ pub struct EchangeCommand {
     pub je_recois: Option<String>,
 }
 
-pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
+pub fn run(ctx: &Ctx, interaction: &Interaction, command: &EchangeCommand) -> Reply {
     let Some(author) = interaction.author_id() else {
-        return ui::ephemeral_text(EXPIRED).into();
-    };
-    let Ok(command) = EchangeCommand::from_interaction(CommandInputData::from(data.clone())) else {
         return ui::ephemeral_text(EXPIRED).into();
     };
     if command.membre.as_ref().is_some_and(|user| user.bot) {
@@ -75,7 +72,7 @@ pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
     if command.je_donne.is_none() && command.mon_individu.is_none() && command.je_recois.is_none() {
         return trades::open(ctx, user, to, channel);
     }
-    let composition = match read(&command, to, channel) {
+    let composition = match read(command, to, channel) {
         Ok(composition) => composition,
         Err(refusal) => return ui::ephemeral_text(refusal).into(),
     };

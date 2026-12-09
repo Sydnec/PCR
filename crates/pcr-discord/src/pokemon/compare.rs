@@ -75,6 +75,31 @@ pub fn user(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
     })
 }
 
+/// `/pk comparer [membre]` : la comparaison avec le membre, ou sans lui la liste de ceux avec qui
+/// échanger (celle du bouton des doublons).
+pub(crate) fn command(
+    ctx: &Ctx,
+    viewer: i64,
+    membre: Option<&twilight_model::user::User>,
+) -> Reply {
+    let Some(member) = membre else {
+        let button = Button::Partners {
+            keep: true,
+            page: 0,
+            nav: pcr_core::pokemon::dex::Nav::Open,
+        };
+        return lists::component(ctx, viewer, button);
+    };
+    let partner = crate::id(member.id.get());
+    if let Some(refusal) = rules::refusal(viewer, partner, member.bot) {
+        return ui::ephemeral_text(refusal).into();
+    }
+    let ctx = ctx.clone();
+    Reply::later(true, async move {
+        Ok(view(&ctx, viewer, partner, Choice::default(), true, 0).await)
+    })
+}
+
 /// L'échange en cours de choix : 0 de chaque côté, rien de choisi.
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct Choice {

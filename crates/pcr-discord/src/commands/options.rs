@@ -1,6 +1,6 @@
 //! Lire les options brutes d'une autocomplétion : Discord n'y joint pas le bloc `resolved`, et l'option
 //! en cours de saisie arrive « focalisée », que le modèle typé ne décode pas. On ne garde donc que les
-//! valeurs brutes, sous-commande dépliée.
+//! valeurs brutes, sous-commandes et groupe dépliés.
 
 use twilight_model::application::{
     command::{CommandOptionChoice, CommandOptionChoiceValue},
@@ -10,12 +10,29 @@ use twilight_model::application::{
 /// Le plus de propositions qu'une autocomplétion accepte.
 pub const MAX_CHOICES: usize = 25;
 
-/// Les options de la commande, ou de sa sous-commande.
+/// Les options de la sous-commande la plus profonde (`/pk revendre pokemon` : celles de `pokemon`).
 pub fn flat(data: &CommandData) -> &[CommandDataOption] {
-    match data.options.first().map(|option| &option.value) {
-        Some(CommandOptionValue::SubCommand(options)) => options,
-        _ => &data.options,
+    let mut options = data.options.as_slice();
+    while let Some(
+        CommandOptionValue::SubCommand(inner) | CommandOptionValue::SubCommandGroup(inner),
+    ) = options.first().map(|option| &option.value)
+    {
+        options = inner;
     }
+    options
+}
+
+/// Le nom de la première sous-commande ou du groupe (`/pk revendre pokemon` : `revendre`).
+pub fn subcommand(data: &CommandData) -> Option<&str> {
+    data.options
+        .first()
+        .filter(|option| {
+            matches!(
+                option.value,
+                CommandOptionValue::SubCommand(_) | CommandOptionValue::SubCommandGroup(_)
+            )
+        })
+        .map(|option| option.name.as_str())
 }
 
 /// L'option en cours de saisie : son nom et ce qui est tapé.

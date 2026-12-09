@@ -1,10 +1,10 @@
-//! `/evolution espece [individu]` (`/pk evolution` en v1, retour demandé par le mainteneur après la
+//! `/pk evolution espece [individu]` (comme en v1, retour demandé par le mainteneur après la
 //! 2.0) : l'écran ✨ Évoluer de la fiche, en privé. Sans individu, le bot désigne celui qui évolue ;
 //! l'écran le nomme, avec son retour à la fiche.
 
 use pcr_app::pokemon::evolution::command as cases;
 use pcr_core::pokemon::{evolution::command as text, species};
-use twilight_interactions::command::{CommandInputData, CommandModel, CreateCommand};
+use twilight_interactions::command::{CommandModel, CreateCommand};
 use twilight_model::application::{
     command::CommandOptionChoice,
     interaction::{Interaction, application_command::CommandData},
@@ -36,12 +36,8 @@ pub struct EvolutionCommand {
     pub individu: Option<String>,
 }
 
-pub fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Reply {
+pub fn run(ctx: &Ctx, interaction: &Interaction, command: EvolutionCommand) -> Reply {
     let Some(user) = interaction.author_id() else {
-        return ui::ephemeral_text(EXPIRED).into();
-    };
-    let Ok(command) = EvolutionCommand::from_interaction(CommandInputData::from(data.clone()))
-    else {
         return ui::ephemeral_text(EXPIRED).into();
     };
     let refuse = |said: &str| ui::ephemeral_text(pcr_core::pokemon::evolution::refused(said));
