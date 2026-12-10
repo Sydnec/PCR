@@ -65,6 +65,30 @@ pub fn species_evolving_with(config: &Pokemon, key: &str) -> BTreeSet<u16> {
         .unwrap_or_default()
 }
 
+/// Les espèces qui n'évoluent qu'avec un objet : chacune de leurs évolutions est donnée par un
+/// objet (Onix et le Catalyseur, Coquiperl et la Dent ou l'Écaille Océan). Évoli, Ortide, Têtarte
+/// ou Ramoloss évoluent aussi sans objet : ils n'en sont pas. C'est la cible de la Catalyseur Ball.
+pub fn item_only_evolvers(config: &Pokemon) -> BTreeSet<u16> {
+    let mut gated: BTreeMap<u16, BTreeSet<u16>> = BTreeMap::new();
+    for (_, item) in config.items.entries() {
+        if item.label.is_none() {
+            continue;
+        }
+        let targets = item.evolution.as_ref().and_then(|e| e.targets.as_ref());
+        for (from, to) in targets.into_iter().flatten() {
+            gated.entry(*from).or_default().insert(*to);
+        }
+    }
+    gated
+        .into_iter()
+        .filter(|(from, by_item)| {
+            species::get(*from)
+                .is_some_and(|species| species.evolves_into.iter().all(|to| by_item.contains(to)))
+        })
+        .map(|(from, _)| from)
+        .collect()
+}
+
 /// La cible d'une évolution par échange : Kadabra, Machopeur, Gravalanch et Spectrum. Les
 /// données marquent aussi six formes de 2ᵉ génération et deux de 3ᵉ, mais il leur faut un objet :
 /// c'est lui qui les donne, l'échange ne les fait pas évoluer. Le marqueur est sur la cible, la source se déduit.
@@ -232,6 +256,21 @@ mod tests {
             Some(&vec!["Roche Royale"])
         );
         assert!(species_evolving_with(&config, "catalyseur").contains(&95));
+    }
+
+    #[test]
+    fn only_item_gated_lineages_are_item_only_evolvers() {
+        let config = crate::config::GameConfig::default().pokemon;
+        let names: Vec<&str> = item_only_evolvers(&config)
+            .into_iter()
+            .filter_map(species::get)
+            .map(|s| s.name)
+            .collect();
+        // Barpau évolue par sacrifice ; Évoli, Ortide, Têtarte et Ramoloss aussi sans objet.
+        assert_eq!(
+            names,
+            ["Onix", "Hypocéan", "Insécateur", "Porygon", "Coquiperl"]
+        );
     }
 
     #[test]
