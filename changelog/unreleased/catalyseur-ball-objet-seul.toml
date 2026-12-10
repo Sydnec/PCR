@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Catalyseur Ball : tous les Pokémon qui n'évoluent qu'avec un objet"
+description = "La Catalyseur Ball donne son bonus ×4 à tout Pokémon qui n'évolue qu'avec un objet, et plus seulement à ceux du Catalyseur : Coquiperl en profite dès la 3ᵉ génération. Barpau et Évoli, qui évoluent aussi sans objet, n'en profitent pas."
+announce = true

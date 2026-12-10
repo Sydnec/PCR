@@ -312,7 +312,7 @@ pub fn shop(config: &Pokemon, generation: u8) -> Value {
                 "emoji": ball.emoji,
                 "image": items::image_url(Some(&ball.sprite)),
                 "price": ball.price,
-                "effect": shop::effect(config, ball),
+                "effect": shop::effect(config, ball, generation),
             }))
             .collect::<Vec<_>>(),
     })

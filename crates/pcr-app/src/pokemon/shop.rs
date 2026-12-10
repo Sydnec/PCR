@@ -48,19 +48,20 @@ pub async fn view(app: &App, user: i64) -> Result<View, DbError> {
     let held = units::counts(&mut conn, user, now.as_millisecond()).await?;
     let daily = shop::daily(&mut conn, user, &lottery::day(now)).await?;
     let specials = &config.capture.special_balls;
+    let generation = super::generation(app);
     Ok(View {
         balance,
         limit: specials.max_held,
         daily_limit: specials.daily_limit,
         resets_at: lottery::next_draw(now),
-        balls: throw::open_specials(config, super::generation(app))
+        balls: throw::open_specials(config, generation)
             .map(|(key, ball)| Ball {
                 key,
                 label: ball.label.clone(),
                 emoji: ball.emoji.clone(),
                 sprite: ball.sprite.clone(),
                 price: ball.price,
-                effect: rules::effect(config, ball),
+                effect: rules::effect(config, ball, generation),
                 held: held
                     .iter()
                     .find(|units| units.ball == key)
