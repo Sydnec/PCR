@@ -3,8 +3,11 @@
 
 use jiff::civil::Date;
 
+/// Le nombre de cases, du 1er au 24 décembre : autant de jours qu'une coupure peut faire rattraper.
+pub const DAYS: u16 = 24;
+
 /// La question de chaque jour, du 1er au 24 décembre.
-const QUESTIONS: [&str; 24] = [
+const QUESTIONS: [&str; DAYS as usize] = [
     "3 films que tu as vus cette année",
     "3 musiques que tu as beaucoup écoutées",
     "Les 3 personnes avec qui tu as le plus parlé",

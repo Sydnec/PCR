@@ -20,6 +20,7 @@ use crate::{
 /// Coupée sans salon du récap, ou désactivée.
 pub const JOB: Job = Job {
     name: "annual_recap",
+    catch_up_days: 0,
     schedule: |app| {
         let config = app.game_config();
         let recap = &config.annual_recap;

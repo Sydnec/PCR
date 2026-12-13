@@ -13,6 +13,7 @@ use crate::{
 /// La case du jour ; la tâche est quotidienne et vérifie sa date. Coupée sans salon de l'Avent.
 pub const JOB: Job = Job {
     name: "advent",
+    catch_up_days: advent::DAYS,
     schedule: |app| {
         app.instance
             .discord

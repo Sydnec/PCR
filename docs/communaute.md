@@ -58,7 +58,8 @@ erreur. Les heures sont celles de Paris.
   illisible n'empêche pas les saints de partir ; un site injoignable fait retenter le message (la v1
   le perdait). **`/cotd`** affiche le même message en privé.
 - **Calendrier de l'Avent** : du 1er au 24 décembre, à `advent.hour` (minuit), un fil par jour dans le
-  salon de l'Avent, avec sa question épinglée. Un bot arrêté à l'heure ouvre la case à son démarrage.
+  salon de l'Avent, avec sa question épinglée. Un bot arrêté à l'heure ouvre la case à son démarrage,
+  et après une coupure de plusieurs jours, il ouvre aussi les cases manquées, de la plus ancienne à la plus récente.
 
 ## Récap annuel
 
