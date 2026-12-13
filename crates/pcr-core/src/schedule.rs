@@ -4,7 +4,8 @@
 //! un jour, ou une année. Chaque période porte une clé (« 2026-11-26 », « 2026 ») : c'est elle que
 //! `job_runs` revendique, si bien qu'une échéance ne s'exécute jamais deux fois, et qu'une échéance
 //! manquée (bot arrêté à l'heure dite) se rattrape au démarrage, tant que sa période dure. Hors de sa
-//! période, elle est perdue : des vœux d'anniversaire envoyés le lendemain seraient faux. Une échéance
+//! période, elle est perdue (sauf pour une tâche qui le demande, voir [`Schedule::missed`]) : des vœux
+//! d'anniversaire envoyés le lendemain seraient faux. Une échéance
 //! annuelle se rattrape donc jusqu'au 31 décembre : c'est voulu pour le récap de l'année, qui reste
 //! valable en février ; une tâche qui ne vaut que le jour J est quotidienne et vérifie sa date.
 //!
@@ -60,6 +61,21 @@ impl Schedule {
         };
         let at = paris().to_timestamp(date.at(hour, minute, 0, 0)).ok()?;
         (now >= at).then_some((key, at))
+    }
+
+    /// Les clés des `days` périodes quotidiennes qui précèdent celle de `now`, de la plus ancienne à
+    /// la plus récente. Pour les tâches qui se rattrapent au-delà de leur jour (le calendrier de
+    /// l'Avent : une case manquée garde sa question) ; une échéance annuelle n'en a pas.
+    pub fn missed(self, now: Timestamp, days: u16) -> Vec<String> {
+        let Self::Daily { .. } = self else {
+            return Vec::new();
+        };
+        let today = paris_date(now);
+        (1..=i64::from(days))
+            .rev()
+            .filter_map(|back| today.checked_sub(jiff::Span::new().days(back)).ok())
+            .map(|date| date.to_string())
+            .collect()
     }
 }
 
@@ -128,5 +144,23 @@ mod tests {
             .is_valid()
         );
         assert!(Schedule::Daily { hour: 3, minute: 0 }.is_valid());
+    }
+
+    #[test]
+    fn missed_daily_periods_run_oldest_first_and_a_yearly_one_has_none() {
+        let advent = Schedule::Daily { hour: 0, minute: 0 };
+        // 0 h 30 à Paris le 3 janvier : la veille et l'avant-veille, à cheval sur l'année.
+        assert_eq!(
+            advent.missed(at("2026-01-02T23:30:00Z"), 2),
+            vec!["2026-01-01".to_owned(), "2026-01-02".to_owned()]
+        );
+        assert!(advent.missed(at("2026-01-02T23:30:00Z"), 0).is_empty());
+        let recap = Schedule::Yearly {
+            month: 12,
+            day: 31,
+            hour: 20,
+            minute: 0,
+        };
+        assert!(recap.missed(at("2026-12-31T20:00:00Z"), 5).is_empty());
     }
 }

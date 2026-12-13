@@ -57,6 +57,30 @@ pub async fn finish(db: &Db, job: &str, period: &str, now_ms: i64) -> Result<(),
     Ok(())
 }
 
+/// La plus ancienne période revendiquée par `job`, faite ou non. Un rattrapage ne remonte pas avant :
+/// les jours d'avant la v2 (ou d'avant le réglage du salon) ont été traités ailleurs, ou jamais.
+pub async fn first_period(db: &Db, job: &str) -> Result<Option<String>, DbError> {
+    Ok(sqlx::query_scalar!(
+        "SELECT MIN(period_key) AS \"first: String\" FROM job_runs WHERE job = ?",
+        job
+    )
+    .fetch_one(db.reader())
+    .await?)
+}
+
+/// Les périodes de `job` à partir de `since` (clés comparées comme du texte, ce que permettent les
+/// dates ISO) déjà terminées.
+pub async fn done_since(db: &Db, job: &str, since: &str) -> Result<Vec<String>, DbError> {
+    Ok(sqlx::query_scalar!(
+        "SELECT period_key FROM job_runs
+          WHERE job = ? AND period_key >= ? AND done_at IS NOT NULL",
+        job,
+        since
+    )
+    .fetch_all(db.reader())
+    .await?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

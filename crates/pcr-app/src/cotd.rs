@@ -45,6 +45,7 @@ pub async fn today(web: &dyn Web) -> Result<Option<String>, String> {
 /// Le message quotidien ; coupé sans salon des saints.
 pub const JOB: Job = Job {
     name: "cotd",
+    catch_up_days: 0,
     schedule: |app| {
         app.instance
             .discord
