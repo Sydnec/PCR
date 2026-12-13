@@ -7,7 +7,8 @@
 //! La boucle regarde régulièrement quelles échéances de la période en cours sont passées : au
 //! démarrage, une échéance manquée pendant l'arrêt part donc tout de suite, et une seule fois. Une
 //! tâche qui déclare `catch_up_days` rattrape aussi les jours précédents restés sans passage terminé
-//! (une coupure de plus d'un jour), du plus ancien au plus récent, puis le jour en cours. Les
+//! (une coupure de plus d'un jour), du plus ancien au plus récent, puis le jour en cours ; ce
+//! rattrapage se regarde au démarrage puis toutes les [`CATCH_UP_EVERY`], pas à chaque tour. Les
 //! balayages (fuites, rappels échus, réparation des messages) ne passent pas par ici : ils tournent
 //! en continu et l'état en base suffit à les rendre idempotents.
 
@@ -20,6 +21,9 @@ use crate::{App, outbox::Ports};
 
 /// Cadence de vérification : une échéance part au plus cette durée après son heure.
 const TICK: Duration = Duration::from_secs(30);
+/// Cadence du rattrapage des jours passés : une coupure se compte en heures, inutile de relire les
+/// passages à chaque tour.
+const CATCH_UP_EVERY: Duration = Duration::from_mins(15);
 /// Un passage revendiqué mais jamais terminé (arrêt brutal, erreur) se reprend après ce délai,
 /// multiplié par le nombre de tentatives.
 const LEASE_MS: i64 = 10 * 60 * 1000;
@@ -61,9 +65,14 @@ pub fn daily_at(hour: u32) -> Option<Schedule> {
 
 /// Exécute les échéances dues jusqu'à l'arrêt.
 pub async fn run(app: App, jobs: Vec<Job>, ports: Ports, mut shutdown: watch::Receiver<bool>) {
+    let mut last_catch_up: Option<tokio::time::Instant> = None;
     loop {
+        let catch_up = last_catch_up.is_none_or(|at| at.elapsed() >= CATCH_UP_EVERY);
+        if catch_up {
+            last_catch_up = Some(tokio::time::Instant::now());
+        }
         for job in &jobs {
-            run_due(&app, &ports, job).await;
+            run_due(&app, &ports, job, catch_up).await;
         }
         tokio::select! {
             () = tokio::time::sleep(TICK) => {}
@@ -72,7 +81,7 @@ pub async fn run(app: App, jobs: Vec<Job>, ports: Ports, mut shutdown: watch::Re
     }
 }
 
-async fn run_due(app: &App, ports: &Ports, job: &Job) {
+async fn run_due(app: &App, ports: &Ports, job: &Job, catch_up: bool) {
     let now = app.clock.now();
     let Some(schedule) = (job.schedule)(app).filter(|schedule| schedule.is_valid()) else {
         return;
@@ -80,8 +89,10 @@ async fn run_due(app: &App, ports: &Ports, job: &Job) {
     let Some((period, _)) = schedule.due(now) else {
         return;
     };
-    for missed in missed_periods(app, job, schedule.missed(now, job.catch_up_days)).await {
-        run_period(app, ports, job, missed).await;
+    if catch_up {
+        for missed in missed_periods(app, job, schedule.missed(now, job.catch_up_days)).await {
+            run_period(app, ports, job, missed).await;
+        }
     }
     run_period(app, ports, job, period).await;
 }
@@ -173,12 +184,12 @@ mod tests {
         };
 
         // Jamais passée : rien d'avant aujourd'hui (jours d'avant la mise en service).
-        run_due(&t.at("2026-12-02T11:00:00Z"), &ports, &job).await;
+        run_due(&t.at("2026-12-02T11:00:00Z"), &ports, &job, true).await;
         assert_eq!(opened().len(), 1);
         assert!(opened()[0].starts_with("Jour 2 "));
 
         // Coupure du 3 au 5 : le 3 et le 4 s'ouvrent, dans l'ordre, puis le 5.
-        run_due(&t.app, &ports, &job).await;
+        run_due(&t.app, &ports, &job, true).await;
         let days: Vec<String> = opened()
             .iter()
             .map(|name| name.split(" - ").next().unwrap_or_default().to_owned())
@@ -186,7 +197,7 @@ mod tests {
         assert_eq!(days, ["Jour 2", "Jour 3", "Jour 4", "Jour 5"]);
 
         // Une fois rattrapés, plus rien ne se rouvre.
-        run_due(&t.app, &ports, &job).await;
+        run_due(&t.app, &ports, &job, true).await;
         assert_eq!(opened().len(), 4);
         t.close().await;
     }
