@@ -56,7 +56,8 @@ Légende : `[x]` porté en v2 · `~~barré~~` abandonné volontairement (avec la
 - dates en heure de Paris (`/rappel`, `/week`, `/birthday list`) ; une date qui n'existe pas est
   refusée par `/week` (la v1 glissait le 31/02 au 3 mars) ;
 - un refus de `/rappel` se dit en privé (la v1 le publiait dans la réponse différée) ;
-- vœux, saints et case de l'Avent manqués pendant un arrêt partent au démarrage, le jour même ; un
+- vœux, saints et case de l'Avent manqués pendant un arrêt partent au démarrage, le jour même (les
+  cases de l'Avent des jours précédents aussi, après le premier passage connu) ; un
   envoi raté est retenté (la v1 perdait la journée) ; `/cotd` répond même quand le site est en panne ;
 - `/poll` sans option refuse au lieu de rester sans réponse ; au-delà de dix lignes, les sondages sont
   numérotés 🇦…🇯 (la v1 écrivait « undefined ») ;
@@ -419,7 +420,7 @@ traduction. Ceux des panneaux éphémères sont remplacés par les panneaux `pk:
 Tâches de calendrier : `pcr_app::jobs` (échéance quotidienne ou annuelle, rattrapée au démarrage tant que
 sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotentes par l'état en base.
 
-- [x] Calendrier de l'Avent (`ADVENT_CRON_TIMER`, 1er–24 décembre ; heure `advent.hour`, rattrapée au démarrage dans la journée)
+- [x] Calendrier de l'Avent (`ADVENT_CRON_TIMER`, 1er–24 décembre ; heure `advent.hour`, rattrapée au démarrage, jours manqués compris)
 - [x] Saints et fêtes du jour (`COTD_CRON_TIMER` ; heure `cotd.hour`, retentés si le site ne répond pas)
 - [x] Rappels échus envoyés en MP (chaque minute) ; purge des rappels envoyés depuis plus de 7 jours (`reminders.keepSentDays`)
 - [x] Fuite des Pokémon (chaque minute ; aussi celle d'un Pokémon dont le message a disparu, et l'échéance d'une apparition v1 qui n'en avait pas)

@@ -1,0 +1,4 @@
+type = "fix"
+name = "Cases de l'Avent rattrapées"
+description = "Après une coupure du bot de plus d'un jour, les cases du calendrier de l'Avent manquées s'ouvrent à son retour, dans l'ordre, avec leur question."
+announce = true

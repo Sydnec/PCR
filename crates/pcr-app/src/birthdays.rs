@@ -92,6 +92,7 @@ pub async fn upcoming(app: &App) -> Result<Vec<Upcoming>, DbError> {
 /// Les vœux du jour, à l'heure réglée ; coupés sans salon d'anniversaires.
 pub const JOB: Job = Job {
     name: "birthdays",
+    catch_up_days: 0,
     schedule: |app| {
         let config = app.game_config();
         (config.birthday.enabled && app.instance.discord.birthday_channel_id.is_some())
