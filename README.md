@@ -11,7 +11,7 @@ rappels, des anniversaires, et un site compagnon pour jouer depuis le navigateur
 - **Pokémon** : apparitions dans un salon, lancers de balls payés en points, shiny, œufs, pêche, safari,
   loterie, boutique, échanges, évolutions, vitrine. En 2.0, on joue depuis le **Centre Pokémon** et
   `/pokemon` au lieu de `/pk`. → [Documentation du jeu](docs/pokemon/README.md)
-- **Économie** : points gagnés en discutant, pot commun hebdomadaire, paris. → [Détails](docs/economie.md)
+- **Économie** : points gagnés en discutant, paris. → [Détails](docs/economie.md)
 - **Communauté** : `/poll`, `/week`, `/rappel`, `/birthday`, `/cotd`, `/ecaflip`, `/randomizabaise`, `/color`,
   `/safe-place`, calendrier de l'Avent, liens X et Instagram avec traduction. → [Détails](docs/communaute.md)
 - **Récap annuel** (nouveau en 2.0) : le 1er janvier, un bilan personnel en MP et un bilan du serveur.

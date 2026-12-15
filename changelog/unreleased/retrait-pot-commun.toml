@@ -1,0 +1,4 @@
+type = "chore"
+name = "Fin du pot commun"
+description = "Le pot commun hebdomadaire est supprimé : plus aucune part de ton solde n'est prélevée pour être redistribuée."
+announce = false

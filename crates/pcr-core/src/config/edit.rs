@@ -270,8 +270,8 @@ mod tests {
             "`0` est en dessous du minimum autorisé (1)."
         );
         assert_eq!(
-            refusal("redistribution.contributionPercent", "150"),
-            "`150` dépasse le maximum autorisé (100)."
+            refusal("cotd.hour", "24"),
+            "`24` dépasse le maximum autorisé (23)."
         );
         // Au-delà de la dernière génération des données.
         assert_eq!(
@@ -319,20 +319,23 @@ mod tests {
             ("pokemon.spawn.shinyOdds".to_owned(), json!(256)),
             // Disparu de la v2, hors bornes, ou d'un type que la relecture refuse.
             ("pokemon.fusion.points".to_owned(), json!(1)),
-            ("redistribution.contributionPercent".to_owned(), json!(50.5)),
-            ("redistribution.intervalHours".to_owned(), json!(0)),
+            // Le pot commun, retiré : une surcharge restée en base est écartée sans bloquer le reste.
+            ("redistribution.enabled".to_owned(), json!(false)),
+            ("cotd.hour".to_owned(), json!(20)),
+            ("annualRecap.hour".to_owned(), json!(24)),
             ("pokemon.starters.rewards".to_owned(), json!(["oops"])),
         ];
         let (config, tree, rejected) = build(&overrides);
         assert_eq!(config.pokemon.spawn.shiny_odds, 256);
-        assert!((config.redistribution.contribution_percent - 50.5).abs() < f64::EPSILON);
-        assert_eq!(config.redistribution.interval_hours, 168);
+        assert_eq!(config.cotd.hour, 20);
+        assert_eq!(config.annual_recap.hour, 12);
         assert_eq!(get(&tree, "pokemon.spawn.shinyOdds"), Some(&json!(256)));
         assert_eq!(
             rejected,
             [
                 "pokemon.fusion.points",
-                "redistribution.intervalHours",
+                "redistribution.enabled",
+                "annualRecap.hour",
                 "pokemon.starters.rewards"
             ]
         );

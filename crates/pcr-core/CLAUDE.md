@@ -7,10 +7,9 @@
 - `instance` : config non secrète d'une instance (IDs Discord, URL, écoute), lue depuis `instance.toml`.
 - `config` : `GameConfig`, déclarée par `section!` (clé v1, type, défaut v1) ; `v1_defaults.json` (écrit par la
   v1) prouve l'égalité des défauts. `edit` : chemins, conversion de saisie (textes v1), surcharges ;
-  `bounds` : bornes v1 ; `render` : affichage v1. Un réglage ajouté se déclare dans sa section (s'il est propre à la v2, l'exclure du test d'égalité v1).
+  `bounds` : bornes v1 ; `render` : affichage v1. Un réglage ajouté se déclare dans sa section (s'il est propre à la v2, l'exclure du test d'égalité v1 ; une branche v1 retirée va dans `V1_ONLY`).
 - `refusal::Refusal` : le texte d'un refus montré à un membre.
-- `format` : nombres à la française (U+202F). `points` (gain d'un message, délai de `/solde`),
-  `redistribution` (pot commun), `stats` (mots et emoji d'un message, découpés comme en v1), `bets`
+- `format` : nombres à la française (U+202F). `points` (gain d'un message, délai de `/solde`), `stats` (mots et emoji d'un message, découpés comme en v1), `bets`
   (`custom_id` des paris, gains au quotient exact, plus proche estimation, saisies, refus).
 - `ids` : codec `custom_id`, grammaire v1 `action|arg|…` ; chaque fonctionnalité y décode les siens.
 - Communauté : `reminders` (date en heure de Paris, bouton `rappel|`, `encodeURIComponent`), `birthdays`,

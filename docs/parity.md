@@ -382,7 +382,7 @@ Les règles ne changent pas ; `/pk` disparaît au profit du Centre Pokémon, de 
 - [x] `/admin config cle valeur` — Modifie un réglage du bot, appliqué immédiatement
 - [x] `/admin config-voir [cle]` — Affiche un réglage — ou une branche entière — et sa valeur par défaut
 - [x] `/admin poids [table]` — Convertit les poids de tirage en probabilités réelles (P4a : composants v2, un tableau se poursuit dans un bloc « suite » quand le message dépasse 4 000 caractères, au lieu d'un champ de 1 024)
-- [x] `/admin potcommun [simulation]` — Déclenche un pot commun immédiatement, ou simule le prochain (montants et taux au format français : « 2,5 % » au lieu de « 2.5 % »)
+- [x] ~~`/admin potcommun [simulation]`~~ — Retiré de la v2 avec le pot commun
 - [x] `/admin purge [lien] [nombre]` — Supprime des messages
 - [x] `/admin purge-membre id` — Supprime tous les messages d'un membre sur le serveur, bilan en MP
 - [x] `/admin pokespawn [espece] [shiny] [annonce] [ping]` — Déclenche l'apparition d'un Pokémon (événements) (voir les écarts des apparitions, section 2)
@@ -428,7 +428,7 @@ sa période dure). Balayages (chaque minute, chaque heure) : boucles idempotente
 - [x] Éclosion des œufs (chaque minute)
 - [x] Ouverture des générations + récap de saison (chaque minute ; P5h, voir les écarts de la section 2)
 - [x] Parc safari : balayage (toutes les 5 min) + tirage horaire (revendiqué par heure de Paris dans `job_runs`)
-- [x] Pot commun (échéance hebdomadaire, vérifiée chaque heure et au démarrage ; revendiquée dans la transaction du pot)
+- [x] ~~Pot commun~~ : retiré de la v2 (décembre 2026)
 - [x] Anniversaires (à `birthday.hour`, heure de Paris ; rattrapés au démarrage dans la journée)
 - [x] Au démarrage : message des rôles, annonce de version, nettoyage `voice_time` (à chaque connexion, avec les membres alors en vocal)
 - [x] **Nouveau** : bascule de la base de stats au 1er janvier (chaque compteur va au fichier de l'année de Paris où il a eu lieu)
@@ -561,7 +561,7 @@ Ningale), `pokemon.starters.choices.3`, les lignées 252, 255 et 258 de `starter
 - [x] `web` (4) : `sessionHours`, `writesPerMinute`, `accessDenialCacheSeconds`, `spawnRefreshSeconds` (+ `accessCacheSeconds`, nouvelle, P6a)
 - [x] `publicMessages` (4) : `retries`, `retryDelayMs`, `repairGraceSeconds`, `repairWindowHours`
 - [x] `links` (4) : `translation.enabled`, `translation.lookupTimeoutSeconds`, `translation.translateTimeoutSeconds`, `translation.maxTweets`
-- [x] `redistribution` (3) : `enabled`, `intervalHours`, `contributionPercent`
+- [x] ~~`redistribution` (3)~~ : retiré avec le pot commun (une surcharge restée en base est signalée et ignorée)
 - [x] `purgeMember` (3) : `concurrency`, `progressLogSeconds`, `rateLimitLogSeconds`
 - [x] `birthday` (3) : `enabled`, `hour`, `message`
 - [x] **Propres à la v2** : `reminders` (`maxDaysAhead`, `keepSentDays`), `week` (`maxDays`), `randomizabaise` (`shinyOdds`), `cotd` (`hour`), `advent` (`hour`)

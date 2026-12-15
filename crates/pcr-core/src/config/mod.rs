@@ -18,7 +18,7 @@ mod section;
 
 pub use community::{
     Advent, AnnualRecap, Birthday, Cotd, Links, MessagePoints, MessagePointsRules, PublicMessages,
-    PurgeMember, Randomizabaise, Redistribution, Reminders, Translation, Web, Week,
+    PurgeMember, Randomizabaise, Reminders, Translation, Web, Week,
 };
 pub use items::{Charm, EvolutionItem, Item, Items, Rod};
 pub use pokemon::{
@@ -39,7 +39,6 @@ section! {
         web "web": Web = Web::default(),
         public_messages "publicMessages": PublicMessages = PublicMessages::default(),
         links "links": Links = Links::default(),
-        redistribution "redistribution": Redistribution = Redistribution::default(),
         purge_member "purgeMember": PurgeMember = PurgeMember::default(),
         birthday "birthday": Birthday = Birthday::default(),
         /// Propres à la v2 (absents du `DEFAULTS` v1).
@@ -80,6 +79,11 @@ mod tests {
         "pokemon.items.ecaille_ocean",
         "pokemon.items.charme_chroma_3",
     ];
+    /// Les branches de la v1 que la v2 a retirées.
+    const V1_ONLY: &[&str] = &[
+        // Pot commun, retiré du jeu.
+        "redistribution",
+    ];
     /// Les lignées de starter que la v2 ajoute à `starterLines` (une liste : elles ne s'écartent pas
     /// par chemin comme les branches ci-dessus).
     const V2_STARTER_LINES: &[u64] = &[252, 255, 258];
@@ -101,7 +105,10 @@ mod tests {
 
     #[test]
     fn defaults_are_exactly_the_v1_defaults() {
-        let v1: Value = serde_json::from_str(V1_DEFAULTS).expect("v1 defaults");
+        let mut v1: Value = serde_json::from_str(V1_DEFAULTS).expect("v1 defaults");
+        for key in V1_ONLY {
+            v1.as_object_mut().expect("tree").remove(*key);
+        }
         let mut v2 = serde_json::to_value(GameConfig::default()).expect("serialize");
         for path in V2_ONLY {
             let (parent, key) = path.rsplit_once('.').unwrap_or(("", path));
