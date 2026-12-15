@@ -3,28 +3,25 @@
 //! qui apparaissent après son achat ; un dresseur n'en garde que `maxHeld` de chaque et n'en achète
 //! que `dailyLimit` de chaque par jour (celui de Paris en v2). Textes de la v1.
 
-use super::{items, lineage, species};
+use super::{lineage, species};
 use crate::{
     config::{Pokemon, SpecialBall},
     format, ids,
 };
 
 /// Ce que fait une ball spéciale, en une phrase lue dans son `bonus` : la boutique de Discord et
-/// celle du site disent la même chose, et suivent la config.
-pub fn effect(config: &Pokemon, ball: &SpecialBall) -> String {
+/// celle du site disent la même chose, et suivent la config. Seules les espèces des générations
+/// ouvertes sont nommées.
+pub fn effect(config: &Pokemon, ball: &SpecialBall, generation: u8) -> String {
     let times = format::decimal(ball.bonus.multiplier);
     let others = format::decimal(ball.multiplier);
     if ball.bonus.fished == Some(true) {
         return format!("×{times} sur les Pokémon pêchés, ×{others} sur les autres.");
     }
-    if let Some(key) = ball.bonus.item.as_deref() {
-        let item = items::get(config, key).map_or_else(
-            || "cet objet".to_owned(),
-            |item| format!("le {}", item.label),
-        );
-        let names: Vec<&str> = lineage::species_evolving_with(config, key)
+    if ball.bonus.item.is_some() {
+        let names: Vec<&str> = lineage::item_only_evolvers(config)
             .into_iter()
-            .filter_map(species::get)
+            .filter_map(|id| species::available(id, generation))
             .map(|species| species.name)
             .collect();
         let names = if names.is_empty() {
@@ -33,7 +30,7 @@ pub fn effect(config: &Pokemon, ball: &SpecialBall) -> String {
             format!(" ({})", names.join(", "))
         };
         return format!(
-            "×{times} sur les Pokémon qui évoluent avec {item}{names}, ×{others} sur les autres."
+            "×{times} sur les Pokémon qui n'évoluent qu'avec un objet{names}, ×{others} sur les autres."
         );
     }
     format!("Capture ×{others}.")
@@ -130,19 +127,24 @@ mod tests {
         let config = Pokemon::default();
         let balls = &config.capture.special_balls;
         assert_eq!(
-            effect(&config, &balls.appat),
+            effect(&config, &balls.appat, 2),
             "×3 sur les Pokémon pêchés, ×1 sur les autres."
         );
         assert_eq!(
-            effect(&config, &balls.catalyseur),
-            "×4 sur les Pokémon qui évoluent avec le Catalyseur (Onix, Hypocéan, Insécateur, \
+            effect(&config, &balls.catalyseur, 2),
+            "×4 sur les Pokémon qui n'évoluent qu'avec un objet (Onix, Hypocéan, Insécateur, \
              Porygon), ×1 sur les autres."
+        );
+        assert_eq!(
+            effect(&config, &balls.catalyseur, 3),
+            "×4 sur les Pokémon qui n'évoluent qu'avec un objet (Onix, Hypocéan, Insécateur, \
+             Porygon, Coquiperl), ×1 sur les autres."
         );
         let plain = SpecialBall {
             multiplier: 1.5,
             ..SpecialBall::default()
         };
-        assert_eq!(effect(&config, &plain), "Capture ×1,5.");
+        assert_eq!(effect(&config, &plain, 2), "Capture ×1,5.");
     }
 
     #[test]

@@ -219,6 +219,15 @@ fn a_special_ball_bonus_needs_its_condition() {
         special_ball_multiplier(&special.catalyseur, &config, false, 1),
         moon
     );
+    // Coquiperl n'évolue qu'avec la Dent ou l'Écaille Océan ; Barpau évolue par sacrifice.
+    assert_eq!(
+        special_ball_multiplier(&special.catalyseur, &config, false, 366),
+        moon * special.catalyseur.bonus.multiplier
+    );
+    assert_eq!(
+        special_ball_multiplier(&special.catalyseur, &config, false, 349),
+        moon
+    );
 }
 
 #[test]
