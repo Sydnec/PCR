@@ -1,12 +1,9 @@
 //! Bornes des réglages numériques, reprises de la v1.
 
 /// Bornes des réglages dont une faute de frappe ne se rattrape pas (reprises de la v1). Le type seul
-/// ne protège de rien : `contributionPercent: 50` est un nombre valide, et couperait en deux la
-/// fortune de tout le monde à l'échéance suivante, sans annonce ni retour possible.
+/// ne protège de rien : `cotd.hour: 25` est un entier valide, et le message ne partirait jamais.
 #[allow(clippy::cast_lossless)] // `f64::from` ne s'appelle pas dans une constante.
 pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
-    ("redistribution.contributionPercent", Some(0.0), Some(100.0)),
-    ("redistribution.intervalHours", Some(1.0), None),
     // Des heures de Paris ; 2 h, qui manque ou double au changement d'heure, part à 3 h.
     ("cotd.hour", Some(0.0), Some(23.0)),
     ("advent.hour", Some(0.0), Some(23.0)),

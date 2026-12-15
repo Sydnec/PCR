@@ -9,7 +9,6 @@ mod item;
 mod poids;
 mod points;
 mod pokespawn;
-mod potcommun;
 mod purge;
 pub mod purge_member;
 mod recap;
@@ -51,8 +50,6 @@ pub enum AdminCommand {
     Poids(poids::PoidsCommand),
     #[command(name = "pokespawn")]
     Pokespawn(pokespawn::PokespawnCommand),
-    #[command(name = "potcommun")]
-    Potcommun(potcommun::PotcommunCommand),
     #[command(name = "purge")]
     Purge(purge::PurgeCommand),
     #[command(name = "recap-annuel")]
@@ -94,7 +91,6 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
         Ok(AdminCommand::ConfigVoir(command)) => config::view(ctx, &command).into(),
         Ok(AdminCommand::Poids(command)) => poids::run(ctx, &command),
         Ok(AdminCommand::Pokespawn(command)) => pokespawn::run(ctx, command, admin.get()),
-        Ok(AdminCommand::Potcommun(command)) => potcommun::run(ctx, &command, admin.get()),
         Ok(AdminCommand::Purge(command)) => purge::run(ctx, interaction, command, admin.get()),
         Ok(AdminCommand::PurgeMembre(command)) => purge_member::run(ctx, command, admin.get()),
         Ok(AdminCommand::Restart(_)) => restart::run(ctx, admin.get()),

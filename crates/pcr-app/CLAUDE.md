@@ -73,8 +73,7 @@
   `draw`), `pokemon::season` (`announce_generations`, `publish` : ligne revendiquée puis `posted_at` et
   message `season_recap` dans une transaction ; `compute`, une lecture par rubrique ; `preview` ; `run`
   chaque minute), `pokemon::images` (vitrine et `/zarbi` : PNG, cache `App::sprites`, `Web::bytes`).
-- Points : `points` (gain d'un message, `/solde`, classement, `/admin points`), `redistribution` (pot
-  commun : boucle horaire `run`, lancée par `pcr-discord`). Paris : `bets` (création, `stake`, `resolve`…,
+- Points : `points` (gain d'un message, `/solde`, classement, `/admin points`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).
 - Un compteur « record » (`Counter::combine`, ex. `BetMaxWin`) garde le maximum au lieu d'additionner, dans
   le tampon comme en base. `Stats::bet_stats` vide le tampon avant de lire l'année en cours.

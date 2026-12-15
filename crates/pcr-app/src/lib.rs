@@ -24,7 +24,6 @@ pub mod public_messages;
 pub mod randomizabaise;
 pub mod reactions;
 pub mod recap;
-pub mod redistribution;
 pub mod reminders;
 pub mod site;
 pub mod stats;

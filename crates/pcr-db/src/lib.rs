@@ -19,7 +19,6 @@ pub mod points;
 pub mod pokemon;
 mod pool;
 pub mod public_messages;
-pub mod redistribution;
 pub mod reminders;
 pub mod stats;
 pub mod web_sessions;

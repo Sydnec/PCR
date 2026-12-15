@@ -1,14 +1,16 @@
-//! Les membres porteurs d'un rôle : le pot commun (rôle par défaut) et les distributions de
+//! Les membres porteurs d'un rôle : `/randomizabaise` (rôle par défaut) et les distributions de
 //! `/admin points` sur un rôle.
 //!
 //! La liste vient de Discord par le port [`MembersPort`] (implémenté par `pcr-discord`), toujours en
 //! entier : un cache partiel ne servirait qu'une partie du serveur, sans le dire. Le tri se fait ici.
 //! Les bots sont exclus : ils ne gagnent aucun point, et toucheraient pourtant leur part de chaque
-//! pot sans jamais la dépenser.
+//! distribution sans jamais la dépenser.
 
 use std::{future::Future, pin::Pin};
 
 use pcr_core::refusal::Refusal;
+
+use crate::App;
 
 /// Un membre du serveur, tel que le tri en a besoin.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,6 +97,28 @@ pub fn role_members(
         )));
     }
     Ok(RoleMembers { role_name, members })
+}
+
+/// Les membres du rôle par défaut, lus sur Discord : `Err` pour une panne passagère, un refus si le
+/// rôle manque ou que personne ne le porte.
+pub async fn default_members(
+    app: &App,
+    port: &dyn MembersPort,
+) -> Result<Result<RoleMembers, Refusal>, String> {
+    let Some(role) = app.instance.discord.default_role_id else {
+        return Ok(Err(missing(Wanted::Default)));
+    };
+    let roster = port.roster(i64_id(role)).await?;
+    Ok(role_members(
+        &roster,
+        i64_id(role),
+        i64_id(app.instance.discord.guild_id),
+        Wanted::Default,
+    ))
+}
+
+fn i64_id(id: u64) -> i64 {
+    i64::try_from(id).unwrap_or(i64::MAX)
 }
 
 #[cfg(test)]
