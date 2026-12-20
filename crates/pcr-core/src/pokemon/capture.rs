@@ -49,7 +49,9 @@ pub fn probabilities_by_ball(capture: &Capture, catch_rate: u32) -> Vec<BallChan
 }
 
 /// Le multiplicateur d'une ball spéciale face à cette apparition : celui de son bonus quand la
-/// condition est remplie (le Pokémon vient d'une pêche, ou son espèce évolue grâce à l'objet).
+/// condition est remplie (le Pokémon vient d'une pêche, ou son espèce n'évolue qu'avec un objet).
+/// Le bonus `item` nomme l'objet qui a donné son nom à la ball, mais la règle vaut pour toute espèce
+/// dont chaque évolution demande un objet : Coquiperl compte autant qu'Onix, pas Évoli.
 pub fn special_ball_multiplier(
     ball: &SpecialBall,
     config: &Pokemon,
@@ -58,10 +60,7 @@ pub fn special_ball_multiplier(
 ) -> f64 {
     let bonus = &ball.bonus;
     let met = (bonus.fished == Some(true) && fished)
-        || bonus
-            .item
-            .as_deref()
-            .is_some_and(|item| lineage::species_evolving_with(config, item).contains(&species));
+        || (bonus.item.is_some() && lineage::item_only_evolvers(config).contains(&species));
     if met {
         ball.multiplier * bonus.multiplier
     } else {
