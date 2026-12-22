@@ -70,7 +70,7 @@ fn a_draw_is_distinct_playable_and_never_repeats_a_reward() {
                 assert!(quests[..index].iter().all(|other| other.kind != quest.kind));
                 assert_eq!(quest.kind == Kind::Typed, quest.param.is_some());
                 assert_eq!(Kind::from_key(quest.kind.key()), Some(quest.kind));
-                // Le bonus de la semaine n'a qu'un lot.
+                // Le bonus rare de la semaine n'a qu'un lot.
                 if (scope, quest.kind) != (Scope::Week, Kind::Bonus) {
                     assert!(
                         last.iter()
@@ -82,6 +82,28 @@ fn a_draw_is_distinct_playable_and_never_repeats_a_reward() {
             }
         }
     }
+}
+
+/// Le Ticket Safari est rare : jamais promis, seulement au bonus de la semaine, au taux réglé.
+#[test]
+fn a_safari_ticket_is_a_rare_weekly_bonus() {
+    let mut config = Pokemon::default();
+    let mut rng = StdRng::seed_from_u64(2);
+    let mut tickets = |config: &Pokemon, scope| {
+        (0..4000)
+            .flat_map(|_| draw(config, GENERATION, scope, &[], &mut rng))
+            .filter(|quest| quest.reward.iter().any(|(key, _)| key == "ticket_safari"))
+            .inspect(|quest| assert_eq!(quest.kind, Kind::Bonus))
+            .count()
+    };
+    assert_eq!(tickets(&config, Scope::Day), 0);
+    let weekly = tickets(&config, Scope::Week);
+    assert!(
+        (140..=260).contains(&weekly),
+        "{weekly} sur 4000 (200 attendus)"
+    );
+    config.quests.weekly.rare_bonus_chance = 0.0;
+    assert_eq!(tickets(&config, Scope::Week), 0);
 }
 
 /// En 1ʳᵉ génération, ni pêche ni œuf, et aucune récompense d'une génération fermée.

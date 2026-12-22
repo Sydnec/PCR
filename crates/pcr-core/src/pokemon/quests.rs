@@ -262,7 +262,11 @@ pub fn draw(
 ) -> Vec<Quest> {
     let (count, bonus) = match scope {
         Scope::Day => (config.quests.daily.count, config.quests.daily.bonus),
-        Scope::Week => (config.quests.weekly.count, config.quests.weekly.bonus),
+        Scope::Week => {
+            let weekly = &config.quests.weekly;
+            let rare = rng.random::<f64>() < weekly.rare_bonus_chance;
+            (weekly.count, if rare { Tier::Rare } else { weekly.bonus })
+        }
     };
     let last = |kind: Kind| {
         last.iter()

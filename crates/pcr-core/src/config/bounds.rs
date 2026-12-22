@@ -84,6 +84,12 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     // Une ligne par quête dans un panneau que Discord plafonne à 4 000 caractères.
     ("pokemon.quests.daily.count", Some(0.0), Some(6.0)),
     ("pokemon.quests.weekly.count", Some(0.0), Some(7.0)),
+    // Une probabilité.
+    (
+        "pokemon.quests.weekly.rareBonusChance",
+        Some(0.0),
+        Some(1.0),
+    ),
     // Une part des apparitions : au-delà d'une sur deux, aucun type ne sortirait jamais.
     ("pokemon.quests.minTypeShare", Some(0.0), Some(0.5)),
     // Une chance sur `odds` : à 0, tout deviendrait shiny.

@@ -33,7 +33,7 @@ Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aven
 | Capturer 2 nouvelles espèces, ou un shiny | difficile |
 | Capturer un Pokémon rare ou mieux | difficile |
 | Faire éclore un œuf (dès la 2ᵉ génération) | difficile |
-| Bonus : les deux | bonus |
+| Bonus : les deux | difficile, ou rare (5 % des semaines) |
 
 | Palier | Valeur | Un lot parmi |
 |---|---|---|
@@ -41,7 +41,10 @@ Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aven
 | moyen | ~400 | 1 Hyper Ball ; 2 Super Balls ; 1 Super Bonbon et 1 Poké Ball |
 | hebdo | ~1 000 | 2 Hyper Balls et 1 Super Ball ; 3 Super Bonbons ; 5 Super Balls |
 | difficile | ~1 700 à 2 000 | 5 Hyper Balls ; 1 objet d'évolution et 3 Hyper Balls ; 6 Super Bonbons |
-| bonus | une entrée du parc | 1 Ticket Safari |
+| rare | une entrée du parc | 1 Ticket Safari |
+
+Le **Ticket Safari** est rare : une semaine sur vingt en moyenne (`weekly.rareBonusChance`), il remplace le
+lot du bonus. Le tirage vaut pour tout le monde et s'affiche dès le lundi.
 
 Une capture compte au salon, à la pêche comme au parc safari ; un Pokémon échangé, éclos ou évolué n'en
 est pas une. Seuls les types assez fréquents dans le salon sont demandés (`minTypeShare`).

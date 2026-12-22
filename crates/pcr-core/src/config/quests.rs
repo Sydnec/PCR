@@ -21,9 +21,9 @@ pub enum Tier {
     Weekly,
     #[serde(rename = "difficile")]
     Hard,
-    /// Toutes les quêtes de la semaine.
-    #[serde(rename = "bonus")]
-    Bonus,
+    /// Le Ticket Safari : rarement, à la place du bonus de la semaine (`rareBonusChance`).
+    #[serde(rename = "rare")]
+    Rare,
 }
 
 /// Un lot : clé d'objet du catalogue ou de ball de la boutique → quantité. La clé « evolution » vaut
@@ -82,7 +82,9 @@ section! {
 section! {
     pub struct WeeklyQuests {
         count "count": u32 = 2,
-        bonus "bonus": Tier = Tier::Bonus,
+        bonus "bonus": Tier = Tier::Hard,
+        /// La chance que le bonus de la semaine soit un lot « rare », tirée une fois pour tous.
+        rare_bonus_chance "rareBonusChance": f64 = 0.05,
         captures "captures": QuestRule = QuestRule::new(15, Tier::Weekly),
         lay "lay": QuestRule = QuestRule::new(1, Tier::Weekly),
         daily_quests "dailyQuests": QuestRule = QuestRule::new(5, Tier::Weekly),
@@ -117,7 +119,7 @@ section! {
             lot(&[("evolution", 1), ("ball_hyper", 3)]),
             lot(&[("super_bonbon", 6)]),
         ],
-        bonus "bonus": Vec<Lot> = vec![lot(&[("ticket_safari", 1)])],
+        rare "rare": Vec<Lot> = vec![lot(&[("ticket_safari", 1)])],
     }
 }
 
@@ -128,7 +130,7 @@ impl QuestLots {
             Tier::Medium => &self.medium,
             Tier::Weekly => &self.weekly,
             Tier::Hard => &self.hard,
-            Tier::Bonus => &self.bonus,
+            Tier::Rare => &self.rare,
         }
     }
 }
