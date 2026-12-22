@@ -109,6 +109,14 @@ pub struct Plan {
     pub traded: bool,
 }
 
+impl Plan {
+    /// `helper` vaut d'être proposé à côté de ce plan. Quand l'évolution est déjà gratuite, un objet
+    /// ne ferait que la rendre payante, sauf s'il donne une autre forme.
+    pub fn admits(&self, helper: &Helper) -> bool {
+        !self.traded || helper.target.is_some()
+    }
+}
+
 /// Une évolution impossible : le refus, et les objets qui l'ouvriraient (« n'évolue qu'avec »).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Blocked {

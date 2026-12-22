@@ -184,6 +184,7 @@ export function evolutionBar({ ctx, item, species, bar, confirmRow, done, relock
       evolveOk.disabled = false;
       return;
     }
+    // Reçu en échange : l'API le dit, et la bande explique pourquoi c'est gratuit.
     cost.textContent =
       (item.locked ? "Il est verrouillé : il évoluera quand même. " : "") +
       `Devient ${into}. Il faut ${data.required} ${species.name}, shiny ou non : ` +
@@ -192,7 +193,9 @@ export function evolutionBar({ ctx, item, species, bar, confirmRow, done, relock
       (aide
         ? `, et ${aide.quantity}× ${aide.label} ${aide.quantity > 1 ? "partent" : "part"}`
         : "") +
-      (data.points > 0 ? `. Coût : ${fmt(data.points)} pts.` : ". Gratuit.");
+      (data.points > 0
+        ? `. Coût : ${fmt(data.points)} pts.`
+        : `. Gratuit${data.traded ? " : reçu en échange" : ""}.`);
     evolveOk.disabled = false;
   }
 

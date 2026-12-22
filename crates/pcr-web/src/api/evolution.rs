@@ -31,7 +31,8 @@ pub struct Wanted {
     #[serde(rename = "targetId")]
     target_id: Option<String>,
     helper: Option<String>,
-    /// L'individu de la fiche : dit si Métamorph peut combler les sacrifices qui lui manquent.
+    /// L'individu de la fiche : dit si son évolution est gratuite (reçu en échange) et si Métamorph
+    /// peut combler les sacrifices qui lui manquent.
     #[serde(rename = "pokemonId")]
     pokemon_id: Option<String>,
 }
@@ -60,10 +61,36 @@ pub async fn plan(
             .map(|rows| rows.into_iter().collect()),
         None => None,
     };
+    let chosen = wanted
+        .target_id
+        // Illisible, comme `NaN` en v1 : aucun choix.
+        .and_then(|raw| raw.parse::<u16>().ok());
+    let helper = wanted.helper.filter(|key| !key.is_empty());
+    // Une lecture ratée remonte : sans l'individu, on annoncerait un prix à une évolution gratuite.
+    // Il a pu évoluer depuis Discord entre-temps : le coût affiché reste alors celui de l'espèce.
+    let view = match member
+        .as_ref()
+        .zip(wanted.pokemon_id.and_then(|raw| raw.parse::<i64>().ok()))
+    {
+        Some((member, id)) => Some(evolve::view(&site.app, member.id, id).await?)
+            .filter(|view| view.species.id == species.id),
+        None => None,
+    };
+    let plan = evolution::plan(
+        pokemon,
+        generation,
+        species,
+        chosen,
+        helper.as_deref(),
+        view.as_ref().is_some_and(|view| view.traded),
+    );
     let helpers: Vec<Value> = evolution::helpers(pokemon, generation, species)
         .iter()
         .filter_map(|item| {
             let helper = evolution::helper(pokemon, item.key, species).ok()?;
+            if plan.as_ref().is_ok_and(|plan| !plan.admits(&helper)) {
+                return None;
+            }
             Some(json!({
                 "key": item.key,
                 "label": item.label,
@@ -76,23 +103,7 @@ pub async fn plan(
             }))
         })
         .collect();
-    let chosen = wanted
-        .target_id
-        // Illisible, comme `NaN` en v1 : aucun choix.
-        .and_then(|raw| raw.parse::<u16>().ok());
-    let helper = wanted.helper.filter(|key| !key.is_empty());
-    let individual = member
-        .as_ref()
-        .zip(wanted.pokemon_id.and_then(|raw| raw.parse::<i64>().ok()));
-    let plan = evolution::plan(
-        pokemon,
-        generation,
-        species,
-        chosen,
-        helper.as_deref(),
-        false,
-    )
-    .map_err(|blocked| {
+    let plan = plan.map_err(|blocked| {
         let mut error = ApiError::refused(blocked.text);
         if !blocked.needs.is_empty() {
             error.details = Map::from_iter([
@@ -109,37 +120,29 @@ pub async fn plan(
         "sacrifices": plan.sacrifices,
         "required": plan.required,
         "points": plan.points,
+        "traded": plan.traded,
         "helper": plan.helper.map(|helper| json!({ "key": helper.key, "quantity": helper.quantity })),
         "helpers": helpers,
-        "ditto": match (individual, helper) {
-            (Some((member, pokemon)), None) => ditto_way(&site, member.id, pokemon, species, &plan).await,
+        "ditto": match (view, helper) {
+            (Some(view), None) => ditto_way(pokemon, &view, &plan),
             _ => Value::Null,
         },
     })))
 }
 
-/// Métamorph en renfort pour l'individu `pokemon`, comme la fiche de Discord le propose : seulement
-/// quand ses exemplaires ne suffisent pas. Une lecture ratée omet la proposition.
-async fn ditto_way(
-    site: &Site,
-    user: i64,
-    pokemon: i64,
-    species: &species::Species,
+/// Métamorph en renfort pour l'individu de `view`, comme la fiche de Discord le propose : seulement
+/// quand ses exemplaires ne suffisent pas.
+fn ditto_way(
+    config: &pcr_core::config::Pokemon,
+    view: &evolve::View,
     plan: &evolution::Plan,
 ) -> Value {
-    let Ok(view) = evolve::view(&site.app, user, pokemon).await else {
-        return Value::Null;
-    };
-    let config = site.app.game_config();
     let (Some(ditto), Some(fill)) = (
         species::ditto(view.generation),
-        evolution::ditto_fill(&config.pokemon, plan, &view.stock),
+        evolution::ditto_fill(config, plan, &view.stock),
     ) else {
         return Value::Null;
     };
-    if view.species.id != species.id {
-        return Value::Null;
-    }
     let stock = view.stock;
     json!({
         "key": Helper::Ditto.code(),
@@ -147,7 +150,7 @@ async fn ditto_way(
         "dittos": fill.dittos,
         "held": stock.dittos,
         "text": evolution::ditto_line(
-            species.name,
+            view.species.name,
             fill.dittos,
             &evolution::shiny_note(fill.dittos, stock.ditto_free_normal),
             fill.missing,
