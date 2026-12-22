@@ -1,4 +1,0 @@
-type = "fix"
-name = "Évolution après un échange : le bon coût affiché"
-description = "Sur le site, un Pokémon reçu en échange qui évolue gratuitement (Kadabra, Machopeur, Gravalanch, Spectrum) n'affiche plus un prix en points ni des sacrifices. Ni le site ni Discord ne proposent plus d'objet qui rendrait cette évolution payante."
-announce = true
