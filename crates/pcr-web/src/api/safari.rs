@@ -270,7 +270,6 @@ pub async fn action(
         played.outcome,
         &played.target.name(),
         &config.pokemon.safari,
-        played.visit.finished(site.app.clock.now().as_millisecond()),
     );
     Ok(Json(json!({
         "outcome": played.outcome.key(),

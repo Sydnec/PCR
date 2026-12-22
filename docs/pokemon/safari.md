@@ -13,8 +13,7 @@ visite. C'est le seul contenu Pokémon où les actions ne coûtent rien.
 - **Une visite par dresseur**, et tout se passe en message privé : le bouton est public, la partie
   ne l'est pas.
 - **25 actions**, gratuites, à répartir entre trois gestes :
-  - 🟢 **Safari Ball** (×1,5) — tenter la capture. Un raté peut faire détaler le Pokémon ;
-    sinon, le message dit qu'il est toujours là.
+  - 🟢 **Safari Ball** (×1,5) — tenter la capture. Un raté peut faire détaler le Pokémon.
   - 🍎 **Appâter** — ×2 sur les chances de capture, cumulable jusqu'à ×4 : deux appâts atteignent le
     plafond, le bouton se ferme ensuite plutôt que de laisser gaspiller une action. **Mais la baie
     le met sur ses gardes** : sa chance de détaler passe de 5 % à 8 % puis 11 %. Le chiffre affiché

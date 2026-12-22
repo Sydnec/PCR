@@ -172,16 +172,3 @@ fn the_pokedex_line_tells_what_the_encounter_brings() {
         "🆕 Shiny inédit, et l'espèce lui manque !"
     );
 }
-
-#[test]
-fn a_miss_says_the_same_pokemon_stays_unless_the_visit_is_over() {
-    let safari = config().safari;
-    assert_eq!(
-        text::outcome_line(Outcome::Miss, "Marill", &safari, false),
-        "❌ Raté ! Ta Safari Ball n'a pas suffi, mais **Marill** est toujours là !"
-    );
-    assert_eq!(
-        text::outcome_line(Outcome::Miss, "Marill", &safari, true),
-        "❌ Raté ! **Marill** s'est dégagé de ta Safari Ball."
-    );
-}

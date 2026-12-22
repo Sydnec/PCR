@@ -232,17 +232,11 @@ pub fn park_opened(park: i64, target: Option<&str>, paused: bool, resumed: bool)
 // ---------------------- La visite ----------------------
 
 /// Le récit de la dernière action, en tête de la rencontre : la seule trace qu'en garde le joueur.
-/// Après un raté, on dit que c'est le même Pokémon : l'écran se redessine à l'identique et passait
-/// pour une nouvelle rencontre. `finished` : la visite s'arrête là, il n'y a plus rien à retenter.
-pub fn outcome_line(outcome: Outcome, name: &str, safari: &Safari, finished: bool) -> String {
+pub fn outcome_line(outcome: Outcome, name: &str, safari: &Safari) -> String {
     match outcome {
         Outcome::Catch => format!("🎉 **{name}** est capturé ! Il rejoint ton Pokédex."),
-        Outcome::Miss if finished => format!(
-            "❌ Raté ! **{name}** s'est dégagé de ta {}.",
-            safari.ball.label
-        ),
         Outcome::Miss => format!(
-            "❌ Raté ! Ta {} n'a pas suffi, mais **{name}** est toujours là !",
+            "❌ Raté ! **{name}** s'est dégagé de ta {}.",
             safari.ball.label
         ),
         Outcome::MissFled => format!("❌ Raté — et **{name}** en a profité pour détaler !"),
