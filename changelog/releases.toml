@@ -3,6 +3,16 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.3.1"
+date = "2026-12-22"
+
+[[release.entry]]
+type = "feature"
+name = "Les quêtes annoncées chaque matin"
+description = "À 9 h, les quêtes du jour s'affichent dans le salon des apparitions, avec leurs récompenses, et celles de la semaine le lundi. Le bouton « Mes quêtes » ouvre les tiennes. Personne n'est appelé."
+announce = true
+
+[[release]]
 version = "2.3.0"
 date = "2026-12-22"
 

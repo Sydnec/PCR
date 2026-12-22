@@ -25,6 +25,10 @@ use rand::Rng;
 use super::items;
 use crate::{App, error::UseCaseError};
 
+mod announce;
+
+pub use announce::{DAILY_JOB, WEEKLY_JOB};
+
 /// La source d'une récompense dans le journal des objets.
 const SOURCE: &str = "quete";
 

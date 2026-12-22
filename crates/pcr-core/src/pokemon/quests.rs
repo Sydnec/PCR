@@ -22,7 +22,9 @@ mod period;
 mod text;
 
 pub use period::{Period, Scope};
-pub use text::{CLOSED, FAILED, LATE, NOTHING, TITLE, reminder, reward_text, text};
+pub use text::{
+    CLOSED, FAILED, LATE, NOTHING, OPEN, TITLE, announcement, reminder, reward_text, text,
+};
 
 /// La clé d'un lot qui vaut un objet d'évolution au hasard, parmi ceux des générations ouvertes.
 pub const EVOLUTION: &str = "evolution";

@@ -49,6 +49,8 @@ pub fn all() -> Vec<Job> {
         crate::cotd::JOB,
         crate::advent::JOB,
         crate::recap::JOB,
+        crate::pokemon::quests::WEEKLY_JOB,
+        crate::pokemon::quests::DAILY_JOB,
     ]
 }
 
@@ -61,6 +63,14 @@ pub fn daily_at(hour: u32) -> Option<Schedule> {
         minute: 0,
     };
     schedule.is_valid().then_some(schedule)
+}
+
+/// Chaque lundi à `hour` heures, aux mêmes règles que [`daily_at`].
+pub fn weekly_at(hour: u32) -> Option<Schedule> {
+    let Schedule::Daily { hour, minute } = daily_at(hour)? else {
+        return None;
+    };
+    Some(Schedule::Weekly { hour, minute })
 }
 
 /// Exécute les échéances dues jusqu'à l'arrêt.
