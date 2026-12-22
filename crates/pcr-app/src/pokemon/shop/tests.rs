@@ -29,7 +29,7 @@ fn refusal(result: Result<Bought, UseCaseError>) -> String {
 async fn the_third_generation_raises_the_price_shown_and_paid() {
     let t = TestApp::new("shop-inflation", NOW).await;
     credit(&t, 1000).await;
-    for (now, price) in [("2026-12-31T22:59:59Z", 230), ("2026-12-31T23:00:00Z", 250)] {
+    for (now, price) in [("2026-12-31T22:59:59Z", 230), ("2026-12-31T23:00:00Z", 300)] {
         let app = t.at(now);
         let shown = view(&app, ASH).await.expect("view");
         assert_eq!(shown.balls[0].price, price);

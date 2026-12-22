@@ -77,7 +77,7 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
         Some(1.0),
         Some(60.0),
     ),
-    // « 10 » pour 10 % multiplierait les prix par onze.
+    // « 30 » pour 30 % multiplierait les prix par trente et un.
     ("pokemon.inflation.rates.3", Some(0.0), Some(1.0)),
     ("pokemon.inflation.safariRates.3", Some(0.0), Some(1.0)),
     ("pokemon.inflation.roundTo", Some(1.0), Some(1000.0)),

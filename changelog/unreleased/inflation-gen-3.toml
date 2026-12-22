@@ -1,4 +1,4 @@
 type = "enhancement"
 name = "Les prix montent avec la 3e génération"
-description = "Dès l'ouverture de la 3e génération, le 1er janvier 2027 à minuit, les balls et la pêche coûtent 10 % de plus, et l'entrée du parc safari passe à 6 000 points. La Master Ball, les évolutions et tes gains (messages, reventes) ne changent pas."
+description = "Dès l'ouverture de la 3e génération, le 1er janvier 2027 à minuit, les balls et la pêche coûtent 30 % de plus, et l'entrée du parc safari passe à 7 000 points. La Master Ball, les évolutions et tes gains (messages, reventes) ne changent pas."
 announce = true

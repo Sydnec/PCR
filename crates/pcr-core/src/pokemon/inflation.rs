@@ -82,8 +82,8 @@ mod tests {
 
         let mut inflated = apply(&base, 3);
         let prices: Vec<u32> = prices_mut(&mut inflated).into_iter().map(|p| *p).collect();
-        assert_eq!(prices, [110, 220, 440, 250, 330, 110, 110, 110]);
-        assert_eq!(inflated.safari.entry_price, 6000);
+        assert_eq!(prices, [130, 260, 520, 300, 390, 130, 130, 130]);
+        assert_eq!(inflated.safari.entry_price, 7000);
 
         // Ces prix remis à ceux de départ, tout le reste (Master Ball, évolutions, reventes) est
         // identique.

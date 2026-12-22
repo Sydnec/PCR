@@ -336,7 +336,7 @@ ouvrir tout de suite). Ce qu'elle change :
 - **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).
 - **Zarbi** gagne « ! » et « ? » (28 formes).
 - **Un Charme Chroma de 3ᵉ génération**.
-- **Balls et pêche coûtent 10 % de plus, le parc safari 6 000 points**, sans que les gains bougent
+- **Balls et pêche coûtent 30 % de plus, le parc safari 7 000 points**, sans que les gains bougent
   (voir [Inflation](../economie.md#inflation)).
 - **Les nouvelles espèces sortent plus souvent** : ×4 par rapport à la 1ʳᵉ (`spawn.generationBoost`
   au carré), soit environ 61 % des apparitions.

@@ -9,7 +9,7 @@
 | 🎣 Appât Ball | 230 points | capture ×3 sur un Pokémon **pêché**, ×1 sur les autres |
 | ⚙️ Catalyseur Ball | 300 points | capture ×4 sur les Pokémon qui n'évoluent qu'avec un objet (Onix, Hypocéan, Insécateur, Porygon, et Coquiperl dès la 3ᵉ génération), ×1 sur les autres ; pas sur ceux qui évoluent aussi sans objet (Évoli, Ortide, Têtarte, Ramoloss, Barpau) |
 
-Dès la 3ᵉ génération, ces prix montent de 10 % (voir [Inflation](../economie.md#inflation)).
+Dès la 3ᵉ génération, ces prix montent de 30 % (voir [Inflation](../economie.md#inflation)).
 
 ## Les règles
 
