@@ -114,7 +114,7 @@ pub(super) fn panel(config: &Pokemon, view: &View, subject: Subject) -> Componen
     if let Ok(plan) = &base {
         screen.base_way(config, view, subject, plan);
     }
-    screen.item_ways(config, view, subject);
+    screen.item_ways(config, view, subject, base.as_ref().ok());
     if let Ok(plan) = &base {
         screen.ditto_way(config, view, subject, plan);
     }
@@ -214,6 +214,10 @@ fn shortage(config: &Pokemon, view: &View, base: &Result<Plan, rules::Blocked>) 
         plan.sacrifices,
         owned,
     ))];
+    // Reçu en échange, rien n'est à sacrifier : aucun renfort ne remplace celui qui doit rester.
+    if plan.traded {
+        return lines.join("\n");
+    }
     for item in items::all(config) {
         let Some(evolution) = item.item.evolution.as_ref() else {
             continue;

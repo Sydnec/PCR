@@ -89,6 +89,48 @@ async fn an_individual_evolves_from_the_site() {
 }
 
 #[tokio::test]
+async fn a_traded_evolution_shows_as_free_and_is() {
+    const KADABRA: i64 = 64;
+    let h = harness("breeding-traded").await;
+    let cookie = h.login(MEMBER).await;
+    for id in 1..=2 {
+        give(&h, id, MEMBER, KADABRA, "M", false).await;
+    }
+    give(&h, 9, ADMIN, KADABRA, "M", false).await;
+    sql(
+        &h,
+        "UPDATE pokemon_owned SET origin = 'echange' WHERE id = 1".to_owned(),
+    )
+    .await;
+    let shown = |id: i64| format!("/api/species/{KADABRA}/evolution?pokemonId={id}");
+
+    let traded = json_of(h.get(&shown(1), Some(&cookie)).await).await;
+    assert_eq!(traded["traded"], true);
+    assert_eq!(traded["points"], 0);
+    assert_eq!(traded["sacrifices"], 0);
+    assert_eq!(traded["helpers"], json!([]), "un objet la rendrait payante");
+
+    let caught = json_of(h.get(&shown(2), Some(&cookie)).await).await;
+    assert_eq!(caught["traded"], false);
+    assert!(caught["points"].as_i64().expect("points") > 0);
+    assert_ne!(caught["helpers"], json!([]));
+
+    let theirs = h.get(&shown(9), Some(&cookie)).await;
+    assert_eq!(theirs.status(), StatusCode::CONFLICT);
+
+    // Le solde est vide : ce que l'écran annonce est bien ce qui se paie.
+    let done = h
+        .post(
+            "/api/me/evolve",
+            &cookie,
+            &json!({ "pokemonId": 1, "speciesId": KADABRA }),
+        )
+        .await;
+    assert_eq!(done.status(), StatusCode::OK);
+    assert_eq!(json_of(done).await["pointsSpent"], 0);
+}
+
+#[tokio::test]
 async fn two_groups_lay_an_egg_from_the_site() {
     let h = harness("breeding-eggs").await;
     let cookie = h.login(MEMBER).await;

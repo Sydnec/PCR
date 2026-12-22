@@ -84,8 +84,14 @@ impl Screen {
     }
 
     /// Un bouton par objet utilisable : ce sont des chemins moins chers, pas des variantes du
-    /// premier.
-    pub(super) fn item_ways(&mut self, config: &Pokemon, view: &View, subject: Subject) {
+    /// premier. À côté d'une évolution gratuite, un objet ne se propose que s'il donne une autre forme.
+    pub(super) fn item_ways(
+        &mut self,
+        config: &Pokemon,
+        view: &View,
+        subject: Subject,
+        base: Option<&Plan>,
+    ) {
         let (species, stock) = (view.species, view.stock);
         let normals = stock.sacrificeable_normal;
         let (lines, buttons) = (&mut self.lines, &mut self.buttons);
@@ -98,6 +104,9 @@ impl Screen {
             let (Some(helper), Some(item)) = (with.helper, items::get(config, key)) else {
                 continue;
             };
+            if base.is_some_and(|base| !base.admits(&helper)) {
+                continue;
+            }
             if !rules::can_pay(&with, &stock) || item_lines.len() >= ITEM_BUTTONS {
                 continue;
             }
