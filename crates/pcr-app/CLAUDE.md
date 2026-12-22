@@ -6,7 +6,7 @@
   `(Outcome, Vec<Event>)` ; l'appelant publie les événements après le commit.
 - Jamais d'appel Discord ou HTTP pendant une transaction. Les besoins Discord (MP, messages publics,
   membres) passent par des traits (« ports ») implémentés dans `pcr-discord`.
-- Tâches de calendrier : `jobs::all()`, échéance `pcr_core::schedule::Schedule` (quotidienne ou annuelle,
+- Tâches de calendrier : `jobs::all()`, échéance `pcr_core::schedule::Schedule` (quotidienne, hebdomadaire ou annuelle,
   heure de Paris, jamais entre 2 h et 3 h) revendiquée dans `job_runs` : une fois par période, rattrapée au
   démarrage tant que la période dure. L'échéance se relit à chaque tour (`Job::schedule(&App)`, `None` :
   coupée) ; `run` reçoit les `outbox::Ports` (Discord, web). La boucle est lancée par `pcr-discord`. Pas

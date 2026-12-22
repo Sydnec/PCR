@@ -82,6 +82,7 @@ pub(super) const BOUNDS: &[(&str, Option<f64>, Option<f64>)] = &[
     ("pokemon.inflation.safariRates.3", Some(0.0), Some(1.0)),
     ("pokemon.inflation.roundTo", Some(1.0), Some(1000.0)),
     // Une ligne par quête dans un panneau que Discord plafonne à 4 000 caractères.
+    ("pokemon.quests.announce.hour", Some(0.0), Some(23.0)),
     ("pokemon.quests.daily.count", Some(0.0), Some(6.0)),
     ("pokemon.quests.weekly.count", Some(0.0), Some(7.0)),
     // Une probabilité.
