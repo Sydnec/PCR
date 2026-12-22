@@ -18,6 +18,7 @@ pub mod emojis;
 pub mod evolution;
 pub mod fishing;
 pub mod generation;
+pub mod inflation;
 pub mod items;
 pub mod lineage;
 pub mod lottery;
