@@ -44,9 +44,19 @@ section! {
         /// La part des apparitions sous laquelle un type n'est jamais demandé : une quête du jour
         /// doit pouvoir se finir dans la journée.
         min_type_share "minTypeShare": f64 = 0.08,
+        announce "announce": QuestAnnounce = QuestAnnounce::default(),
         daily "daily": DailyQuests = DailyQuests::default(),
         weekly "weekly": WeeklyQuests = WeeklyQuests::default(),
         lots "lots": QuestLots = QuestLots::default(),
+    }
+}
+
+section! {
+    /// L'annonce des quêtes dans le salon des apparitions, chaque jour et chaque lundi : l'heure du
+    /// message, heure de Paris. Le matin, pas à leur sortie à minuit : on la verrait moins.
+    pub struct QuestAnnounce {
+        enabled "enabled": bool = true,
+        hour "hour": u32 = 9,
     }
 }
 

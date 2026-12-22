@@ -1,7 +1,8 @@
 //! Échéances des tâches planifiées, en heure de Paris.
 //!
 //! Une tâche de calendrier (saints du jour, anniversaires, récap annuel…) a une échéance par période :
-//! un jour, ou une année. Chaque période porte une clé (« 2026-11-26 », « 2026 ») : c'est elle que
+//! un jour, une semaine ou une année. Chaque période porte une clé (« 2026-11-26 », le lundi de la
+//! semaine, « 2026 ») : c'est elle que
 //! `job_runs` revendique, si bien qu'une échéance ne s'exécute jamais deux fois, et qu'une échéance
 //! manquée (bot arrêté à l'heure dite) se rattrape au démarrage, tant que sa période dure. Hors de sa
 //! période, elle est perdue (sauf pour une tâche qui le demande, voir [`Schedule::missed`]) : des vœux
@@ -20,6 +21,8 @@ use crate::clock::{paris, paris_date};
 pub enum Schedule {
     /// Chaque jour à `hour:minute`, heure de Paris.
     Daily { hour: i8, minute: i8 },
+    /// Chaque lundi à `hour:minute`, heure de Paris.
+    Weekly { hour: i8, minute: i8 },
     /// Chaque année le `day`/`month` à `hour:minute`, heure de Paris.
     Yearly {
         month: i8,
@@ -30,13 +33,19 @@ pub enum Schedule {
 }
 
 impl Schedule {
+    fn time(self) -> (i8, i8) {
+        match self {
+            Self::Daily { hour, minute }
+            | Self::Weekly { hour, minute }
+            | Self::Yearly { hour, minute, .. } => (hour, minute),
+        }
+    }
+
     /// Vrai si l'échéance tombe hors de l'heure du changement d'heure et désigne un instant réel.
     pub fn is_valid(self) -> bool {
-        let (hour, minute) = match self {
-            Self::Daily { hour, minute } | Self::Yearly { hour, minute, .. } => (hour, minute),
-        };
+        let (hour, minute) = self.time();
         let date_ok = match self {
-            Self::Daily { .. } => true,
+            Self::Daily { .. } | Self::Weekly { .. } => true,
             // Le 29 février n'existe pas chaque année : une échéance annuelle y serait sautée.
             Self::Yearly { month, day, .. } => {
                 Date::new(2025, month, day).is_ok() && Date::new(2024, month, day).is_ok()
@@ -51,21 +60,27 @@ impl Schedule {
         let today = paris_date(now);
         let (date, key) = match self {
             Self::Daily { .. } => (today, today.to_string()),
+            Self::Weekly { .. } => {
+                let since_monday = i64::from(today.weekday().to_monday_zero_offset());
+                let monday = today
+                    .checked_sub(jiff::Span::new().days(since_monday))
+                    .ok()?;
+                (monday, monday.to_string())
+            }
             Self::Yearly { month, day, .. } => (
                 Date::new(today.year(), month, day).ok()?,
                 today.year().to_string(),
             ),
         };
-        let (hour, minute) = match self {
-            Self::Daily { hour, minute } | Self::Yearly { hour, minute, .. } => (hour, minute),
-        };
+        let (hour, minute) = self.time();
         let at = paris().to_timestamp(date.at(hour, minute, 0, 0)).ok()?;
         (now >= at).then_some((key, at))
     }
 
     /// Les clés des `days` périodes quotidiennes qui précèdent celle de `now`, de la plus ancienne à
     /// la plus récente. Pour les tâches qui se rattrapent au-delà de leur jour (le calendrier de
-    /// l'Avent : une case manquée garde sa question) ; une échéance annuelle n'en a pas.
+    /// l'Avent : une case manquée garde sa question) ; une échéance hebdomadaire ou
+    /// annuelle n'en a pas.
     pub fn missed(self, now: Timestamp, days: u16) -> Vec<String> {
         let Self::Daily { .. } = self else {
             return Vec::new();
@@ -104,6 +119,21 @@ mod tests {
             Some("2026-07-14".to_owned())
         );
         assert_eq!(birthdays.due(at("2026-07-14T23:30:00Z")), None);
+    }
+
+    #[test]
+    fn a_weekly_deadline_is_due_from_monday_until_sunday_night() {
+        let quests = Schedule::Weekly { hour: 9, minute: 0 };
+        // Lundi 21 décembre 2026, 9 h à Paris = 8 h UTC.
+        assert_eq!(quests.due(at("2026-12-21T07:59:59Z")), None);
+        for now in ["2026-12-21T08:00:00Z", "2026-12-27T22:59:59Z"] {
+            assert_eq!(
+                quests.due(at(now)),
+                Some(("2026-12-21".to_owned(), at("2026-12-21T08:00:00Z")))
+            );
+        }
+        // Lundi suivant, minuit à Paris : une nouvelle semaine, dont l'heure n'est pas venue.
+        assert_eq!(quests.due(at("2026-12-27T23:00:00Z")), None);
     }
 
     #[test]

@@ -65,6 +65,25 @@ pub const NOTHING: &str = "❌ Tu n'as aucune récompense de quête à réclamer
 /// Une panne : la transaction a été annulée.
 pub const FAILED: &str = "❌ Erreur base de données, tes récompenses t'attendent toujours.";
 pub const LATE: &str = "À réclamer de la période précédente";
+/// Le bouton de l'annonce, qui ouvre en privé les quêtes de celui qui clique.
+pub const OPEN: &str = "📜 Mes quêtes";
+
+/// L'annonce des quêtes d'une période, les mêmes pour tous : chacune et sa récompense, puis le temps
+/// qui reste (`ends_at`, en secondes Unix).
+pub fn announcement(config: &Pokemon, quests: &[Quest], ends_at: i64) -> String {
+    let mut lines: Vec<String> = quests
+        .iter()
+        .map(|quest| {
+            format!(
+                "▫️ {}\n-# {}",
+                text(quest),
+                reward_text(config, &quest.reward)
+            )
+        })
+        .collect();
+    lines.push(format!("\nFin <t:{ends_at}:R>"));
+    lines.join("\n")
+}
 
 /// Le rappel de `/solde`, à soi seulement.
 pub fn reminder(count: usize) -> String {

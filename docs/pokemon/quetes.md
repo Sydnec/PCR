@@ -6,6 +6,8 @@ Chaque jour et chaque lundi, à minuit heure de Paris, deux quêtes sortent, **l
 Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aventure, ou sur la page
 *Quêtes* du site. Finir les deux donne un **bonus**.
 
+- **Annoncées à 9 h** dans le salon des apparitions, sans appeler personne : celles du jour chaque matin,
+  celles de la semaine le lundi. Le bouton **📜 Mes quêtes** ouvre les siennes, en privé.
 - **La récompense est connue d'avance** et change d'une fois à l'autre : elle est tirée avec la quête
   parmi les lots de son palier, jamais deux fois de suite le même pour une même quête.
 - **Un seul bouton, 🎁 Réclamer**, donne tout ce qui est fini. Une quête finie se réclame encore pendant
@@ -49,6 +51,6 @@ lot du bonus. Le tirage vaut pour tout le monde et s'affiche dès le lundi.
 Une capture compte au salon, à la pêche comme au parc safari ; un Pokémon échangé, éclos ou évolué n'en
 est pas une. Seuls les types assez fréquents dans le salon sont demandés (`minTypeShare`).
 
-Réglages : `pokemon.quests` (`enabled`, `count` par jour et par semaine, et pour chaque quête son objectif `target`, 0 pour qu'elle ne
+Réglages : `pokemon.quests` (`enabled`, l'annonce `announce.enabled` et son heure `announce.hour`, `count` par jour et par semaine, et pour chaque quête son objectif `target`, 0 pour qu'elle ne
 sorte plus, et son palier `tier` ; `lots` par palier). Une quête est figée à son tirage : un réglage
 retouché ne joue qu'à la période suivante.

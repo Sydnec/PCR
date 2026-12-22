@@ -1,0 +1,4 @@
+type = "feature"
+name = "Les quêtes annoncées chaque matin"
+description = "À 9 h, les quêtes du jour s'affichent dans le salon des apparitions, avec leurs récompenses, et celles de la semaine le lundi. Le bouton « Mes quêtes » ouvre les tiennes. Personne n'est appelé."
+announce = true
