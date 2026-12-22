@@ -15,6 +15,7 @@ section! {
                 (2, "2026-10-30T18:00:00+01:00".into()),
                 (3, "2027-01-01T00:00:00+01:00".into()),
             ]),
+        inflation "inflation": Inflation = Inflation::default(),
         spawn "spawn": Spawn = Spawn::default(),
         capture "capture": Capture = Capture::default(),
         evolution "evolution": Evolution = Evolution::default(),
@@ -37,6 +38,20 @@ section! {
         lottery "lottery": Lottery = Lottery::default(),
         safari "safari": Safari = Safari::default(),
         season_recap "seasonRecap": SeasonRecap = SeasonRecap::default(),
+    }
+}
+
+section! {
+    /// La hausse des prix en points à l'ouverture d'une génération (`pokemon::inflation`). Les prix
+    /// réglés ailleurs restent ceux d'avant la hausse.
+    pub struct Inflation {
+        /// Balls et cannes : le taux de chaque génération (0,1 : +10 %), à partir des prix réglés,
+        /// sans cumul ; à 0, pas de hausse.
+        rates "rates": BTreeMap<u8, f64> = BTreeMap::from([(3, 0.1)]),
+        /// De même pour l'entrée payante du parc safari.
+        safari_rates "safariRates": BTreeMap<u8, f64> = BTreeMap::from([(3, 0.2)]),
+        /// Un prix renchéri s'arrondit au multiple le plus proche.
+        round_to "roundTo": u32 = 10,
     }
 }
 

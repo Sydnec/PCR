@@ -17,6 +17,25 @@ Le pot commun (une cotisation hebdomadaire redistribuée en parts égales) a ét
 prélèvement n'a lieu. Son historique reste en base (`points_redistributions`, et la source
 `redistribution` du journal des points).
 
+## Inflation
+
+À l'ouverture de la **3ᵉ génération**, les balls et la pêche coûtent **10 % de plus**, arrondi à la
+dizaine, et l'entrée du parc safari **20 %**. **Les gains ne bougent pas** : messages, reventes et
+surplus d'objets rapportent autant qu'avant. La **Master Ball** (son prix monte déjà à chaque achat)
+et les **évolutions** (déjà chères) gardent leurs prix.
+
+| Coût | Avant | Dès la 3ᵉ génération |
+|---|---|---|
+| Poké Ball, Super Ball, Hyper Ball | 100, 200, 400 | 110, 220, 440 |
+| Appât Ball, Catalyseur Ball | 230, 300 | 250, 330 |
+| Lancer de canne | 100 | 110 |
+| Entrée payante du parc safari | 5 000 | 6 000 |
+
+Les taux sont `pokemon.inflation.rates.3` (balls et pêche, 0,1) et `pokemon.inflation.safariRates.3`
+(0,2) ; à 0, pas de hausse. L'arrondi est `pokemon.inflation.roundTo`. Les autres réglages de prix,
+que montre `/admin config-voir`, restent ceux **d'avant la hausse** : elle s'ajoute par-dessus. Les
+autres pages citent aussi ces prix de départ.
+
 ## Paris
 
 `/bet question option1 option2 [option3…5]` ouvre un pari classique, `/estimate question` un pari

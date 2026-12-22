@@ -24,6 +24,21 @@ fn refusal(result: Result<Bought, UseCaseError>) -> String {
     }
 }
 
+/// L'ouverture de la 3ᵉ génération renchérit la boutique d'elle-même, prix affiché et prix débité.
+#[tokio::test]
+async fn the_third_generation_raises_the_price_shown_and_paid() {
+    let t = TestApp::new("shop-inflation", NOW).await;
+    credit(&t, 1000).await;
+    for (now, price) in [("2026-12-31T22:59:59Z", 230), ("2026-12-31T23:00:00Z", 250)] {
+        let app = t.at(now);
+        let shown = view(&app, ASH).await.expect("view");
+        assert_eq!(shown.balls[0].price, price);
+        let bought = buy(&app, ASH, "appat", 1).await.expect("bought");
+        assert_eq!(bought.cost, i64::from(price));
+    }
+    t.close().await;
+}
+
 #[tokio::test]
 async fn a_purchase_debits_delivers_and_counts_against_both_limits() {
     let t = TestApp::new("shop-buy", NOW).await;

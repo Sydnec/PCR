@@ -92,9 +92,9 @@ impl App {
     }
 
     /// La configuration de jeu à lire pour une action : une copie cohérente, même si un administrateur
-    /// la modifie pendant ce temps.
+    /// la modifie pendant ce temps, aux prix de la génération ouverte.
     pub fn game_config(&self) -> Arc<pcr_core::config::GameConfig> {
-        Arc::clone(&self.config.load().config)
+        self.config.load().at(self.clock.now())
     }
 
     /// Le hasard d'une action en service, tiré du système. Les cas d'usage le reçoivent en paramètre :

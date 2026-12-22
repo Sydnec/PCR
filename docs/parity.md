@@ -532,7 +532,7 @@ n'est plus prise pour un nombre ; « Chemin interdit. » disparaît (aucune poll
 possible en Rust) ; `pokemon.generation` est plafonné à la dernière génération des données d'espèces
 (`data/pokemon.json`, converti par `build.rs` en P4a), comme en v1. Propre à la v2 : `messagePoints.cooldownMinutes` (60), la carence entre
 deux messages récompensés que la v1 codait en dur. La 3ᵉ génération, que la v1 n'a jamais eue, est propre à la v2 aussi :
-`pokemon.generationOpenings.3`, `pokemon.spawn.evolutionOnly`, `pokemon.evolution.shed` (la mue de
+`pokemon.generationOpenings.3`, `pokemon.inflation` (hausse des prix), `pokemon.spawn.evolutionOnly`, `pokemon.evolution.shed` (la mue de
 Ningale), `pokemon.starters.choices.3`, les lignées 252, 255 et 258 de `starterLines`, et les objets
 `dent_ocean`, `ecaille_ocean` et `charme_chroma_3`.
 
