@@ -81,19 +81,6 @@ section! {
 }
 
 section! {
-    /// Pot commun : chacun cotise une part de sa fortune, la cagnotte repart en parts égales. Le
-    /// prélèvement est automatique et silencieux : un réglage de l'économie, pas un événement.
-    pub struct Redistribution {
-        enabled "enabled": bool = true,
-        /// Changer cette valeur ne déplace pas l'échéance déjà posée : elle vaut pour le pot suivant.
-        interval_hours "intervalHours": u32 = 168,
-        /// Part de la fortune prélevée, en pourcentage. Les soldes nuls ou négatifs ne cotisent pas,
-        /// mais reçoivent leur part.
-        contribution_percent "contributionPercent": f64 = 5.0,
-    }
-}
-
-section! {
     /// `/admin purge-membre`, relu au lancement de chaque purge.
     pub struct PurgeMember {
         /// Salons parcourus en même temps : plus de débit, mais tous partagent la limite globale du

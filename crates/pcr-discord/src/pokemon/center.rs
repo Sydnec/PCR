@@ -11,7 +11,7 @@ use twilight_util::builder::message::{
     ActionRowBuilder, ButtonBuilder, ContainerBuilder, TextDisplayBuilder,
 };
 
-use super::{adventure, dex, fishing, lottery, shop};
+use super::{adventure, dex, fishing, lottery, quests, shop};
 use crate::{
     Ctx,
     interactions::Reply,
@@ -31,6 +31,7 @@ pub(crate) fn component(ctx: &Ctx, user: i64, button: Button, channel: Option<i6
         Button::Fishing => fishing::open(ctx, user),
         Button::Trades => super::trades::open(ctx, user, None, channel),
         Button::Safari => super::safari::offer(ctx, user),
+        Button::Quests => quests::open(ctx, user),
     }
 }
 
@@ -53,6 +54,7 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
              🧭 **Mon aventure** : ta boîte, la fiche de chacun de tes Pokémon (verrou, surnom, \
              revente), ton sac, ton starter de génération.\n\
              🎰 **Loterie** : un tirage par jour, un lot ou rien.\n\
+             📜 **Quêtes** : les défis du jour et de la semaine, récompensés en objets.\n\
              🛒 **Boutique** : les balls spéciales, à partir de la 2ᵉ génération.\n\
              🤝 **Échanges** : prépare une offre, pour un dresseur ou ouverte à tous.\n\
              🏕️ **Parc safari** : reprends ta visite, ou achète une entrée entre deux parcs.\n",
@@ -76,10 +78,11 @@ pub(crate) fn render(app: &App, _entity: i64) -> RenderFuture<'_> {
             .component(button(Button::Lottery, "🎰 Loterie"))
             .component(button(Button::Shop, "🛒 Boutique"))
             .component(button(Button::Fishing, "🎣 Pêcher"));
-        // Cinq boutons par rangée au plus : les échanges, le parc et le lien du site passent à la suivante.
+        // Cinq boutons par rangée au plus : les échanges, le parc, les quêtes et le lien du site passent à la suivante.
         let mut second = ActionRowBuilder::new()
             .component(button(Button::Trades, "🤝 Échanges"))
-            .component(button(Button::Safari, "🏕️ Parc safari"));
+            .component(button(Button::Safari, "🏕️ Parc safari"))
+            .component(button(Button::Quests, "📜 Quêtes"));
         if let Some(site) = &view.site {
             second = second.component(adventure::site_button(site));
         }

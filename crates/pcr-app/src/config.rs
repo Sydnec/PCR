@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use pcr_core::{
     config::{GameConfig, edit},
-    pokemon::emojis,
+    pokemon::{emojis, generation, inflation, species::MAX_GENERATION},
     refusal::Refusal,
 };
 use pcr_db::DbError;
@@ -21,20 +21,46 @@ use crate::App;
 /// Ce qui est en service.
 #[derive(Debug)]
 pub struct Snapshot {
+    /// Telle que réglée, avant l'inflation : le jeu lit `App::game_config`.
     pub config: Arc<GameConfig>,
+    /// La même aux prix de chaque génération (`pokemon::inflation`), calculée au chargement : la
+    /// config se lit à chaque action, l'ouverture d'une génération à la seconde près.
+    inflated: Vec<Arc<GameConfig>>,
     /// La même configuration en arbre JSON, pour l'administration.
     pub tree: Value,
     /// Les surcharges en base écartées (réglage disparu, valeur invalide) : leurs défauts s'appliquent.
     pub rejected: Vec<String>,
 }
 
+impl Snapshot {
+    fn new(config: GameConfig, tree: Value, rejected: Vec<String>) -> Self {
+        let inflated = (1..=MAX_GENERATION)
+            .map(|generation| {
+                Arc::new(GameConfig {
+                    pokemon: inflation::apply(&config.pokemon, generation),
+                    ..config.clone()
+                })
+            })
+            .collect();
+        Self {
+            config: Arc::new(config),
+            inflated,
+            tree,
+            rejected,
+        }
+    }
+
+    /// La configuration aux prix en vigueur à `now`.
+    pub(crate) fn at(&self, now: jiff::Timestamp) -> Arc<GameConfig> {
+        let generation = generation::active(&self.config.pokemon, now);
+        let config = self.inflated.get(usize::from(generation) - 1);
+        Arc::clone(config.unwrap_or(&self.config))
+    }
+}
+
 impl Default for Snapshot {
     fn default() -> Self {
-        Self {
-            config: Arc::default(),
-            tree: edit::defaults().clone(),
-            rejected: Vec::new(),
-        }
+        Self::new(GameConfig::default(), edit::defaults().clone(), Vec::new())
     }
 }
 
@@ -71,11 +97,8 @@ pub async fn reload(app: &App) -> Result<(), DbError> {
     if !rejected.is_empty() {
         tracing::warn!(?rejected, "stored game settings ignored, defaults apply");
     }
-    app.config.store(Arc::new(Snapshot {
-        config: Arc::new(config),
-        tree,
-        rejected,
-    }));
+    app.config
+        .store(Arc::new(Snapshot::new(config, tree, rejected)));
     Ok(())
 }
 

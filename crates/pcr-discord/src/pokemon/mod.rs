@@ -3,7 +3,7 @@
 //! (`sheet`), le Centre Pokémon (`center`, message permanent) et les panneaux du jeu (`pk:`) : le
 //! Pokédex (`dex`), Mon aventure (`adventure`), la boîte et la fiche d'un Pokémon (`pc`), le sac
 //! (`bag`), la revente (`sell`), la loterie (`lottery`), la boutique (`shop`), la pêche (`fishing`)
-//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les doublons (`duplicates`), la comparaison (`compare`), les offres d'échange (`trades`) et le parc safari (`safari`).
+//! le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les quêtes (`quests`), les doublons (`duplicates`), la comparaison (`compare`), les offres d'échange (`trades`) et le parc safari (`safari`).
 
 pub(crate) mod adventure;
 pub(crate) mod bag;
@@ -18,6 +18,7 @@ pub(crate) mod evolution;
 pub(crate) mod fishing;
 pub(crate) mod lottery;
 pub(crate) mod pc;
+pub(crate) mod quests;
 pub(crate) mod safari;
 pub(crate) mod season;
 pub(crate) mod sell;
@@ -39,6 +40,7 @@ use pcr_core::pokemon::{
     evolution::Button as Evolution,
     fishing::Button as Fishing,
     pc::Button as Pc,
+    quests::Button as Quests,
     sell::Button as Sell,
     shop::Button as Shop,
     spawn::Button,
@@ -207,6 +209,9 @@ pub async fn panel(
     if let Some(button) = pcr_core::pokemon::showcase::Button::parse(id) {
         return showcase::component(ctx, viewer, button, &component.values);
     }
+    if let Some(Quests::Claim) = Quests::parse(id) {
+        return quests::claim(ctx, viewer);
+    }
     if let Some(button) = Shop::parse(id) {
         return match button {
             Shop::Buy { ball } => shop::buy_form(ball),
@@ -370,6 +375,7 @@ fn info(ctx: &Ctx, user: i64, spawn: i64) -> Reply {
                 points: balance,
                 next_points: None,
                 lottery: false,
+                quests: 0,
                 balls: info.balls.as_deref(),
             }));
         }

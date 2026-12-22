@@ -165,6 +165,15 @@ async fn every_panel_passes_discord_validation() {
     let summary = cases::adventure::summary(app, RICH).await;
     let adventure = pokemon::adventure::panel(&summary, RICH, None, Some(&name), true, true);
     assert_v2("aventure", &[adventure]);
+    let mut quests = cases::quests::view(app, RICH, &mut App::rng())
+        .await
+        .expect("quests");
+    assert_v2("quêtes", &[pokemon::quests::panel(&config, &quests)]);
+    quests.late = quests.current.clone();
+    assert_v2(
+        "quêtes en retard",
+        &[pokemon::quests::panel(&config, &quests)],
+    );
     let starters = cases::starter::view(app, RICH).await.expect("starter");
     assert_v2("starter", &[pokemon::starter::panel(app, RICH, &starters)]);
 

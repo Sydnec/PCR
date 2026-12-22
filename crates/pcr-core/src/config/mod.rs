@@ -12,20 +12,22 @@ mod community;
 pub mod edit;
 mod items;
 mod pokemon;
+mod quests;
 pub mod render;
 mod safari;
 mod section;
 
 pub use community::{
     Advent, AnnualRecap, Birthday, Cotd, Links, MessagePoints, MessagePointsRules, PublicMessages,
-    PurgeMember, Randomizabaise, Redistribution, Reminders, Translation, Web, Week,
+    PurgeMember, Randomizabaise, Reminders, Translation, Web, Week,
 };
 pub use items::{Charm, EvolutionItem, Item, Items, Rod};
 pub use pokemon::{
-    Ball, Balls, Bonus, ByRarity, Capture, Eggs, Evolution, Fishing, LockByDefault, Lottery,
-    PageSize, Pc, Pokemon, Range, SeasonRecap, Sell, ShinyCharm, Showcase, Spawn, SpecialBall,
-    SpecialBalls, StageCost, Stages, StarterReward, Starters, Trade, UnownText,
+    Ball, Balls, Bonus, ByRarity, Capture, Eggs, Evolution, Fishing, Inflation, LockByDefault,
+    Lottery, PageSize, Pc, Pokemon, Range, SeasonRecap, Sell, ShinyCharm, Showcase, Spawn,
+    SpecialBall, SpecialBalls, StageCost, Stages, StarterReward, Starters, Trade, UnownText,
 };
+pub use quests::{DailyQuests, Lot, QuestLots, QuestRule, Quests, Tier, WeeklyQuests};
 pub use safari::{Safari, SafariBall};
 use section::section;
 
@@ -39,7 +41,6 @@ section! {
         web "web": Web = Web::default(),
         public_messages "publicMessages": PublicMessages = PublicMessages::default(),
         links "links": Links = Links::default(),
-        redistribution "redistribution": Redistribution = Redistribution::default(),
         purge_member "purgeMember": PurgeMember = PurgeMember::default(),
         birthday "birthday": Birthday = Birthday::default(),
         /// Propres à la v2 (absents du `DEFAULTS` v1).
@@ -73,12 +74,19 @@ mod tests {
         "web.accessCacheSeconds",
         // La 3e génération, que la v1 n'a jamais connue.
         "pokemon.generationOpenings.3",
+        "pokemon.inflation",
+        "pokemon.quests",
         "pokemon.spawn.evolutionOnly",
         "pokemon.evolution.shed",
         "pokemon.starters.choices.3",
         "pokemon.items.dent_ocean",
         "pokemon.items.ecaille_ocean",
         "pokemon.items.charme_chroma_3",
+    ];
+    /// Les branches de la v1 que la v2 a retirées.
+    const V1_ONLY: &[&str] = &[
+        // Pot commun, retiré du jeu.
+        "redistribution",
     ];
     /// Les lignées de starter que la v2 ajoute à `starterLines` (une liste : elles ne s'écartent pas
     /// par chemin comme les branches ci-dessus).
@@ -101,7 +109,10 @@ mod tests {
 
     #[test]
     fn defaults_are_exactly_the_v1_defaults() {
-        let v1: Value = serde_json::from_str(V1_DEFAULTS).expect("v1 defaults");
+        let mut v1: Value = serde_json::from_str(V1_DEFAULTS).expect("v1 defaults");
+        for key in V1_ONLY {
+            v1.as_object_mut().expect("tree").remove(*key);
+        }
         let mut v2 = serde_json::to_value(GameConfig::default()).expect("serialize");
         for path in V2_ONLY {
             let (parent, key) = path.rsplit_once('.').unwrap_or(("", path));

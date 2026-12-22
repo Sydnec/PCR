@@ -42,6 +42,8 @@
   Stats du jeu : `stats::Counter::Pokemon*` (une requête par table dans `stats/pokemon.rs` : l'ordre des
   variantes est celui des colonnes ; records par `combine`), `record_highlight`, `record_expected_catch`
   et `record_personal_bests` (écrits directement).
+- `pokemon::quests` : quêtes tirées, réclamations (clé primaire : jamais payé deux fois), compteurs d'un
+  dresseur sur une période. `pokemon_captures` est écrit par `collection::insert` (origine `capture`, `safari`).
 - `backup` : `vacuum_into` (copie cohérente, bot en marche) et `is_pcr_database`. Toute table qui stocke un
   salon/message Discord ou une action envers des membres doit être neutralisée dans
   `import_prod::neutralize` (appelé par `pcr import-prod`).

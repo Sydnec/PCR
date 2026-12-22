@@ -39,8 +39,6 @@
     réglages. Un réglage en base qui ne convient plus (disparu, ou d'une valeur refusée) est signalé
     en tête : sa valeur par défaut s'applique. Le [site](site.md#administration) offre les deux en
     arbre, pour `SYDNEC_USER_ID`.
-  - `/admin potcommun [simulation]` : déclenche un pot commun hors calendrier, ou simule le
-    prochain sans toucher aux soldes. L'échéance hebdomadaire n'en est pas décalée.
   - `/admin purge [lien] [nombre]` : supprime les `nombre` derniers messages du salon (100 au plus),
     ou ceux qui suivent le message d'un `lien` (100 au plus par passage, la réponse prévient quand il
     en reste). Le lien doit désigner un message de **ce** salon : il se vérifie avant de supprimer

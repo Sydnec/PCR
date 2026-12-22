@@ -3,6 +3,40 @@
 # sur Discord les entrées `announce = true` de sa version au premier démarrage.
 
 [[release]]
+version = "2.3.0"
+date = "2026-12-22"
+
+[[release.entry]]
+type = "enhancement"
+name = "Catalyseur Ball : tous les Pokémon qui n'évoluent qu'avec un objet"
+description = "La Catalyseur Ball donne son bonus ×4 à tout Pokémon qui n'évolue qu'avec un objet, et plus seulement à ceux du Catalyseur : Coquiperl en profite dès la 3ᵉ génération. Barpau et Évoli, qui évoluent aussi sans objet, n'en profitent pas."
+announce = true
+
+[[release.entry]]
+type = "fix"
+name = "Évolution après un échange : le bon coût affiché"
+description = "Sur le site, un Pokémon reçu en échange qui évolue gratuitement (Kadabra, Machopeur, Gravalanch, Spectrum) n'affiche plus un prix en points ni des sacrifices. Ni le site ni Discord ne proposent plus d'objet qui rendrait cette évolution payante."
+announce = true
+
+[[release.entry]]
+type = "enhancement"
+name = "Les prix montent avec la 3e génération"
+description = "Dès l'ouverture de la 3e génération, le 1er janvier 2027 à minuit, les balls et la pêche coûtent 10 % de plus, et l'entrée du parc safari passe à 6 000 points. La Master Ball, les évolutions et tes gains (messages, reventes) ne changent pas."
+announce = true
+
+[[release.entry]]
+type = "feature"
+name = "Quêtes du jour et de la semaine"
+description = "Deux défis chaque jour et deux chaque lundi, les mêmes pour tous, avec un bonus si tu les finis tous les deux. Les récompenses sont des balls, des bonbons, des objets d'évolution et, très rarement, un Ticket Safari en bonus de la semaine. Retrouve-les avec le bouton 📜 Quêtes du Centre Pokémon, dans Mon aventure ou sur le site."
+announce = true
+
+[[release.entry]]
+type = "chore"
+name = "Fin du pot commun"
+description = "Le pot commun hebdomadaire est supprimé : plus aucune part de ton solde n'est prélevée pour être redistribuée."
+announce = false
+
+[[release]]
 version = "2.2.1"
 date = "2026-12-13"
 

@@ -12,6 +12,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 - [Œufs](oeufs.md) — la seule façon d'obtenir les bébés.
 - [Objets](objets.md) — ce que tiennent les Pokémon, balls offertes, objets d'évolution.
 - [Loterie](loterie.md) — un tirage par jour et par dresseur.
+- [Quêtes](quetes.md) — des défis par jour et par semaine, récompensés en objets.
 - [Revente](revente.md) — doublons et objets contre des points.
 - [Parc Safari](safari.md) — l'événement où les actions ne coûtent rien.
 
@@ -24,7 +25,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
 
 - **Centre Pokémon** : le message permanent du salon du jeu (`pokemon_center_channel_id`), dont le
   salon des apparitions est un fil. Ses boutons ouvrent en privé, pour celui qui clique, son
-  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, la **🛒 Boutique**, ses
+  **📕 Pokédex**, **🧭 Mon aventure**, son **🎰 tirage du jour**, ses **📜 Quêtes**, la **🛒 Boutique**, ses
   **🎣 cannes**, un brouillon d'**🤝 Échanges** (aussi `/pk echange` : sans option le brouillon, avec `je_donne`, `mon_individu` et `je_recois` l'offre part directement), et le
   **🖥️ Site** dans le navigateur. Le bot le poste au
   démarrage s'il manque, le réécrit à chaque version, et le reposte aussitôt s'il est supprimé.
@@ -55,6 +56,7 @@ que la capture réussisse ou non. Il se joue depuis le **Centre Pokémon**, `/po
     rapportent revendus, puis les balls de la boutique (voir [Objets](objets.md)). Son menu
     **💰 Revendre un objet** les revend (voir [Revente](revente.md)).
   - **🎰 Loterie** : le tirage du jour, pour soi.
+  - **📜 Quêtes** : celles du jour et de la semaine, et leurs récompenses (voir [Quêtes](quetes.md)).
   - **🌱 Starter** : son starter de génération (voir [Starter](starter.md)), dès qu'une génération
     ouverte en propose un.
   - **📕 Pokédex** ouvre le sien dans un nouveau panneau ; **🖥️ Site** ouvre le
@@ -336,6 +338,8 @@ ouvrir tout de suite). Ce qu'elle change :
 - **Pêche** : de nouvelles prises (voir [Pêche](peche.md)).
 - **Zarbi** gagne « ! » et « ? » (28 formes).
 - **Un Charme Chroma de 3ᵉ génération**.
+- **Balls et pêche coûtent 10 % de plus, le parc safari 6 000 points**, sans que les gains bougent
+  (voir [Inflation](../economie.md#inflation)).
 - **Les nouvelles espèces sortent plus souvent** : ×4 par rapport à la 1ʳᵉ (`spawn.generationBoost`
   au carré), soit environ 61 % des apparitions.
 

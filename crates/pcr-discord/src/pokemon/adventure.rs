@@ -120,7 +120,7 @@ pub(crate) fn panel(
         .accent_color(Some(TEAL))
         .component(TextDisplayBuilder::new(text).build())
         .component(row.build());
-    // Cinq boutons par rangée au plus : la vitrine, les doublons, le parc, l'œuf et le lien du site
+    // Cinq boutons par rangée au plus : la vitrine, les doublons, le parc, les quêtes, l'œuf et le lien du site
     // passent à la suivante. Le parc, comme la loterie, ne s'ouvre que pour soi : la visite et
     // l'entrée sont celles de qui clique.
     let more: Vec<_> = std::iter::once(super::showcase::adventure_button(owner))
@@ -128,6 +128,10 @@ pub(crate) fn panel(
         .chain(
             name.is_none()
                 .then(|| button(Center::Safari.encode(), "🏕️ Parc safari")),
+        )
+        .chain(
+            name.is_none()
+                .then(|| button(Center::Quests.encode(), "📜 Quêtes")),
         )
         .chain(egg.then(super::eggs::view_button))
         .chain(site.map(site_button))

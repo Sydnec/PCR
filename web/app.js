@@ -10,6 +10,7 @@ import * as capture from "./views/capture.js";
 import * as safari from "./views/safari.js";
 import * as boite from "./views/boite.js";
 import * as pokedex from "./views/pokedex.js";
+import * as quetes from "./views/quetes.js";
 import * as sac from "./views/sac.js";
 import * as boutique from "./views/boutique.js";
 import * as oeuf from "./views/oeuf.js";
@@ -27,6 +28,7 @@ const ROUTES = {
   "/safari": safari,
   "/boite": boite,
   "/pokedex": pokedex,
+  "/quetes": quetes,
   "/sac": sac,
   "/boutique": boutique,
   "/oeuf": oeuf,
@@ -62,6 +64,7 @@ const ctx = {
   refreshMe,
   refreshTradeBadge,
   refreshLotteryBadge,
+  setQuestBadge,
   onLive,
   setWallet,
   navigate,
@@ -291,6 +294,7 @@ function badgeSoon() {
   badgeTimer = setTimeout(() => {
     badgeTimer = null;
     refreshTradeBadge();
+    refreshQuestBadge();
   }, BADGE_PAUSE_MS);
 }
 
@@ -325,6 +329,25 @@ async function refreshLotteryBadge() {
   }
 }
 
+// La pastille de l'onglet Quêtes : les récompenses à réclamer.
+function setQuestBadge(claimable) {
+  const link = document.querySelector('#nav a[href="/quetes"]');
+  if (!link) return;
+  link.querySelector(".nav-badge")?.remove();
+  if (claimable) {
+    link.append(h("span", { class: "nav-badge", title: "Récompenses à réclamer" }, fmt(claimable)));
+  }
+}
+
+async function refreshQuestBadge() {
+  if (!ctx.me) return setQuestBadge(0);
+  try {
+    setQuestBadge((await api("/api/me/quests")).claimable);
+  } catch {
+    setQuestBadge(0);
+  }
+}
+
 async function boot() {
   decorateNav();
   const [, species, catalogue] = await Promise.all([
@@ -342,6 +365,7 @@ async function boot() {
   await render();
   refreshTradeBadge();
   refreshLotteryBadge();
+  refreshQuestBadge();
 }
 
 boot().catch((error) => {

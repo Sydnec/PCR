@@ -13,15 +13,13 @@ use sqlx::SqliteConnection;
 use crate::{Db, DbError};
 
 /// D'où vient un mouvement de solde : la colonne `source` du journal. `v1` marque l'historique
-/// importé, qui ne le disait pas.
+/// importé, qui ne le disait pas ; `redistribution` marque celui du pot commun, retiré du jeu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     /// Gain d'un message.
     Message,
     /// `/admin points`.
     Admin,
-    /// Pot commun (cotisation et part, en un mouvement net).
-    Redistribution,
     /// Paris : mise, remboursement, gain.
     Bet,
     /// Lancer d'une ball payée en points.
@@ -47,7 +45,6 @@ impl Source {
         match self {
             Self::Message => "message",
             Self::Admin => "admin",
-            Self::Redistribution => "redistribution",
             Self::Bet => "bet",
             Self::Throw => "throw",
             Self::Overflow => "overflow",

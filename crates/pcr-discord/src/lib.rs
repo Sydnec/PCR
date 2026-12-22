@@ -155,15 +155,6 @@ pub async fn run(
         }),
         shutdown.clone(),
     ));
-    // Le pot commun lit les membres sur Discord : il vit, lui aussi, avec la connexion.
-    let pot = tokio::spawn(pcr_app::redistribution::run(
-        ctx.app.clone(),
-        Arc::new(members::DiscordMembers {
-            http: Arc::clone(&ctx.http),
-            guild: guild_id,
-        }),
-        shutdown.clone(),
-    ));
     let ports = pcr_app::outbox::Ports {
         outbox: Arc::clone(&outbox),
         web: Arc::clone(&ctx.web),
@@ -212,7 +203,6 @@ pub async fn run(
     voice_queue.abort();
     for (name, task) in [
         ("public messages worker", worker),
-        ("pot commun loop", pot),
         ("jobs loop", jobs),
         ("reminders loop", reminders),
         ("pokemon flee loop", flee),

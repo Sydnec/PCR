@@ -5,7 +5,11 @@ use pcr_core::randomizabaise::{self as rules, Ship};
 use pcr_db::DbError;
 use rand::Rng;
 
-use crate::{App, error::UseCaseError, members::MembersPort, redistribution::default_members};
+use crate::{
+    App,
+    error::UseCaseError,
+    members::{MembersPort, default_members},
+};
 
 /// Tire le ship. `Err(Ok(refus))` se montre au membre ; `Err(Err(panne))` est une panne de Discord.
 pub async fn draw(
