@@ -72,7 +72,7 @@ async fn everyone_reads_the_same_draw() {
         .expect("view");
     assert_eq!(first, second);
     assert_eq!(first.current.len(), 2);
-    assert!(first.current.iter().all(|board| board.entries.len() == 4));
+    assert!(first.current.iter().all(|board| board.entries.len() == 3));
     assert!(first.late.is_empty());
     t.close().await;
 }

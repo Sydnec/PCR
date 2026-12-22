@@ -63,9 +63,9 @@ fn a_draw_is_distinct_playable_and_never_repeats_a_reward() {
         let mut rng = StdRng::seed_from_u64(7);
         for _ in 0..200 {
             let quests = draw(&config, GENERATION, scope, &last, &mut rng);
-            assert_eq!(quests.len(), 4);
-            assert_eq!(quests[3].kind, Kind::Bonus);
-            assert_eq!(quests[3].target, 3);
+            assert_eq!(quests.len(), 3);
+            assert_eq!(quests[2].kind, Kind::Bonus);
+            assert_eq!(quests[2].target, 2);
             for (index, quest) in quests.iter().enumerate() {
                 assert!(quests[..index].iter().all(|other| other.kind != quest.kind));
                 assert_eq!(quest.kind == Kind::Typed, quest.param.is_some());

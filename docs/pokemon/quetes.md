@@ -2,9 +2,9 @@
 
 # 📜 Quêtes
 
-Chaque jour et chaque lundi, à minuit heure de Paris, trois quêtes sortent, **les mêmes pour tous**.
+Chaque jour et chaque lundi, à minuit heure de Paris, deux quêtes sortent, **les mêmes pour tous**.
 Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aventure, ou sur la page
-*Quêtes* du site. Finir les trois donne un **bonus**.
+*Quêtes* du site. Finir les deux donne un **bonus**.
 
 - **La récompense est connue d'avance** et change d'une fois à l'autre : elle est tirée avec la quête
   parmi les lots de son palier, jamais deux fois de suite le même pour une même quête.
@@ -22,7 +22,7 @@ Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aven
 | Capturer 2 Pokémon | moyen |
 | Capturer un Pokémon d'un type tiré au sort | moyen |
 | Faire évoluer un Pokémon | moyen |
-| Bonus : les trois | moyen |
+| Bonus : les deux | moyen |
 
 | Quête de la semaine | Palier |
 |---|---|
@@ -33,7 +33,7 @@ Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aven
 | Capturer 2 nouvelles espèces, ou un shiny | difficile |
 | Capturer un Pokémon rare ou mieux | difficile |
 | Faire éclore un œuf (dès la 2ᵉ génération) | difficile |
-| Bonus : les trois | bonus |
+| Bonus : les deux | bonus |
 
 | Palier | Valeur | Un lot parmi |
 |---|---|---|
@@ -46,6 +46,6 @@ Elles s'ouvrent par le bouton **📜 Quêtes** du Centre Pokémon ou de Mon aven
 Une capture compte au salon, à la pêche comme au parc safari ; un Pokémon échangé, éclos ou évolué n'en
 est pas une. Seuls les types assez fréquents dans le salon sont demandés (`minTypeShare`).
 
-Réglages : `pokemon.quests` (`enabled`, et pour chaque quête son objectif `target`, 0 pour qu'elle ne
+Réglages : `pokemon.quests` (`enabled`, `count` par jour et par semaine, et pour chaque quête son objectif `target`, 0 pour qu'elle ne
 sorte plus, et son palier `tier` ; `lots` par palier). Une quête est figée à son tirage : un réglage
 retouché ne joue qu'à la période suivante.

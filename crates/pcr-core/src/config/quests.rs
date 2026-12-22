@@ -67,7 +67,7 @@ impl QuestRule {
 section! {
     pub struct DailyQuests {
         /// Combien de quêtes sortent chaque jour, les mêmes pour tous.
-        count "count": u32 = 3,
+        count "count": u32 = 2,
         /// Le palier du bonus, quand toutes sont finies.
         bonus "bonus": Tier = Tier::Medium,
         throws "throws": QuestRule = QuestRule::new(5, Tier::Easy),
@@ -81,7 +81,7 @@ section! {
 
 section! {
     pub struct WeeklyQuests {
-        count "count": u32 = 3,
+        count "count": u32 = 2,
         bonus "bonus": Tier = Tier::Bonus,
         captures "captures": QuestRule = QuestRule::new(15, Tier::Weekly),
         lay "lay": QuestRule = QuestRule::new(1, Tier::Weekly),

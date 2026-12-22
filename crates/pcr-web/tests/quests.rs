@@ -20,7 +20,7 @@ async fn quests_need_a_session_and_something_finished() {
     let boards = view["boards"].as_array().expect("boards");
     assert_eq!(boards.len(), 2);
     for board in boards {
-        assert_eq!(board["quests"].as_array().expect("quests").len(), 4);
+        assert_eq!(board["quests"].as_array().expect("quests").len(), 3);
     }
     let refused = h.post("/api/me/quests", &member, &json!({})).await;
     assert!(refused.status().is_client_error());
