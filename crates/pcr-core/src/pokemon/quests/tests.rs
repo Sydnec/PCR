@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use rand::{SeedableRng as _, rngs::StdRng};
 
 use super::*;
+use crate::pokemon::inflation;
 
 const GENERATION: u8 = 2;
 
@@ -32,26 +33,28 @@ fn value(config: &Pokemon, reward: &Reward) -> u32 {
 }
 
 /// Varier la récompense ne doit pas changer ce que vaut une quête, et un palier vaut toujours plus
-/// que celui d'en dessous.
+/// que celui d'en dessous, inflation comprise.
 #[test]
 fn lots_of_a_tier_are_worth_the_same_and_tiers_never_overlap() {
-    let config = Pokemon::default();
-    let mut floor = 0;
-    for tier in [Tier::Easy, Tier::Medium, Tier::Weekly, Tier::Hard] {
-        let mut rng = StdRng::seed_from_u64(1);
-        let values: Vec<u32> = (0..100)
-            .map(|_| {
-                let reward = reward(&config, GENERATION, tier, None, &mut rng).expect("a lot");
-                value(&config, &reward)
-            })
-            .collect();
-        let (min, max) = (
-            *values.iter().min().expect("min"),
-            *values.iter().max().expect("max"),
-        );
-        assert!(min > floor, "{tier:?} : {min} après {floor}");
-        assert!(max * 4 <= min * 5, "{tier:?} : de {min} à {max}");
-        floor = max;
+    for generation in [2, 3] {
+        let config = inflation::apply(&Pokemon::default(), generation);
+        let mut floor = 0;
+        for tier in [Tier::Easy, Tier::Medium, Tier::Weekly, Tier::Hard] {
+            let mut rng = StdRng::seed_from_u64(1);
+            let values: Vec<u32> = (0..100)
+                .map(|_| {
+                    let reward = reward(&config, generation, tier, None, &mut rng).expect("a lot");
+                    value(&config, &reward)
+                })
+                .collect();
+            let (min, max) = (
+                *values.iter().min().expect("min"),
+                *values.iter().max().expect("max"),
+            );
+            assert!(min > floor, "{tier:?} : {min} après {floor}");
+            assert!(max * 4 <= min * 5, "{tier:?} : de {min} à {max}");
+            floor = max;
+        }
     }
 }
 
