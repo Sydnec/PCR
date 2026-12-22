@@ -57,6 +57,15 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
             .await
             .inspect_err(|error| tracing::warn!(?error, "reading the lottery for /solde failed"))
             .unwrap_or(false);
+    // De même pour ses récompenses de quêtes.
+    let quests = if interaction.author_id() == Some(target.id) {
+        pcr_app::pokemon::quests::pending(&ctx.app, user)
+            .await
+            .inspect_err(|error| tracing::warn!(?error, "reading quests for /solde failed"))
+            .unwrap_or(0)
+    } else {
+        0
+    };
     // Le destinataire est nommé même quand c'est soi : la commande peut viser un autre dresseur, et
     // deux soldes affichés coup sur coup ne doivent pas pouvoir se confondre.
     let panel = panel(&Wallet {
@@ -69,6 +78,7 @@ pub async fn run(ctx: &Ctx, interaction: &Interaction, data: &CommandData) -> Re
                 .map_or(NextPoints::Now, |at| NextPoints::At(at.as_second())),
         ),
         lottery,
+        quests,
         balls: balls.as_deref(),
     });
     ui::ephemeral_panel(vec![panel]).into()
@@ -84,6 +94,8 @@ pub(crate) struct Wallet<'a> {
     pub next_points: Option<NextPoints>,
     /// Le tirage du jour reste à faire (son propre solde seulement).
     pub lottery: bool,
+    /// Les récompenses de quêtes à réclamer (son propre solde seulement).
+    pub quests: usize,
     /// Les balls en poche ; `None` : non lues, la liste est omise.
     pub balls: Option<&'a [BallStock]>,
 }
@@ -111,6 +123,9 @@ pub(crate) fn panel(wallet: &Wallet<'_>) -> Component {
     }
     if wallet.lottery {
         lines.push(pcr_core::pokemon::lottery::REMINDER.to_owned());
+    }
+    if wallet.quests > 0 {
+        lines.push(pcr_core::pokemon::quests::reminder(wallet.quests));
     }
     if let Some(balls) = wallet.balls {
         lines.push(String::new());

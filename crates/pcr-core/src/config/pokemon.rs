@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{items::Items, safari::Safari, section::section};
+use super::{items::Items, quests::Quests, safari::Safari, section::section};
 
 section! {
     pub struct Pokemon {
@@ -36,6 +36,7 @@ section! {
         items "items": Items = Items::default(),
         sell "sell": Sell = Sell::default(),
         lottery "lottery": Lottery = Lottery::default(),
+        quests "quests": Quests = Quests::default(),
         safari "safari": Safari = Safari::default(),
         season_recap "seasonRecap": SeasonRecap = SeasonRecap::default(),
     }

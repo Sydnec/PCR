@@ -51,6 +51,7 @@
   `showcase/render.rs` ; `/zarbi` : `commands/zarbi.rs`. `/pk` (`commands/pk.rs`, rétabli après la 2.0) : sous-commandes `safari`, `inventaire`, `comparer` (`compare::command`), `doublons`, `pecher` (meilleure canne par défaut, `fishing::cast_best`), et celles de leur propre fichier : `echange` (brouillon sans option, sinon `compose`), groupe `revendre pokemon|objet` (doublons ou sac sans option, sinon vente directe), `loterie`, `evolution espece [individu]` (l'écran ✨ Évoluer, `evolution::command_screen`) ; `commands/options.rs` lit les options brutes de leur autocomplétion (groupe déplié). Le message `spawn` est un message classique (embed v1, `Rendered::embeds`), pas en composants v2. `Edit::Image` (image jointe),
   `Edit::Withdraw` (la réponse publique s'efface pour un refus privé). Saisons : `pokemon/season.rs`
   (rendu `season_recap`, `/admin saison`, encadré de l'annonce envoyée par `Outbox::announce`).
+  Quêtes : `pokemon/quests.rs` (Centre et Mon aventure, réclamation, rappel dans `/solde`).
 - Un handler décode, appelle `pcr-app`, rend le résultat. Pas de règle de jeu ici.
 - Délai de 3 s : un handler lent renvoie `Reply::later(éphémère, travail)` (commande, bouton, modale) ou
   `Reply::later_update` (un menu, remplacé par le résultat) ; le routeur diffère puis remplace la réponse

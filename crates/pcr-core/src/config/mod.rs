@@ -12,6 +12,7 @@ mod community;
 pub mod edit;
 mod items;
 mod pokemon;
+mod quests;
 pub mod render;
 mod safari;
 mod section;
@@ -26,6 +27,7 @@ pub use pokemon::{
     Lottery, PageSize, Pc, Pokemon, Range, SeasonRecap, Sell, ShinyCharm, Showcase, Spawn,
     SpecialBall, SpecialBalls, StageCost, Stages, StarterReward, Starters, Trade, UnownText,
 };
+pub use quests::{DailyQuests, Lot, QuestLots, QuestRule, Quests, Tier, WeeklyQuests};
 pub use safari::{Safari, SafariBall};
 use section::section;
 
@@ -73,6 +75,7 @@ mod tests {
         // La 3e génération, que la v1 n'a jamais connue.
         "pokemon.generationOpenings.3",
         "pokemon.inflation",
+        "pokemon.quests",
         "pokemon.spawn.evolutionOnly",
         "pokemon.evolution.shed",
         "pokemon.starters.choices.3",

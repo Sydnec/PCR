@@ -21,6 +21,8 @@ pub enum Button {
     /// `pk:hub|safari` : le parc safari (sa visite en cours, un parc offert, ou une entrée à acheter :
     /// l'ancienne `/pk safari`).
     Safari,
+    /// `pk:hub|quest` : ses quêtes du jour et de la semaine (aussi depuis Mon aventure).
+    Quests,
 }
 
 impl Button {
@@ -37,6 +39,7 @@ impl Button {
             "fish" => Some(Self::Fishing),
             "trade" => Some(Self::Trades),
             "safari" => Some(Self::Safari),
+            "quest" => Some(Self::Quests),
             _ => None,
         }
     }
@@ -50,6 +53,7 @@ impl Button {
             Self::Fishing => "fish",
             Self::Trades => "trade",
             Self::Safari => "safari",
+            Self::Quests => "quest",
         };
         ids::encode("pk:hub", &[&target])
     }
