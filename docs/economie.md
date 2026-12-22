@@ -11,7 +11,7 @@ gagnent rien. La commande `/solde` affiche le solde actuel, les balls en poche e
 (`<t:...:R>`) indiquant dans combien de temps on peut à nouveau gagner des points (ou confirme qu'ils
 sont disponibles dès maintenant) ; ce compte à rebours se calcule avec la règle même du gain. Sur son
 propre solde, elle rappelle aussi la [loterie](pokemon/loterie.md) du jour tant qu'elle n'a pas été
-tentée. `/classement` montre les dix plus gros soldes.
+tentée, et les récompenses de [quêtes](pokemon/quetes.md) à réclamer. `/classement` montre les dix plus gros soldes.
 
 Le pot commun (une cotisation hebdomadaire redistribuée en parts égales) a été retiré : plus aucun
 prélèvement n'a lieu. Son historique reste en base (`points_redistributions`, et la source

@@ -94,8 +94,25 @@ pub struct NewOwned<'a> {
     pub obtained_at: i64,
 }
 
+/// Un individu entre en boîte. Une capture (salon, pêche, parc) s'écrit aussi à son journal, avant
+/// l'individu : il dit si l'espèce manquait au dresseur.
 pub async fn insert(conn: &mut SqliteConnection, owned: &NewOwned<'_>) -> Result<i64, DbError> {
     let shiny = i64::from(owned.shiny);
+    if matches!(owned.origin, "capture" | "safari") {
+        sqlx::query!(
+            "INSERT INTO pokemon_captures (user_id, species_id, is_shiny, is_new, origin, caught_at)
+             VALUES (?1, ?2, ?3,
+                     NOT EXISTS (SELECT 1 FROM pokemon_owned WHERE user_id = ?1 AND species_id = ?2),
+                     ?4, ?5)",
+            owned.user,
+            owned.species,
+            shiny,
+            owned.origin,
+            owned.obtained_at
+        )
+        .execute(&mut *conn)
+        .await?;
+    }
     let locked = i64::from(owned.locked);
     Ok(sqlx::query_scalar!(
         "INSERT INTO pokemon_owned

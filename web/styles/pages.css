@@ -316,3 +316,56 @@
   min-width: 220px;
   font-weight: 400;
 }
+
+/* ---------- Quêtes ---------- */
+
+.quest-board {
+  margin-top: 24px;
+}
+
+.quest-board h2,
+.quest-board > p {
+  margin: 0 0 6px;
+}
+
+.quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.quest progress,
+.quest-reward {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.quest progress {
+  height: 8px;
+  accent-color: var(--accent);
+}
+
+.quest-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.quest-done {
+  border-color: var(--accent);
+}
+
+.quest-claimed {
+  opacity: 0.6;
+}

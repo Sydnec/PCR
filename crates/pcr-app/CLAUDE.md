@@ -73,6 +73,8 @@
   `draw`), `pokemon::season` (`announce_generations`, `publish` : ligne revendiquée puis `posted_at` et
   message `season_recap` dans une transaction ; `compute`, une lecture par rubrique ; `preview` ; `run`
   chaque minute), `pokemon::images` (vitrine et `/zarbi` : PNG, cache `App::sprites`, `Web::bytes`).
+  `pokemon::quests` : `view` (tire et fige les quêtes de la période à la première lecture), `pending`, `claim`
+  (une transaction) ; l'avancée se relit dans les journaux, aucune action du jeu n'appelle ce module.
 - Points : `points` (gain d'un message, `/solde`, classement, `/admin points`). Paris : `bets` (création, `stake`, `resolve`…,
   `View` et `gains` partagés par le paiement et les rendus ; les stats comptent après le commit).
 - Un compteur « record » (`Counter::combine`, ex. `BetMaxWin`) garde le maximum au lieu d'additionner, dans

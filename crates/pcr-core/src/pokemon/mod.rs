@@ -23,6 +23,7 @@ pub mod items;
 pub mod lineage;
 pub mod lottery;
 pub mod pc;
+pub mod quests;
 pub mod rarity;
 pub mod safari;
 pub mod season;

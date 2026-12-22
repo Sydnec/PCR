@@ -2,7 +2,7 @@
 //! sol (`drops`), le Charme Chroma (`charms`), la fiche d'une espèce (`sheet`), le Pokédex et son
 //! classement (`dex`), les objets gagnés (`items`), le Centre Pokémon (`center`), Mon aventure
 //! (`adventure`) avec la boîte (`pc`), le sac (`bag`) et les doublons (`duplicates`), la comparaison (`compare`), la revente (`sell`), la loterie
-//! (`lottery`), la boutique (`shop`), la pêche (`fishing`), le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`),
+//! (`lottery`), la boutique (`shop`), la pêche (`fishing`), le starter de génération (`starter`), l'évolution (`evolution`), les œufs (`eggs`), les quêtes (`quests`),
 //! et ce que Discord et le site lisent du jeu en cours.
 
 pub mod adventure;
@@ -20,6 +20,7 @@ pub mod images;
 pub mod items;
 pub mod lottery;
 pub mod pc;
+pub mod quests;
 pub mod safari;
 pub mod season;
 pub mod sell;
