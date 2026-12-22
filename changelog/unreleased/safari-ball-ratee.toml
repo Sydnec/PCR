@@ -1,0 +1,4 @@
+type = "enhancement"
+name = "Parc safari : une ball ratée se lit mieux"
+description = "Après une Safari Ball ratée, le message dit clairement que le même Pokémon est toujours là, au lieu de laisser croire à une nouvelle rencontre."
+announce = true

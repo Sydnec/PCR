@@ -240,13 +240,15 @@ fn act(ctx: &Ctx, user: i64, session: i64, token: i64, action: rules::Action) ->
             match cases::play(app, user, session, token, action, &mut App::rng()).await {
                 Ok(played) => {
                     let config = app.game_config();
+                    // Un seul instant pour le récit et l'écran : ils s'accordent sur la fin de visite.
+                    let now_ms = now_ms(app);
                     let line = text::outcome_line(
                         played.outcome,
                         &played.target.name(),
                         &config.pokemon.safari,
+                        played.visit.finished(now_ms),
                     );
-                    let panel =
-                        screens::visit(&config.pokemon, &played.visit, Some(&line), now_ms(app));
+                    let panel = screens::visit(&config.pokemon, &played.visit, Some(&line), now_ms);
                     if !played.starters.is_empty() || !played.charms.is_empty() {
                         let (app, outbox) = (app.clone(), std::sync::Arc::clone(&ctx.outbox));
                         tokio::spawn(async move {
