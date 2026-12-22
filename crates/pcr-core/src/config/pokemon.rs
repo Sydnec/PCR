@@ -42,12 +42,14 @@ section! {
 }
 
 section! {
-    /// La hausse des coûts en points à l'ouverture d'une génération (`pokemon::inflation`). Les prix
+    /// La hausse des prix en points à l'ouverture d'une génération (`pokemon::inflation`). Les prix
     /// réglés ailleurs restent ceux d'avant la hausse.
     pub struct Inflation {
-        /// Le taux de chaque génération (0,1 : +10 %), à partir des prix réglés, sans cumul ; à 0,
-        /// pas de hausse.
+        /// Balls et cannes : le taux de chaque génération (0,1 : +10 %), à partir des prix réglés,
+        /// sans cumul ; à 0, pas de hausse.
         rates "rates": BTreeMap<u8, f64> = BTreeMap::from([(3, 0.1)]),
+        /// De même pour l'entrée payante du parc safari.
+        safari_rates "safariRates": BTreeMap<u8, f64> = BTreeMap::from([(3, 0.2)]),
         /// Un prix renchéri s'arrondit au multiple le plus proche.
         round_to "roundTo": u32 = 10,
     }

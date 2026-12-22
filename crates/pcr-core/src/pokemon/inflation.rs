@@ -1,30 +1,34 @@
-//! L'inflation : à l'ouverture d'une génération, ce qui se paie en points renchérit d'un taux
-//! (`pokemon.inflation.rates`). Les gains (messages, reventes, surplus d'objets) ne bougent pas :
-//! c'est tout l'effet recherché.
+//! L'inflation : à l'ouverture d'une génération, des prix en points renchérissent
+//! (`pokemon.inflation`). Les gains (messages, reventes, surplus d'objets) ne bougent pas : c'est
+//! tout l'effet recherché.
 //!
 //! Elle s'applique à la configuration entière plutôt qu'à chaque achat : ce qui s'affiche et ce qui
 //! se débite lisent le même prix, sans qu'aucun écran ait à y penser.
 
-use crate::config::{Inflation, Pokemon};
+use std::collections::BTreeMap;
 
-/// La configuration aux prix de `generation` : tous les coûts en points, et eux seuls, renchéris.
+use crate::config::Pokemon;
+
+/// La configuration aux prix de `generation`.
 pub fn apply(config: &Pokemon, generation: u8) -> Pokemon {
     let mut inflated = config.clone();
-    let Some(rate) = rate(&config.inflation, generation) else {
-        return inflated;
-    };
-    let round_to = config.inflation.round_to;
-    for price in prices_mut(&mut inflated) {
-        *price = raise(*price, rate, round_to);
+    let inflation = &config.inflation;
+    if let Some(rate) = rate(&inflation.rates, generation) {
+        for price in prices_mut(&mut inflated) {
+            *price = raise(*price, rate, inflation.round_to);
+        }
+    }
+    if let Some(rate) = rate(&inflation.safari_rates, generation) {
+        let entry = &mut inflated.safari.entry_price;
+        *entry = raise(*entry, rate, inflation.round_to);
     }
     inflated
 }
 
 /// Le taux de la plus haute génération ouverte qui en porte un : chaque taux part des prix réglés,
 /// ils ne se cumulent pas.
-fn rate(inflation: &Inflation, generation: u8) -> Option<f64> {
-    inflation
-        .rates
+fn rate(rates: &BTreeMap<u8, f64>, generation: u8) -> Option<f64> {
+    rates
         .range(..=generation)
         .next_back()
         .map(|(_, rate)| *rate)
@@ -41,23 +45,19 @@ fn raise(price: u32, rate: f64, round_to: u32) -> u32 {
     raised.max(price)
 }
 
-/// Tout ce qui se paie en points. Un nouveau coût s'ajoute ici.
+/// Les prix qui suivent `inflation.rates` : balls et cannes. Restent dehors, par choix, la Master
+/// Ball (son prix monte déjà à chaque achat, `priceGrowth`) et les évolutions (déjà chères) ; le
+/// parc safari a son propre taux.
 fn prices_mut(config: &mut Pokemon) -> Vec<&mut u32> {
     let balls = &mut config.capture.balls;
     let special = &mut config.capture.special_balls;
-    let evolution = &mut config.evolution;
     let items = &mut config.items;
     let mut prices = vec![
         &mut balls.poke.price,
         &mut balls.super_.price,
         &mut balls.hyper.price,
-        &mut balls.master.price,
         &mut special.appat.price,
         &mut special.catalyseur.price,
-        &mut evolution.to_stage_2.points,
-        &mut evolution.to_stage_3.points,
-        &mut evolution.branch_choice_points,
-        &mut config.safari.entry_price,
     ];
     prices.extend(
         [
@@ -76,20 +76,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_third_generation_raises_every_cost_and_no_gain() {
+    fn the_third_generation_raises_its_prices_and_nothing_else() {
         let base = Pokemon::default();
         assert_eq!(apply(&base, 2), base, "rien ne bouge avant la 3ᵉ");
 
         let mut inflated = apply(&base, 3);
         let prices: Vec<u32> = prices_mut(&mut inflated).into_iter().map(|p| *p).collect();
-        assert_eq!(
-            prices,
-            [
-                110, 220, 440, 11_000, 250, 330, 1650, 3300, 3300, 5500, 110, 110, 110
-            ]
-        );
+        assert_eq!(prices, [110, 220, 440, 250, 330, 110, 110, 110]);
+        assert_eq!(inflated.safari.entry_price, 6000);
 
-        // Les prix remis à ceux de départ, tout le reste (reventes comprises) est identique.
+        // Ces prix remis à ceux de départ, tout le reste (Master Ball, évolutions, reventes) est
+        // identique.
         let mut original = base.clone();
         for (price, before) in prices_mut(&mut inflated)
             .into_iter()
@@ -97,6 +94,7 @@ mod tests {
         {
             *price = *before;
         }
+        inflated.safari.entry_price = base.safari.entry_price;
         assert_eq!(inflated, base);
     }
 
@@ -113,6 +111,7 @@ mod tests {
     fn a_zero_rate_turns_it_off() {
         let mut config = Pokemon::default();
         config.inflation.rates.insert(3, 0.0);
+        config.inflation.safari_rates.insert(3, 0.0);
         assert_eq!(apply(&config, 3), config);
     }
 }
